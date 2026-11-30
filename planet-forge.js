@@ -20,6 +20,7 @@ var first=['Astra','Vel','Nexa','Mira','Caelo','Oris','Luma','Eidon','Thal','Kha
 var last=['Prime','Haven','Delta','Reach','Gate','Bloom','Fall','March','Point','Spire','Crossing','Anchor','Vista','Drift'];
 var sourceLabels={srtm:'SRTM origin',maker:'manufacturer headquarters',machine:'machine location',random:'unlinked random world'};
 var state=null,generatedText='';
+window.SRTMPlanetForge={getCurrentPlanet:function(){return state;},onChange:null};
 function sourceMode(){return val('planetSourceMode')||'srtm'}
 function getSource(mode){
  mode=mode||sourceMode();
@@ -59,7 +60,7 @@ function create(matched){
  atmosphere:pick(d.air),gravity:pick(d.grav),climate:pick(d.climate),people:pick(d.people),
  exportGood:pick(d.exports),travel:pick(d.travel),source:s,
  ring:kind==='gas'||(kind==='orbital'?Math.random()<.75:Math.random()<.4),
- moons:Math.floor(Math.random()*3),tilt:Math.random()*.7-.35,
+ moons:1+Math.floor(Math.random()*4),tilt:Math.random()*.7-.35,
  seed:Math.floor(Math.random()*4294967295),colors:d.colors};
 }
 function description(p){
@@ -119,8 +120,9 @@ function planetCanvas(canvas,p){
  var shade=ctx.createRadialGradient(x-45,y-50,20,x+50,y+40,205);
  shade.addColorStop(0,'#ffffff00');shade.addColorStop(.55,'#07102217');shade.addColorStop(1,'#02091bf8');
  ctx.fillStyle=shade;ctx.fillRect(x-r,y-r,r*2,r*2);ctx.restore();ring(true);
+ var moonPositions=[[102,84,19],[526,254,14],[520,70,12],[110,270,15]];
  for(i=0;i<p.moons;i++){
-  var mx=i===0?102:526,my=i===0?84:254,rr=i===0?19:14,m=ctx.createRadialGradient(mx-6,my-6,1,mx+2,my+2,rr);
+  var spot=moonPositions[i]||[95,170,12],mx=spot[0],my=spot[1],rr=spot[2],m=ctx.createRadialGradient(mx-6,my-6,1,mx+2,my+2,rr);
   m.addColorStop(0,'#f9fdff');m.addColorStop(.5,'#a2b9d1');m.addColorStop(1,'#30415d');
   ctx.fillStyle=m;ctx.beginPath();ctx.arc(mx,my,rr,0,2*Math.PI);ctx.fill();
  }
@@ -144,6 +146,7 @@ function show(p,refresh){
  generatedText=description(p);
  if(refresh||!val('planetDescription')||val('planetDescription')===old)$('planetDescription').value=generatedText;
  readout();
+ if(typeof window.SRTMPlanetForge.onChange==='function')window.SRTMPlanetForge.onChange(p);
 }
 function status(t){$('planetStatus').textContent=t;}
 function generate(matched){
@@ -181,6 +184,7 @@ function init(){
    generatedText=description(state);
    if(!val('planetDescription')||val('planetDescription')===old)$('planetDescription').value=generatedText;
    mission(state);
+   if(typeof window.SRTMPlanetForge.onChange==='function')window.SRTMPlanetForge.onChange(state);
  });
  $('planetUseOrigin').addEventListener('click',function(){apply('origin',function(p){return p.name})});
  $('planetUseMaker').addEventListener('click',function(){apply('producerHome',function(p){return p.name})});
