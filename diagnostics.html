@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Cosmic Commissary | Connection Check</title>
+<style>
+:root{color-scheme:dark;font:16px/1.55 system-ui,-apple-system,Segoe UI,sans-serif;background:#080f1d;color:#f3f7ff}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 20% 0%,#1c3961,transparent 65%),radial-gradient(ellipse at 96% 90%,#432657,transparent 55%),#080f1d;padding:24px}
+main{max-width:720px;margin:clamp(12px,8vh,100px) auto}
+h1{font-size:clamp(1.9rem,6vw,2.75rem);line-height:1.16;margin:.25rem 0 .5rem}
+p{color:#c0d1e4}a,button{font:inherit}
+a{color:#86eacb}
+.eyebrow{font-weight:750;color:#79e6c5;letter-spacing:.14em;font-size:.76rem}
+.panel{border:1px solid #42637d;background:#111e31e8;border-radius:18px;padding:clamp(16px,4vw,26px);box-shadow:0 20px 50px #0006}
+.check{padding:11px 0;border-bottom:1px solid #32445d;display:flex;align-items:flex-start;gap:12px}
+.check:last-child{border-bottom:0}
+.indicator{font-size:1.1rem;min-width:26px}
+.test-name{display:block;font-weight:750}
+.test-detail{display:block;font-size:.78rem;color:#bac9df;overflow-wrap:anywhere}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+button,.button-link{display:inline-block;cursor:pointer;border-radius:10px;padding:10px 14px;font-weight:750;background:#75e7c3;border:1px solid #75e7c3;color:#091726;text-decoration:none}
+button.secondary{background:#1a304b;color:#e7f5ff;border-color:#497491}
+.foot{font-size:.83rem}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid #32445d;background:#071322;border-radius:10px;padding:12px;font-size:.71rem;color:#c9d8e7;max-height:210px;overflow:auto}
+noscript{display:block;color:#ffb5b5;background:#472537;padding:14px;border-radius:9px}
+</style>
+</head>
+<body>
+<main>
+<div class="eyebrow">COSMIC COMMISSARY / CONNECTION CHECK</div>
+<h1>Let's check your connection.</h1>
+<p>This is a small independent page. It doesn't need the main SRTM generator to load. If this page opens but the Foundry doesn't, we can narrow down the problem.</p>
+<div class="panel">
+<div id="results" aria-live="polite" aria-label="Website connection checks">
+<div class="check"><span class="indicator">…</span><div><span class="test-name">Starting checks</span><span class="test-detail">Checking local website files and browser features.</span></div></div>
+</div>
+<div class="actions">
+<a class="button-link" href="./index.html?repair=1">Open the Cosmic Commissary</a>
+<button id="run" class="secondary" type="button">Run checks again</button>
+<button id="copy" class="secondary" type="button">Copy results</button>
+</div>
+<p class="foot">If this entire page cannot load, the problem is likely outside the Foundry's JavaScript, such as the address, DNS, connection or GitHub Pages access. Send the exact browser error or a screenshot.</p>
+<pre id="report" aria-label="Diagnostic report" tabindex="0">Collecting diagnostic information…</pre>
+<noscript>JavaScript is disabled. The site requires JavaScript to generate rations and verify the PIN.</noscript>
+</div>
+</main>
+<script>
+(()=> {
+  'use strict';
+  const $=id=>document.getElementById(id);
+  const files=['index.html','word-tools.js','planet-forge.js','planet-phase3.js','seasonal-menu.js','selector-board.js?v=3','atmosphere.js?v=2','full-page.css?v=3','atmosphere.css?v=3'];
+  const results=[];
+  const report=()=>[
+    'Cosmic Commissary connection check',
+    'URL: '+location.href,
+    'Time: '+new Date().toISOString(),
+    'Browser: '+navigator.userAgent,
+    'Secure context: '+!!window.isSecureContext,
+    '',
+    ...results.map(r=>(r.pass?'PASS ':'FAIL ')+r.name+': '+r.detail)
+  ].join('\n');
+  const set=(name,pass,detail)=>{
+    results.push({name,pass,detail});
+    const line=document.createElement('div');line.className='check';
+    const symbol=document.createElement('span');symbol.className='indicator';
+    symbol.textContent=pass?'✓':'✕';symbol.style.color=pass?'#87f4cf':'#ffaaa9';
+    const desc=document.createElement('div');
+    const strong=document.createElement('span');strong.className='test-name';strong.textContent=name;
+    const small=document.createElement('span');small.className='test-detail';small.textContent=detail;
+    desc.append(strong,small);line.append(symbol,desc);$('results').appendChild(line);
+    $('report').textContent=report();
+  };
+  async function run(){
+    results.length=0;
+    $('results').replaceChildren();
+    set('Diagnostic page reachable',true,'The website delivered this independent test page.');
+    set('Secure connection',window.isSecureContext,'HTTPS secure context: '+String(window.isSecureContext));
+    set('JavaScript',true,'This test code is running.');
+    set('Browser PIN support',!!(window.crypto&&crypto.subtle&&window.TextEncoder),'Web Crypto and TextEncoder available: '+String(!!(window.crypto&&crypto.subtle&&window.TextEncoder)));
+    try{
+      const key='srtm_diag_temp';
+      localStorage.setItem(key,'ok');
+      const success=localStorage.getItem(key)==='ok';
+      localStorage.removeItem(key);
+      set('Local storage',success,success?'Available':'Browser blocked local saving.');
+    }catch(e){set('Local storage',false,e?.message||'Unavailable');}
+    const queue=files.map(async file=>{
+      try{
+        const control=new AbortController();
+        const timeout=setTimeout(()=>control.abort(),10000);
+        let response;
+        try{response=await fetch(file,{cache:'no-store',signal:control.signal});}
+        finally{clearTimeout(timeout);}
+        return {file,pass:response.ok,detail:'HTTP '+response.status};
+      }catch(e){return {file,pass:false,detail:e?.message||'Network error'};}
+    });
+    const found=await Promise.all(queue);
+    found.forEach(r=>set(r.file,r.pass,r.detail));
+    const failed=results.filter(r=>!r.pass).length;
+    $('report').textContent=report()+'\n\nTotal checks: '+results.length+'\nFailed: '+failed;
+  }
+  $('run').addEventListener('click',run);
+  $('copy').addEventListener('click',async()=>{
+    const contents=$('report').textContent;
+    try{await navigator.clipboard.writeText(contents);$('copy').textContent='Copied';}
+    catch(e){
+      $('report').focus();
+      const range=document.createRange();range.selectNodeContents($('report'));
+      getSelection().removeAllRanges();getSelection().addRange(range);
+      $('copy').textContent='Select text below to copy';
+    }
+  });
+  run();
+})();
+</script>
+</body>
+</html>
