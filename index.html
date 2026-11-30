@@ -116,7 +116,7 @@ body.srtm-unlocked>header,body.srtm-unlocked>main,body.srtm-unlocked>footer{posi
 <link rel="stylesheet" href="planet-forge.css">
 <link rel="stylesheet" href="planet-phase3.css">
 <link rel="stylesheet" href="seasonal-menu.css">
-<link rel="stylesheet" href="layout-studio.css?v=2">
+<link rel="stylesheet" href="layout-studio.css?v=3">
 </head>
 <body>
 <section id="srtm-access-gate" aria-labelledby="srtm-access-title">
@@ -226,7 +226,7 @@ body.srtm-unlocked>header,body.srtm-unlocked>main,body.srtm-unlocked>footer{posi
   </label>
   <button type="button" id="starfieldToggle" class="secondary" aria-pressed="true">Starfield: On</button>
   <div class="layout-mode-launch">
-   <button id="layoutCustomizeBtn" type="button" class="primary">☷ Customize Layout</button>
+   <button id="layoutCustomizeBtn" type="button" class="primary">☷ Drag & Customize Layout</button>
    <span class="layout-mini" id="layoutActiveLabel">Layout: 3 workspace columns</span>
    <span class="layout-mini" id="layoutPinnedLabel">Left dock: Seasonal SRTM Menu</span>
   </div>
@@ -461,8 +461,8 @@ body.srtm-unlocked>header,body.srtm-unlocked>main,body.srtm-unlocked>footer{posi
 
 <dialog id="layoutDialog" aria-labelledby="layoutDialogTitle">
   <div class="layout-dialog-head">
-    <div><h2 id="layoutDialogTitle">Customize SRTM Foundry Layout</h2>
-      <p>Make this Foundry yours. Choose which panel stays visible on the far left, change widths, or rearrange the workspace. Your preview updates immediately.</p></div>
+    <div><h2 id="layoutDialogTitle">Layout Settings & Sharing</h2>
+      <p>Drag panels directly on the Foundry page with the ⠿ handles. Use these advanced settings for exact columns, widths, layout backups, and sharing your arrangement.</p></div>
     <button type="button" id="layoutClose" class="layout-close" aria-label="Close layout editor">✕ Close</button>
   </div>
   <div class="layout-config">
@@ -476,8 +476,8 @@ body.srtm-unlocked>header,body.srtm-unlocked>main,body.srtm-unlocked>footer{posi
       <input id="layoutDockWidth" type="range" min="275" max="470" step="5" value="330">
     </label>
   </div>
-  <div class="layout-edit-section-title">Arrange the panels</div>
-  <p class="layout-dialog-help">Drag the ⠿ handle to change panel order, use ↑ and ↓, and assign each panel to a workspace column. The pinned panel stays in the left dock as you scroll on desktop. On phones, panels stack vertically.</p>
+  <div class="layout-edit-section-title">Optional precise panel arrangement</div>
+  <p class="layout-dialog-help">For the simplest experience, close this window and drag panels directly using their ⠿ bars. This list is an alternative for precise reordering, column selection, or keyboard controls. The pinned panel stays on the far left on desktop.</p>
   <div id="layoutRowList" class="layout-rowlist" aria-label="Panel arrangement"></div>
   <div class="layout-toolstrip">
     <button id="layoutExport" type="button">Download Layout JSON</button>
@@ -492,7 +492,7 @@ body.srtm-unlocked>header,body.srtm-unlocked>main,body.srtm-unlocked>footer{posi
   <div class="layout-status" id="layoutStatus" role="status" aria-live="polite"></div>
   <p class="layout-dialog-help">Save Layout keeps your arrangement on this browser across visits. Export JSON or copy the layout code for a portable backup. Clearing browser data removes the local setting; send your exported arrangement here if you want it built into the website for everyone.</p>
   <div class="layout-actions">
-    <button type="button" id="layoutCancel">Cancel</button>
+    <button type="button" id="layoutCancel">Back to Dragging</button>
     <button type="button" id="layoutSave" class="primary">Save Layout</button>
   </div>
 </dialog>
@@ -779,6 +779,6 @@ try{const s=JSON.parse(localStorage.getItem('srtm_world_v1')||'null');setDefault
 <script src="planet-forge.js"></script>
 <script src="planet-phase3.js"></script>
 <script src="seasonal-menu.js"></script>
-<script src="layout-studio.js?v=2"></script>
+<script src="layout-studio.js?v=3"></script>
 </body>
 </html>
