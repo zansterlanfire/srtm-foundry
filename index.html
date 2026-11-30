@@ -251,7 +251,7 @@ body.srtm-unlocked>header,body.srtm-unlocked>main,body.srtm-unlocked>footer{posi
 <section class="card" aria-labelledby="previewTitle"><div class="pillrow"><h2 id="previewTitle">Editable Description</h2><span class="tag">READY TO COPY</span></div>
 <p class="subtitle">Press <strong>Build description</strong> after changing the fields. Then edit this text freely; your changes will not be overwritten until you rebuild or generate a new packet.</p>
 <div class="field"><label for="description">Player-facing description</label><textarea id="description" style="min-height:280px" placeholder="Click Generate SRTM to create a description."></textarea></div>
-<div class="actions"><button id="copyDescription" class="primary" type="button">Copy description</button><button id="downloadTxt" type="button">Download .txt</button><button id="printPacket" class="ghost" type="button">Print</button></div>
+<div class="actions"><button id="copyDescription" class="primary" type="button">Copy description</button><button id="exportCurrentDocx" type="button">Download Word (.docx)</button><button id="exportCurrentRtf" type="button">Download Word (.rtf)</button><button id="downloadTxt" type="button">Download .txt</button><button id="printPacket" class="ghost" type="button">Print / Save PDF</button></div>
 <div class="status" id="copyStatus" role="status" aria-live="polite"></div>
 <hr>
 <h3>Packet Art Preview</h3><p class="subtitle">A stylized wrapper mock-up. Your theme and cosmetic fields change its appearance.</p><div class="packet-art" id="packetArt" data-finish="holo"><div><div class="art-overline" id="artBrand">SRTM • RATION SUPPLY</div><div class="art-name" id="artName">UNNAMED SRTM</div><div class="art-mascot" id="artMascot">Made for long journeys</div><div class="art-slogan" id="artSlogan">One packet. Full ration.</div><div class="art-bottom"><span id="artEdition">STANDARD EDITION</span><span>SPACE-SAFE // READY TO MUNCH</span></div></div></div><p class="helper" id="artCosmetics"></p>
@@ -308,12 +308,17 @@ body.srtm-unlocked>header,body.srtm-unlocked>main,body.srtm-unlocked>footer{posi
 </div>
 <div id="machineForm" class="fields hide"><div class="field"><label for="machineModel">Model name</label><input id="machineModel" placeholder="RationPress 4B"></div><div class="field"><label for="machineLocation">Where players find it</label><input id="machineLocation" placeholder="Station market, barracks, ship... "></div><div class="field"><label for="machineLooks">Physical look and sounds</label><input id="machineLooks" placeholder="Scratched steel, blue display, gentle hum..."></div><div class="field"><label for="machineInputs">Power / material requirements</label><input id="machineInputs" placeholder="Power cell and sealed nutrient cartridges"></div><div class="field"><label for="machineOutput">What it can produce</label><input id="machineOutput" placeholder="Basic SRTMs, custom flavor chips..."></div><div class="field"><label for="machineLimits">Limits / common issues</label><input id="machineLimits" placeholder="Slow refill, jammed printer, no spicy modes..."></div>
 </div>
-<div class="actions"><button type="button" id="generateProducer" class="primary">Generate description</button><button type="button" id="copyProducer">Copy description</button></div>
-<div class="field"><label for="producerDescription">Editable world description</label><textarea id="producerDescription" style="min-height:135px"></textarea></div><div class="status" id="producerStatus" role="status" aria-live="polite"></div>
+<div class="actions"><button type="button" id="randomProducer" class="primary">Surprise me: generate producer / machine</button><button type="button" id="generateProducer">Build description from fields</button><button type="button" id="copyProducer">Copy description</button></div>
+<p class="helper">Surprise me fills the manufacturer or machine form. Build description keeps your edits and fills only blank values. Nothing generated automatically becomes campaign canon.</p>
+<div class="field"><label for="producerDescription">Editable world description</label><textarea id="producerDescription" style="min-height:135px"></textarea></div>
+<div class="actions"><button id="producerDocx" type="button">Export producer (.docx)</button><button id="producerRtf" type="button">Export producer (.rtf)</button></div><div class="status" id="producerStatus" role="status" aria-live="polite"></div>
 </section>
-<section class="card full"><div class="pillrow"><h2>Saved SRTMs</h2><span class="tag" id="savedCount">0 SAVED</span></div><p class="subtitle">Load a favorite, revise it, or export a backup as JSON. These stay on your device unless you share the export.</p><div class="actions"><button type="button" id="exportSaved">Export saved packets (.json)</button><button type="button" id="importButton">Import saved packets (.json)</button><input aria-label="Import saved JSON" type="file" id="importFile" accept="application/json,.json" class="hide"><button id="clearSaved" type="button" class="danger">Clear saved packets</button></div><div id="savedList" class="saved-list" aria-live="polite"></div><div class="status" id="savedStatus" role="status" aria-live="polite"></div></section>
+<section class="card full"><div class="pillrow"><h2>Saved SRTMs</h2><span class="tag" id="savedCount">0 SAVED</span></div><p class="subtitle">JSON keeps every editable field as a backup. Word DOCX, RTF, and TXT are for reading, sharing and bringing documents into the editor.</p>
+<div class="actions"><button id="exportSaved" type="button">Export backup (.json)</button><button id="importButton" type="button">Import backup (.json)</button><input aria-label="Import saved JSON" type="file" id="importFile" accept="application/json,.json" class="hide"><button id="exportLibraryDocx" type="button">Export catalog to Word (.docx)</button><button id="wordImportButton" type="button">Import Word / RTF / TXT</button><input aria-label="Import Word, RTF or TXT" type="file" id="wordImportFile" accept=".docx,.rtf,.txt,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/rtf,text/plain" class="hide"><button id="clearSaved" type="button" class="danger">Clear saved packets</button></div>
+<p class="helper">New Word import: documents exported by this Foundry restore structured entries. Other Word or text files open as editable description text. Older binary .doc files must first be saved as .docx in Word or Google Docs. Word import does not automatically overwrite existing saves.</p><div id="savedList" class="saved-list" aria-live="polite"></div><div class="status" id="savedStatus" role="status" aria-live="polite"></div></section>
 <section class="card full"><h2>How to use with the SRTM guide</h2><p class="note">Generate → edit → copy description → paste it into the flavor guide. Nothing saves into a Google Doc automatically, and no campaign rules are assigned without GM approval.</p><p class="helper">Each SRTM packet is a complete adult ration, but its physical portion varies. Some are eaten straight from the packet; others warm when opened, release flavor by chewing, or react to moisture. Preparation is not automatically the same for every product. No cooking, water, power, or mechanical effects are required unless a profile or the GM specifically says so.</p></section>
 </main><footer>SRTM Foundry • An editable creative aid, not a statement of campaign canon.</footer>
+<script src="word-tools.js"></script>
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id);const ids=['name','flavor','twist','format','portion','packaging','texture','aroma','quirk','maker','origin','availability','price','construction','prep','nutrition','rarity','release','season','warnings','audience','morale','reputation','fans','haters','grossRating','collector','cosmetics','finish','mascot','slogan','bonus','trivia','adVoice','adCopy','notes'];
@@ -398,8 +403,46 @@ function savePacket(){const arr=getSaved();arr.unshift({fields:gather(),descript
 function download(filename,content,type){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function slug(s){return (s||'srtm').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'srtm'}
 async function copy(s,id){try{await navigator.clipboard.writeText(s);setStatus(id,'Copied to clipboard.')}catch{const t=document.createElement('textarea');t.value=s;t.style.position='fixed';t.style.opacity='0';document.body.append(t);t.select();const ok=document.execCommand('copy');t.remove();setStatus(id,ok?'Copied to clipboard.':'Clipboard blocked. Select and copy the text manually.')}}
-let mode='maker';const producerIds=['producerName','producerHome','producerStyle','producerMarket','producerSpecialty','producerRep','machineModel','machineLocation','machineLooks','machineInputs','machineOutput','machineLimits'];
-function generateProducer(){const v=id=>$(id).value.trim();const s=mode==='maker'?`${v('producerName')||'This SRTM manufacturer'} operates from ${v('producerHome')||'an unspecified location'} as ${v('producerStyle')||'a local food producer'}. It primarily serves ${v('producerMarket')||'travelers and ordinary customers'}. Its products are known for ${v('producerSpecialty')||'compact, shelf-stable ration engineering'}. ${v('producerRep')||'The details of its reputation are up to the GM.'}`:`The ${v('machineModel')||'unnamed SRTM fabricator'} can be found at ${v('machineLocation')||'a GM-chosen location'}. It looks and sounds like ${v('machineLooks')||'a compact ration dispenser'}. It runs using ${v('machineInputs')||'power and nutrient feedstock'}, and makes ${v('machineOutput')||'single-serving SRTMs'}. Its chief limits are ${v('machineLimits')||'local supply and maintenance requirements'}.`; $('producerDescription').value=s;setStatus('producerStatus','Description generated. Edit it as needed.')}
+let mode='maker';
+const makerFields=['producerName','producerHome','producerStyle','producerMarket','producerSpecialty','producerRep'];
+const machineFields=['machineModel','machineLocation','machineLooks','machineInputs','machineOutput','machineLimits'];
+const PRODUCER_TABLES={
+ producerName:['Orbital Pantry Labs','Asteroid Apron Foods','Helix Nutri-Foods','Waypoint Ration Foundry','Cometlight Provisions','Longhaul Hearth Supply','Deepfield Crew Supplies','The Ninth Dock Kitchens','Starwake Lunchworks'],
+ producerHome:['an outer-orbit trading station','a merchant hub beside the shipyards','a remote agricultural moon','a frontier industrial settlement','a repurposed military supply depot','a family-run food district'],
+ producerStyle:['an eccentric family-owned foodworks','a strict but budget-friendly crew supplier','a boutique experimental ration laboratory','a high-volume industrial supplier','a worker-owned cooperative with odd packaging','a former military ration contractor'],
+ producerMarket:['independent couriers and ship crews','expedition teams and asteroid miners','families in remote colonies','students and new flight cadets','freighter crews and night-shift mechanics','station vendors, tourists, and collectors'],
+ producerSpecialty:['layered shelf-stable nutrient gels, bite-reactive flavors, and low-crumb ration shells','compact adult rations with self-warming wrapper strips','nutrient wafers bonded into low-gravity-friendly stacks','colorful wrappers and collector-edition aroma capsules','moisture-sensitive flavor crystals sealed inside durable travel packets','custom ration blends matched to local ingredients and regional tastes'],
+ producerRep:['Freight crews love the price, but debate whether the mascot is a warning.','Collectors chase the misprinted anniversary wrappers.','The vending machines rarely fail, though the slogan changes weekly.','Their traditional recipe is beloved in one system and deeply controversial in another.','Their marketing department has a reputation for wonderfully terrible jokes.'],
+ machineModel:['StarChef K-7','MunchForge 9B','OrbitPress 3000','Ration-o-Matic LX','Comet Kiosk 11','Dockside NutriFab Mk IV','SnackCom Relay 2'],
+ machineLocation:['busy station concourses','small ship galley compartments','public transit hubs and ferry docks','barracks and expedition depots','frontier trading posts','mechanics’ lounges near the docks'],
+ machineLooks:['a brushed-steel cabinet with a cyan display and friendly startup chime','a squat vending unit with a retro starburst decal and a low hum','a tall sealed carousel with moving status lights','a battered machine with a glowing mascot and theatrical voice prompts','a compact countertop press with steamless warming slots'],
+ machineInputs:['a power cell and sealed nutrient cartridges','shipboard electrical supply and dry ration feedstock','recyclable food-grade cartridges and a stable energy supply','sealed nutrient gel tanks and flavor-code disks','prefilled ration packs and an electronic payment terminal'],
+ machineOutput:['basic SRTM packets and regional flavor variants','self-warming ration bricks and chew-release snack strips','customized crew rations with available flavor cartridges','collectible edition pouches when promotional stock is loaded','low-crumb nutrient cubes and nutrient-dense pastry coils'],
+ machineLimits:['limited flavor cartridges and an occasionally stubborn feeder','slow restock cycles after long shifts','a service lockout if the nutrient supply runs low','an unreliable retro voice module, but functional food preparation','a need for regular cleaning and approved maintenance']
+};
+function randomizeProducer(overwrite){
+ const fields=mode==='maker'?makerFields:machineFields;
+ fields.forEach(function(id){
+  if(overwrite||!$(id).value.trim()){
+   const options=id==='producerName'?pool('makerPool',DEFAULT.makerPool).concat(PRODUCER_TABLES.producerName):PRODUCER_TABLES[id];
+   $(id).value=pick(options);
+  }
+ });
+}
+function generateProducer(){
+ randomizeProducer(false);
+ const v=id=>$(id).value.trim();
+ const name=mode==='maker'?v('producerName'):v('machineModel');
+ const result=mode==='maker'?
+  name.toUpperCase()+'\nHeadquarters: '+v('producerHome')+'\nBusiness style: '+v('producerStyle')+
+  '\nServes: '+v('producerMarket')+'\nProduction: '+v('producerSpecialty')+
+  '\nPublic reputation: '+v('producerRep')+'\n\nThis producer is a setting suggestion only. The GM decides whether it exists.':
+  name.toUpperCase()+'\nFound at: '+v('machineLocation')+'\nAppearance and sounds: '+v('machineLooks')+
+  '\nPower and ingredients: '+v('machineInputs')+'\nProduces: '+v('machineOutput')+
+  '\nKnown limitations: '+v('machineLimits')+'\n\nSpecifications and availability are decided by the GM.';
+ $('producerDescription').value=result;
+ setStatus('producerStatus','Generated a detailed '+(mode==='maker'?'manufacturer':'machine')+' profile. All fields remain editable.');
+}
 
 
 function renderMissionConsole(){
@@ -469,7 +512,85 @@ catch(e){applyTheme('stellar');applyStarfield(true)}
 $('generate').onclick=randomPacket;$('nameAgain').onclick=()=>{$('name').value=craftName();renderPacketArt();setStatus('formStatus','Name rerolled. Rebuild the description when ready.')};$('reset').onclick=()=>{assign({});$('description').value='';setStatus('formStatus','Fields cleared.')};$('refreshPreview').onclick=build;$('savePacket').onclick=savePacket;
 $('copyDescription').onclick=()=>copy($('description').value,'copyStatus');$('downloadTxt').onclick=()=>download(`${slug($('name').value)}.txt`,$('description').value,'text/plain;charset=utf-8');$('printPacket').onclick=()=>window.print();
 $('saveWorld').onclick=storeSettings;$('restoreDefaults').onclick=()=>{if(confirm('Restore generic maker and origin lists?')){setDefaults(DEFAULT);storeSettings()}};
-function setTab(next){mode=next;$('makerTab').setAttribute('aria-pressed',String(next==='maker'));$('machineTab').setAttribute('aria-pressed',String(next==='machine'));$('manufacturerForm').classList.toggle('hide',next!=='maker');$('machineForm').classList.toggle('hide',next!=='machine')}$('makerTab').onclick=()=>setTab('maker');$('machineTab').onclick=()=>setTab('machine');$('generateProducer').onclick=generateProducer;$('copyProducer').onclick=()=>copy($('producerDescription').value,'producerStatus');
+function setTab(next){mode=next;$('makerTab').setAttribute('aria-pressed',String(next==='maker'));$('machineTab').setAttribute('aria-pressed',String(next==='machine'));$('manufacturerForm').classList.toggle('hide',next!=='maker');$('machineForm').classList.toggle('hide',next!=='machine')}$('makerTab').onclick=()=>setTab('maker');$('machineTab').onclick=()=>setTab('machine');$('generateProducer').onclick=generateProducer;$('randomProducer').onclick=()=>{randomizeProducer(true);generateProducer();};$('copyProducer').onclick=()=>copy($('producerDescription').value,'producerStatus');
+
+function ensureWord(){
+ if(!window.SRTMWord){setStatus('savedStatus','Word support did not load. Refresh and try again.');return null;}
+ return window.SRTMWord;
+}
+function downloadBlob(blob,filename){
+ const url=URL.createObjectURL(blob),link=document.createElement('a');
+ link.href=url;link.download=filename;document.body.appendChild(link);link.click();link.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+function exportCurrentWord(kind){
+ const word=ensureWord();if(!word)return;
+ const text=$('description').value.trim()||desc(gather());
+ const file=word.safeName($('name').value||'srtm');
+ if(kind==='docx')downloadBlob(word.makeDocx(text,{kind:'single',fields:gather(),description:text}),file+'.docx');
+ else downloadBlob(word.makeRtf(text),file+'.rtf');
+ setStatus('copyStatus','Word document ready for download.');
+}
+function exportProducerWord(kind){
+ const word=ensureWord();if(!word)return;
+ if(!$('producerDescription').value.trim())generateProducer();
+ const text=$('producerDescription').value.trim();
+ const name=mode==='maker'?'manufacturer':'machine';
+ if(kind==='docx')downloadBlob(word.makeDocx(text,{kind:'producer',producerType:mode,description:text}),name+'-srtm.docx');
+ else downloadBlob(word.makeRtf(text),name+'-srtm.rtf');
+ setStatus('producerStatus','Producer document ready for download.');
+}
+function exportLibraryDocx(){
+ const word=ensureWord();if(!word)return;
+ const saved=getSaved();
+ if(!saved.length){setStatus('savedStatus','No saved packets to export. Save a ration first.');return;}
+ const text='SRTM FOUNDRY CATALOG\n\n'+saved.map((p,i)=>'PACKET '+(i+1)+'\n'+(p.description||desc(p.fields||{}))).join('\n\n──────────────────────────\n\n');
+ downloadBlob(word.makeDocx(text,{kind:'collection',saved:saved}), 'srtm-foundry-catalog.docx');
+ setStatus('savedStatus',saved.length+' saved packets exported to Word.');
+}
+async function importWordDocument(file){
+ const word=ensureWord();if(!word||!file)return;
+ try{
+  const result=await word.importFile(file),meta=result.meta;
+  if(meta && meta.kind==='collection' && Array.isArray(meta.saved)){
+   const records=meta.saved.filter(p=>p&&typeof p==='object'&&p.fields&&typeof p.fields==='object').slice(0,2000).map(p=>({
+    fields:Object.fromEntries(ids.map(id=>[id,String(p.fields[id]||'').slice(0,5000)])),
+    description:String(p.description||'').slice(0,30000),savedAt:String(p.savedAt||'')
+   }));
+   if(!records.length)throw new Error('This catalog contains no usable packets.');
+   if(!confirm('Import '+records.length+' SRTMs from this Word catalog into your saved library? Existing saves will remain.'))return;
+   if(!writeSaved([...records,...getSaved()]))throw new Error('Browser storage blocked; cannot save imported library.');
+   assign(records[0].fields);$('description').value=records[0].description||desc(gather());
+   setStatus('savedStatus','Imported '+records.length+' SRTMs. Loaded the first for review.');
+  }else if(meta && meta.kind==='single' && meta.fields){
+   assign(Object.fromEntries(ids.map(id=>[id,String(meta.fields[id]||'').slice(0,5000)])));
+   $('description').value=String(meta.description||result.text).slice(0,30000);
+   setStatus('savedStatus','Restored Word SRTM to the editor. Save packet when ready.');
+  }else if(meta && meta.kind==='producer'){
+   $('producerDescription').value=result.text;
+   setStatus('savedStatus','Loaded manufacturer / machine description into its editor.');
+   $('producerDescription').scrollIntoView({behavior:'smooth',block:'center'});
+   return;
+  }else{
+   const title=result.text.split('\n').find(x=>x.trim())||'Imported SRTM';
+   assign({name:title.slice(0,100)});
+   $('description').value=result.text.slice(0,30000);
+   setStatus('savedStatus','Word / text content loaded to the description editor. Review fields and save when ready.');
+  }
+  $('description').scrollIntoView({behavior:'smooth',block:'center'});
+ }catch(e){setStatus('savedStatus','Import failed: '+String(e.message||e));}
+}
+$('exportCurrentDocx').onclick=()=>exportCurrentWord('docx');
+$('exportCurrentRtf').onclick=()=>exportCurrentWord('rtf');
+$('producerDocx').onclick=()=>exportProducerWord('docx');
+$('producerRtf').onclick=()=>exportProducerWord('rtf');
+$('exportLibraryDocx').onclick=exportLibraryDocx;
+$('wordImportButton').onclick=()=>$('wordImportFile').click();
+$('wordImportFile').onchange=async e=>{
+ const file=e.target.files?.[0];if(file)await importWordDocument(file);
+ e.target.value='';
+};
+
 $('exportSaved').onclick=()=>download('srtm-packets.json',JSON.stringify({format:'SRTM-Foundry-v1',saved:getSaved(),world:{world:$('world').value,currency:$('currency').value,makerPool:$('makerPool').value,originPool:$('originPool').value}},null,2),'application/json');$('importButton').onclick=()=>$('importFile').click();$('importFile').onchange=async e=>{const file=e.target.files?.[0];if(!file)return;try{const raw=JSON.parse(await file.text());if(raw.format!=='SRTM-Foundry-v1'||!Array.isArray(raw.saved)||raw.saved.length>2000)throw Error('Invalid or oversized file');const clean=raw.saved.filter(p=>p&&typeof p==='object'&&p.fields&&typeof p.fields==='object'&&typeof p.description==='string').map(p=>({fields:Object.fromEntries(ids.map(id=>[id,String(p.fields[id]??'').slice(0,5000)])),description:p.description.slice(0,30000),savedAt:String(p.savedAt||'')}));writeSaved([...clean,...getSaved()]);if(raw.world&&typeof raw.world==='object'){setDefaults(raw.world);storeSettings()}setStatus('savedStatus',`${clean.length} saved packets imported.`)}catch(err){setStatus('savedStatus','Import failed. Use an SRTM Foundry JSON export.')}e.target.value=''};
 $('clearSaved').onclick=()=>{if(confirm('Delete all locally saved SRTMs? Export a backup first if needed.')){writeSaved([]);setStatus('savedStatus','Saved packets cleared.')}};
 try{const s=JSON.parse(localStorage.getItem('srtm_world_v1')||'null');setDefaults(s&&typeof s==='object'?s:DEFAULT)}catch{setDefaults(DEFAULT)}renderSaved();randomPacket();renderPacketArt();
