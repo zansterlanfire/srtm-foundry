@@ -117,6 +117,7 @@ body.srtm-unlocked>header,body.srtm-unlocked>main,body.srtm-unlocked>footer{posi
 <link rel="stylesheet" href="planet-phase3.css">
 <link rel="stylesheet" href="seasonal-menu.css">
 <link rel="stylesheet" href="full-page.css?v=3">
+<link rel="stylesheet" href="atmosphere.css?v=1">
 </head>
 <body>
 <section id="srtm-access-gate" aria-labelledby="srtm-access-title">
@@ -226,6 +227,50 @@ body.srtm-unlocked>header,body.srtm-unlocked>main,body.srtm-unlocked>footer{posi
   </label>
   <button type="button" id="starfieldToggle" class="secondary" aria-pressed="true">Starfield: On</button>
   <span class="srtm-simple-theme-caption">Seven grouped workspaces · One page at a time</span>
+  <details class="srtm-appearance" id="srtmAppearancePanel">
+    <summary>✦ Atmosphere &amp; Colors <small>Moving backgrounds, accents, motion</small></summary>
+    <div class="srtm-appearance-grid">
+      <label for="srtmSceneSelect">Space background
+        <select id="srtmSceneSelect">
+          <option value="orbit">Drifting Starfield</option>
+          <option value="nebula">Nebula Drift</option>
+          <option value="aurora">Aurora Currents</option>
+          <option value="hyperlane">Hyperspace Lanes</option>
+          <option value="meteor">Meteor Crossing</option>
+          <option value="static">Still Space</option>
+        </select>
+      </label>
+      <label for="srtmAccentSelect">Highlight color
+        <span class="srtm-accent-row">
+          <select id="srtmAccentSelect">
+            <option value="theme">Match Current Theme</option>
+            <option value="mint">Nebula Mint</option>
+            <option value="cyan">Comet Cyan</option>
+            <option value="violet">Void Violet</option>
+            <option value="rose">Cosmic Rose</option>
+            <option value="amber">Solar Amber</option>
+            <option value="crimson">Meteor Red</option>
+            <option value="lime">Ion Green</option>
+            <option value="ice">Polar Ice</option>
+            <option value="custom">Custom Color</option>
+          </select>
+          <input id="srtmCustomColor" type="color" value="#59edcf" aria-label="Custom highlight color" title="Choose custom highlight color" hidden>
+        </span>
+      </label>
+      <label for="srtmMotionSelect">Background movement
+        <select id="srtmMotionSelect">
+          <option value="auto">Respect Device Settings</option>
+          <option value="gentle">Gentle Drift</option>
+          <option value="on">Full Motion</option>
+          <option value="off">Paused</option>
+        </select>
+      </label>
+    </div>
+    <p class="srtm-appearance-help"><span class="srtm-appearance-tip" id="srtmAppearanceStatus" role="status" aria-live="polite">Ready to customize.</span>
+      Appearance saves automatically on this browser. Starfield: Off hides stars without removing nebula colors.
+      <button type="button" id="srtmResetAppearance" class="ghost">Reset appearance</button>
+    </p>
+  </details>
 </div></header>
 <main class="layout">
 <aside class="card seasonal-card" id="seasonalMenu" aria-labelledby="seasonalTitle">
@@ -741,5 +786,6 @@ try{const s=JSON.parse(localStorage.getItem('srtm_world_v1')||'null');setDefault
 <script src="planet-phase3.js"></script>
 <script src="seasonal-menu.js"></script>
 <script src="selector-board.js?v=3"></script>
+<script src="atmosphere.js?v=1"></script>
 </body>
 </html>
