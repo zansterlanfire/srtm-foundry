@@ -70,6 +70,48 @@ body.srtm-unlocked>header,body.srtm-unlocked>main,body.srtm-unlocked>footer{posi
 .packet-art[data-finish="military"] .art-slogan{color:#e8f7e8}
 .packet-art[data-finish="neon"]{background:linear-gradient(135deg,#271c44,#803a88 65%,#3a778c)}
 @media(max-width:520px){.theme-bar{width:100%}.theme-bar label,.theme-bar select{width:100%}.theme-bar button{flex:1 1 120px}}
+
+/* GM Mission Console makes use of the spare screen width. */
+.mission-console{min-width:0;align-self:start;background:linear-gradient(160deg,color-mix(in srgb,var(--panel),var(--accent) 5%),var(--panel));overflow:hidden}
+.mission-console .eyebrowline{display:flex;justify-content:space-between;gap:.4rem;font-size:.73rem;color:var(--accent);font-weight:850;letter-spacing:.09em}
+.mission-console h2{font-size:1.35rem;margin:.6rem 0 .2rem}
+.mission-console .helper{margin:.2rem 0 1rem}
+.mission-planet{height:175px;position:relative;border:1px solid var(--stroke);border-radius:16px;overflow:hidden;background:radial-gradient(ellipse at 52% 100%,#1d4c86,transparent 66%),#091529}
+.mission-planet:before{content:"";position:absolute;top:16px;left:calc(50% - 68px);width:136px;height:136px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#d4f7ff 0%,#72bed8 14%,#3c6d9c 42%,#1c2c60 71%,#0c1637 100%);box-shadow:inset -23px -13px 25px #07132c,0 0 27px #91d8ff6a}
+.mission-planet:after{content:"";position:absolute;left:calc(50% - 123px);top:66px;width:246px;height:60px;border:2px solid #b1deffc7;border-radius:50%;transform:rotate(-24deg)}
+.mission-planet span{position:absolute;z-index:1;bottom:10px;left:11px;background:#0a1631d9;border:1px solid #6985a7;border-radius:5px;padding:.22rem .5rem;color:#eaf7ff;font-size:.68rem;letter-spacing:.09em}
+.mission-product{border:1px solid var(--stroke);border-radius:13px;padding:1rem;margin:.8rem 0;background:linear-gradient(135deg,color-mix(in srgb,var(--accent),var(--panel) 88%),var(--panel2))}
+.mission-product small{font-size:.68rem;color:var(--accent);font-weight:800;letter-spacing:.1em}
+.mission-product h3{margin:.38rem 0;font-size:1.28rem;line-height:1.2;overflow-wrap:anywhere}
+.mission-product p{color:var(--muted);font-size:.82rem;margin:.3rem 0;overflow-wrap:anywhere}
+.mission-readouts{display:grid;grid-template-columns:1fr 1fr;gap:.55rem;margin:.75rem 0}
+.mission-readouts div,.mission-note{min-width:0;padding:.68rem;border:1px solid var(--stroke);background:var(--panel2);border-radius:11px;overflow-wrap:anywhere}
+.mission-readouts small,.mission-note small{display:block;color:var(--muted);font-size:.69rem;letter-spacing:.1em;text-transform:uppercase;margin-bottom:.25rem}
+.mission-readouts strong{font-size:.85rem;overflow-wrap:anywhere}
+.mission-note{font-size:.85rem;margin:.55rem 0;line-height:1.4;border-left:3px solid var(--accent)}
+.mission-actions{display:grid;grid-template-columns:1fr 1fr;gap:.45rem;margin:.85rem 0}
+.mission-actions button{min-width:0;font-size:.8rem;padding:.65rem .35rem}
+.mission-footnote{font-size:.76rem;color:var(--muted);line-height:1.45}
+@media(min-width:1480px){
+ .top{max-width:1920px}
+ .layout{max-width:1920px;grid-template-columns:minmax(385px,1.16fr) minmax(370px,1fr) minmax(340px,.89fr);gap:1.1rem}
+ .mission-console{grid-column:3;grid-row:1;position:sticky;top:16px;max-height:calc(100vh - 32px);overflow-y:auto;scrollbar-width:thin}
+}
+@media(min-width:1050px) and (max-width:1479px){
+ .top,.layout{max-width:1430px}
+ .layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .mission-console{grid-column:1/-1}
+ .mission-columns{display:grid;grid-template-columns:minmax(180px,.9fr) minmax(220px,1fr) minmax(230px,1fr);gap:.85rem;align-items:start}
+ .mission-planet{height:220px}
+}
+@media(max-width:1049px){
+ .layout{max-width:950px;grid-template-columns:minmax(0,1fr)}
+ .mission-console{grid-column:1}
+ .mission-columns{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+ .mission-columns>div:last-child{grid-column:1/-1}
+}
+@media(max-width:620px){.mission-columns{display:block}.mission-planet{height:150px}}
+@media print{.mission-console{display:none!important}}
 </style>
 </head>
 <body>
@@ -223,6 +265,42 @@ body.srtm-unlocked>header,body.srtm-unlocked>main,body.srtm-unlocked>footer{posi
 </div>
 <div class="actions"><button id="saveWorld" type="button">Save world defaults</button><button id="restoreDefaults" class="ghost" type="button">Restore generic defaults</button></div><div class="status" id="worldStatus" role="status" aria-live="polite"></div>
 </section>
+
+<aside class="card mission-console" id="missionConsole" aria-labelledby="missionTitle">
+ <div class="eyebrowline"><span>GM // MISSION CONTROL</span><span>● LIVE SCAN</span></div>
+ <h2 id="missionTitle">Spaceport Ration Scanner</h2>
+ <p class="helper">Your current SRTM, live from the production line. Flavor-only lore, pending GM approval.</p>
+ <div class="mission-columns">
+ <div>
+   <div class="mission-planet" aria-hidden="true"><span>ORBITAL SUPPLY NETWORK</span></div>
+   <div class="mission-product"><small>RECEIVING PRODUCT DATA</small><h3 id="hudName">SRTM ration</h3><p id="hudMaker">Manufacturer: GM-defined</p><p id="hudLook">Wrapper: GM-defined</p></div>
+ </div>
+ <div>
+  <div class="mission-readouts">
+   <div><small>Flavor</small><strong id="hudFlavor">Scanning...</strong></div>
+   <div><small>Release</small><strong id="hudRelease">Standard</strong></div>
+   <div><small>Collection</small><strong id="hudCollection">Basic</strong></div>
+   <div><small>Availability</small><strong id="hudAvailability">GM decides</strong></div>
+  </div>
+  <div class="mission-note"><small>Serving instructions</small><span id="hudPrep">Open and eat.</span></div>
+  <div class="mission-note"><small>Notional facts</small><span id="hudNutrition">A complete ration for an adult.</span></div>
+ </div>
+ <div>
+  <div class="mission-note"><small>In-world commercial</small><span id="hudAd">Awaiting the snack division's announcement.</span></div>
+  <div class="mission-note"><small>Crew chatter</small><span id="hudCrew">Nobody has reviewed this ration yet.</span></div>
+  <div class="mission-note"><small>Label warning</small><span id="hudWarning">No automatic rules effects.</span></div>
+  <div class="mission-actions">
+   <button type="button" id="hudGenerate" class="primary">Another SRTM</button>
+   <button type="button" id="hudCopy">Copy description</button>
+   <button type="button" id="hudSaved">Go to saved</button>
+   <button type="button" id="hudRandomSaved">Random saved pick</button>
+  </div>
+  <div id="hudStatus" class="status" role="status" aria-live="polite"></div>
+  <div class="mission-footnote">This display updates as the GM types. No external AI, account or database required.</div>
+ </div>
+ </div>
+</aside>
+
 <section class="card full" aria-labelledby="worldBuilderTitle"><h2 id="worldBuilderTitle">Producer & Machine Description Maker</h2><p class="subtitle">Create flavor-independent worldbuilding descriptions. Perfect when a player asks, “Who actually makes these things?”</p>
 <div class="tabs"><button type="button" id="makerTab" aria-pressed="true">Manufacturer</button><button type="button" id="machineTab" aria-pressed="false">Fabricator / vending machine</button></div>
 <div id="manufacturerForm" class="fields">
@@ -323,6 +401,23 @@ async function copy(s,id){try{await navigator.clipboard.writeText(s);setStatus(i
 let mode='maker';const producerIds=['producerName','producerHome','producerStyle','producerMarket','producerSpecialty','producerRep','machineModel','machineLocation','machineLooks','machineInputs','machineOutput','machineLimits'];
 function generateProducer(){const v=id=>$(id).value.trim();const s=mode==='maker'?`${v('producerName')||'This SRTM manufacturer'} operates from ${v('producerHome')||'an unspecified location'} as ${v('producerStyle')||'a local food producer'}. It primarily serves ${v('producerMarket')||'travelers and ordinary customers'}. Its products are known for ${v('producerSpecialty')||'compact, shelf-stable ration engineering'}. ${v('producerRep')||'The details of its reputation are up to the GM.'}`:`The ${v('machineModel')||'unnamed SRTM fabricator'} can be found at ${v('machineLocation')||'a GM-chosen location'}. It looks and sounds like ${v('machineLooks')||'a compact ration dispenser'}. It runs using ${v('machineInputs')||'power and nutrient feedstock'}, and makes ${v('machineOutput')||'single-serving SRTMs'}. Its chief limits are ${v('machineLimits')||'local supply and maintenance requirements'}.`; $('producerDescription').value=s;setStatus('producerStatus','Description generated. Edit it as needed.')}
 
+
+function renderMissionConsole(){
+ if(!$('hudName'))return;
+ const v=id=>$(id)?.value?.trim()||'';
+ $('hudName').textContent=(v('name')||'Unnamed SRTM').toUpperCase();
+ $('hudMaker').textContent='Manufacturer: '+(v('maker')||'GM-defined');
+ $('hudLook').textContent='Wrapper: '+(v('cosmetics')||v('packaging')||'GM-defined');
+ $('hudFlavor').textContent=v('flavor')||'Custom blend';
+ $('hudRelease').textContent=v('release')||'Standard';
+ $('hudCollection').textContent=v('collector')||v('rarity')||'Standard';
+ $('hudAvailability').textContent=v('availability')||'GM-defined';
+ $('hudPrep').textContent=v('prep')||'Use the packet as directed.';
+ $('hudNutrition').textContent=v('nutrition')||'One adult ration; GM defines its contents.';
+ $('hudAd').textContent=[v('slogan'),v('adCopy')].filter(Boolean).join(' ')||'Marketing is off-duty.';
+ $('hudCrew').textContent=[v('fans')?'Fans: '+v('fans')+'.':'',v('haters')?'Critics: '+v('haters')+'.':'',v('grossRating')?'Rating: '+v('grossRating')+'.':''].filter(Boolean).join(' ')||'No crew ratings yet.';
+ $('hudWarning').textContent=v('warnings')||'Flavor only. No automatic rules effects.';
+}
 function renderPacketArt(){
  const val=id=>$(id)?.value?.trim()||'';
  if(!$('artName'))return;
@@ -333,6 +428,7 @@ function renderPacketArt(){
  $('artEdition').textContent=(val('release')||'STANDARD EDITION').toUpperCase();
  $('artCosmetics').textContent=val('cosmetics')?'Visual concept: '+val('cosmetics'):'Packet colors and finishes are adjustable in Creative Studio.';
  $('packetArt').dataset.finish=val('finish')||'stellar';
+ renderMissionConsole();
 }
 function applyTheme(name){
  const allowed=['stellar','nebula','solar','orbit','retro'];
@@ -347,6 +443,16 @@ function applyStarfield(enabled){
  $('starfieldToggle').textContent='Starfield: '+(enabled?'On':'Off');
  try{localStorage.setItem('srtm_stars_v1',enabled?'on':'off')}catch(e){}
 }
+
+$('hudGenerate').addEventListener('click',randomPacket);
+$('hudCopy').addEventListener('click',()=>copy($('description').value,'hudStatus'));
+$('hudSaved').addEventListener('click',()=>$('savedList').scrollIntoView({behavior:'smooth',block:'start'}));
+$('hudRandomSaved').addEventListener('click',()=>{
+ const records=getSaved();
+ if(!records.length){setStatus('hudStatus','Save a packet first, then try again.');return;}
+ const chosen=pick(records);assign(chosen.fields||{});$('description').value=chosen.description||desc(gather());
+ setStatus('hudStatus','Loaded a random saved ration.');
+});
 $('themeChoice').addEventListener('change',e=>applyTheme(e.target.value));
 $('starfieldToggle').addEventListener('click',()=>applyStarfield(document.body.classList.contains('no-stars')));
 $('packetFields').addEventListener('input',renderPacketArt);
