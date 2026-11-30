@@ -229,13 +229,15 @@
     hint('Panels balanced across '+state.columns+' smaller columns. Drag any panel to refine the layout.');
   }
   function togglePanelFold(id){
-    if(!directMode)return;
     state.collapsed=state.collapsed.includes(id)?state.collapsed.filter(x=>x!==id):[...state.collapsed,id];
     const panel=nodes.get(id);
     panel.classList.toggle('layout-panel-collapsed',state.collapsed.includes(id));
     const button=panel.querySelector('.layout-panel-collapse');
     if(button)button.textContent=state.collapsed.includes(id)?'▣ Expand':'▤ Fold';
-    hint(LABELS[id]+(state.collapsed.includes(id)?' folded to a compact card.':' expanded.')+' Save Layout to keep this setting.');
+    if(!directMode){
+      try{localStorage.setItem(KEY,JSON.stringify(exportObject(state)))}catch(e){}
+    }
+    hint(LABELS[id]+(state.collapsed.includes(id)?' folded to a compact card.':' expanded.')+(directMode?' Save Layout to keep this setting.':''));
   }
   for(let i=0;i<dividers.length;i++){
     const divider=dividers[i];
