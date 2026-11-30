@@ -491,6 +491,52 @@
     if(target.card && target.card.id!==draggingId)
       target.card.classList.add(target.after?'layout-drop-after':'layout-drop-before');
   }
+
+  /* Detach Phase 3 subpanels without cloning their inputs or losing listeners. */
+  function activeModules(){return state.order.filter(id=>!SUB_IDS.includes(id)||state.detached.includes(id))}
+  function separateModule(id,quiet=false){
+    if(!SUB_IDS.includes(id))return;
+    if(!directMode)beginDirectEdit();
+    if(state.detached.includes(id))return rejoinModule(id);
+    const load=Array(state.columns).fill(0);
+    activeModules().filter(x=>x!==state.pinned).forEach(x=>{load[clamp(state.placement[x]??0,0,state.columns-1)]++});
+    const preferred=(clamp(state.placement.planetStudio??0,0,state.columns-1)+1)%state.columns;
+    const column=load[preferred]<=Math.min(...load)+1?preferred:load.indexOf(Math.min(...load));
+    state.detached.push(id);state.placement[id]=column;
+    preview();if(dialog.open)renderEditor();
+    if(!quiet)hint(LABELS[id]+' now has its own draggable card. Move it by ⠿, then Save Layout.');
+  }
+  function rejoinModule(id,quiet=false){
+    if(!SUB_IDS.includes(id))return;
+    if(!directMode)beginDirectEdit();
+    state.detached=state.detached.filter(x=>x!==id);
+    state.collapsed=state.collapsed.filter(x=>x!==id);
+    if(state.pinned===id)state.pinned='seasonalMenu';
+    preview();if(dialog.open)renderEditor();
+    if(!quiet)hint(LABELS[id]+' rejoined Planet Forge. Save Layout to keep the change.');
+  }
+  function separateAll(){
+    if(!directMode)beginDirectEdit();
+    SUB_IDS.forEach((id,i)=>{
+      if(!state.detached.includes(id)){state.detached.push(id);state.placement[id]=i%state.columns;}
+    });
+    preview();if(dialog.open)renderEditor();
+    hint('All five sections are separate draggable cards. Save Layout after rearranging.');
+  }
+  function rejoinAll(){
+    if(!directMode)beginDirectEdit();
+    if(SUB_IDS.includes(state.pinned))state.pinned='seasonalMenu';
+    state.detached=[];state.collapsed=state.collapsed.filter(id=>!SUB_IDS.includes(id));
+    preview();if(dialog.open)renderEditor();
+    hint('All five sections returned inside Planet Forge. Save Layout to keep the change.');
+  }
+  for(const id of SUB_IDS){
+    const button=nodes.get(id).querySelector('.phase3-detach-button');
+    if(button)button.addEventListener('click',()=>state.detached.includes(id)?rejoinModule(id):separateModule(id));
+  }
+  if($('planetSplitAll'))$('planetSplitAll').addEventListener('click',separateAll);
+  if($('planetJoinAll'))$('planetJoinAll').addEventListener('click',rejoinAll);
+
   const handles=new Map();
   for(const [id,panel] of nodes){
     const bar=document.createElement('div');bar.className='layout-panel-bar';
@@ -503,6 +549,7 @@
     const title=document.createElement('span');title.className='layout-panel-name';title.textContent=LABELS[id];
     grip.append(icon,title);
     const pin=actionButton('⇤ Pin left','secondary layout-panel-pin',()=>{
+      if(SUB_IDS.includes(id)&&!state.detached.includes(id))return separateModule(id);
       if(id===state.pinned)return hint(LABELS[id]+' is already pinned to the far left.');
       relocate(id,{container:dock,card:nodes.get(state.pinned),after:false});
     });
