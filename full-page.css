@@ -1,0 +1,161 @@
+/* SRTM Foundry: one detailed page, one section dropdown.
+   No four-column grid, dragging, tiny nested scroll areas, or hidden data loss. */
+main.layout.srtm-full-layout{
+ display:block!important;grid-template-columns:none!important;
+ width:100%!important;max-width:1800px!important;
+ margin:0 auto!important;box-sizing:border-box;
+ padding:1rem clamp(.8rem,2vw,2.5rem) 4rem!important;
+}
+.srtm-full-toolbar{
+ position:sticky;top:6px;z-index:60;
+ display:flex;align-items:center;justify-content:space-between;
+ gap:1rem;flex-wrap:wrap;
+ min-width:0;padding:.9rem clamp(.85rem,1.8vw,1.5rem);
+ border:1px solid var(--stroke);border-radius:15px;
+ background:color-mix(in srgb,var(--panel),#07101d 18%);
+ box-shadow:0 12px 32px #0008;
+}
+.srtm-full-intro{display:flex;flex-direction:column;gap:.25rem;flex:1 1 320px;min-width:0}
+.srtm-full-intro strong{
+ font-size:.84rem;letter-spacing:.105em;color:var(--accent);font-weight:900
+}
+.srtm-full-intro span{font-size:.84rem;line-height:1.4;color:var(--muted)}
+.srtm-full-selector{display:flex;flex-direction:column;gap:.3rem;flex:2 1 340px;max-width:620px;min-width:200px}
+.srtm-full-selector label{font-size:.73rem;color:var(--accent);font-weight:850;letter-spacing:.045em}
+.srtm-full-selector select{
+ box-sizing:border-box;display:block;width:100%;max-width:100%;min-width:0;
+ min-height:50px;padding:.65rem .8rem;
+ background:#0c1727;color:var(--ink);
+ border:1px solid #63839d;border-radius:12px;
+ font-weight:800;font-size:.94rem;
+}
+.srtm-full-selector select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.srtm-full-selector select option{background:#172234;color:var(--ink)}
+.srtm-full-selector select optgroup{color:var(--accent);font-weight:850}
+.srtm-full-page{
+ display:block;width:100%;min-width:0;
+ margin:1rem 0 0;
+ background:var(--panel);border:1px solid var(--stroke);
+ border-radius:20px;box-shadow:0 12px 36px #0004;
+ padding:clamp(1rem,2.6vw,2.5rem);
+}
+.srtm-full-heading{
+ display:flex;flex-direction:column;gap:.28rem;
+ padding-bottom:1.2rem;margin:0 0 1.2rem;
+ border-bottom:1px solid var(--stroke);
+}
+.srtm-full-heading #srtmPageCategory{
+ color:var(--accent);font-size:.76rem;letter-spacing:.09em;font-weight:900;text-transform:uppercase
+}
+.srtm-full-heading #srtmPageTitle{
+ color:var(--ink);font-size:clamp(1.4rem,2.15vw,2.25rem);
+ font-weight:900;margin:0;line-height:1.2
+}
+.srtm-full-heading p{margin:.25rem 0 0;font-size:.9rem;color:var(--muted)}
+.srtm-full-content{
+ display:block;min-width:0;width:100%;max-width:100%;
+ overflow:visible!important;max-height:none!important;
+}
+.srtm-full-content>.card{
+ box-sizing:border-box;width:100%!important;max-width:none!important;min-width:0!important;
+ margin:0!important;padding:0!important;
+ grid-column:auto!important;grid-row:auto!important;
+ background:transparent!important;border:0!important;box-shadow:none!important;
+ position:static!important;max-height:none!important;overflow:visible!important;
+}
+.srtm-full-content>.srtm-selectable-section,
+.srtm-full-content>.expansion-panel{
+ display:block;box-sizing:border-box;width:100%!important;max-width:none!important;min-width:0!important;
+ margin:0!important;padding:0!important;overflow:visible!important;
+ border:0!important;box-shadow:none!important;background:transparent!important;
+}
+.srtm-full-content>.srtm-selectable-section .layout-inner-heading{display:none!important}
+.srtm-full-content .fields{grid-template-columns:repeat(2,minmax(0,1fr));max-width:100%}
+.srtm-full-content .fields>.field{min-width:0}
+.srtm-full-content .fields>.field.wide{grid-column:1/-1}
+.srtm-full-content .field input,.srtm-full-content .field select,.srtm-full-content .field textarea{
+ width:100%;max-width:100%;min-width:0;box-sizing:border-box
+}
+.srtm-full-content .actions{gap:.6rem;align-items:center}
+.srtm-full-content .actions button{max-width:100%;white-space:normal}
+.srtm-full-content #packetFields{width:100%;max-width:100%}
+.srtm-full-content #creativeStudio{width:100%;max-width:100%;box-sizing:border-box}
+.srtm-full-content .planet-station-layout{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ gap:1.25rem!important;align-items:start!important
+}
+.srtm-full-content .planet-expansion .expansion-grid{
+ grid-template-columns:repeat(2,minmax(0,1fr))!important
+}
+.srtm-full-content .mission-columns{
+ display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ gap:1.25rem!important;align-items:start!important
+}
+.srtm-full-content .mission-columns>div{grid-column:auto!important;min-width:0}
+.srtm-full-content .planet-facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+.srtm-full-content .seasonal-card{position:static!important;max-height:none!important;overflow:visible!important}
+.srtm-full-content .seasonal-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+.srtm-full-content .seasonal-settings{grid-template-columns:repeat(3,minmax(0,1fr))}
+.srtm-full-content .seasonal-settings label:first-child{grid-column:auto}
+.srtm-full-content .trade-path{
+ display:grid!important;grid-template-columns:minmax(0,1fr) 30px minmax(0,1fr)!important;
+ gap:.6rem!important;min-width:0;align-items:center!important;
+}
+.srtm-full-content .trade-path .port{
+ overflow-wrap:break-word!important;word-break:normal!important;
+ min-width:0;max-width:100%;line-height:1.4;font-size:.9rem
+}
+.srtm-full-content .trade-path small{
+ overflow-wrap:break-word!important;word-break:normal!important;font-size:.78rem;line-height:1.4
+}
+.srtm-full-content .trade-path .arrow{min-width:0;text-align:center}
+.srtm-full-content .faction-card{min-width:0}
+.srtm-full-content .faction-card strong{overflow-wrap:normal;word-break:normal}
+.srtm-full-content .planet-visual,.srtm-full-content .mission-planet{max-width:100%;width:100%}
+.srtm-full-content .phase3-section-heading .phase3-detach-button,
+.srtm-full-content #planetSplitAll,
+.srtm-full-content #planetJoinAll{display:none!important}
+.srtm-full-content .packet-art{max-width:100%}
+.srtm-full-content textarea{max-width:100%;box-sizing:border-box}
+.srtm-full-content button{white-space:normal}
+.srtm-full-notice{min-height:1em;color:var(--accent);font-size:.8rem;margin:.6rem 0}
+#srtmViewVault[hidden]{display:none!important}
+/* Simple selector wins over legacy background grid and special theme rules. */
+@media(max-width:1100px){
+ .srtm-full-content .mission-columns{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .srtm-full-content .planet-expansion .expansion-grid{grid-template-columns:minmax(0,1fr)!important}
+ .srtm-full-content .seasonal-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:740px){
+ .srtm-full-toolbar{position:sticky;top:0;gap:.5rem;padding:.7rem .8rem}
+ .srtm-full-intro{flex-basis:100%}
+ .srtm-full-selector{flex-basis:100%;max-width:none}
+ .srtm-full-page{padding:.9rem}
+ .srtm-full-content .planet-station-layout,
+ .srtm-full-content .mission-columns,
+ .srtm-full-content .planet-expansion .expansion-grid{
+  display:block!important;grid-template-columns:minmax(0,1fr)!important
+ }
+ .srtm-full-content .mission-columns>div,.srtm-full-content .planet-station-layout>div{
+  margin-bottom:1rem!important
+ }
+ .srtm-full-content .seasonal-list{grid-template-columns:minmax(0,1fr)}
+ .srtm-full-content .seasonal-settings{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .srtm-full-content .seasonal-settings label:first-child{grid-column:1/-1}
+ .srtm-full-content .fields{grid-template-columns:minmax(0,1fr)}
+ .srtm-full-content .fields>.field.wide{grid-column:auto}
+ .srtm-full-content .trade-path{grid-template-columns:minmax(0,1fr)!important}
+ .srtm-full-content .trade-path .arrow{transform:rotate(90deg);justify-self:center}
+}
+@media(max-width:450px){
+ .srtm-full-intro span{font-size:.75rem}
+ .srtm-full-toolbar{border-radius:10px}
+ .srtm-full-content .planet-facts{grid-template-columns:minmax(0,1fr)}
+ .srtm-full-content .seasonal-settings{grid-template-columns:minmax(0,1fr)}
+}
+@media print{
+ main.layout.srtm-full-layout{display:block!important;width:100%!important;max-width:none!important}
+ .srtm-full-toolbar{display:none!important}
+ .srtm-full-page{border:0!important;box-shadow:none!important;padding:0!important}
+ .srtm-full-content{overflow:visible!important}
+}
