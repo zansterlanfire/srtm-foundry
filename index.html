@@ -114,6 +114,7 @@ body.srtm-unlocked>header,body.srtm-unlocked>main,body.srtm-unlocked>footer{posi
 @media print{.mission-console{display:none!important}}
 </style>
 <link rel="stylesheet" href="planet-forge.css">
+<link rel="stylesheet" href="planet-phase3.css">
 </head>
 <body>
 <section id="srtm-access-gate" aria-labelledby="srtm-access-title">
@@ -304,7 +305,7 @@ body.srtm-unlocked>header,body.srtm-unlocked>main,body.srtm-unlocked>footer{posi
 
 
 <section class="card planet-card" id="planetStudio" aria-labelledby="planetTitle">
- <div class="planet-heading"><h2 id="planetTitle">Planet Forge</h2><span class="tag">PHASES 1 + 2</span></div>
+ <div class="planet-heading"><h2 id="planetTitle">Planet Forge</h2><span class="tag">PHASES 1–3</span></div>
  <p class="planet-intro">A planet and its supply network, inspired by the GM's existing SRTM, manufacturer, or vending machine. Every world is a suggestion until approved.</p>
  <div class="planet-station-layout">
   <div>
@@ -348,6 +349,62 @@ body.srtm-unlocked>header,body.srtm-unlocked>main,body.srtm-unlocked>footer{posi
    <div class="planet-status" id="planetStatus" role="status" aria-live="polite"></div>
   </div>
  </div>
+ <details class="planet-expansion" id="planetExpansion" open>
+   <summary>PHASE 3 // Planetary Intelligence <small>Moons · factions · cargo lanes · regional mascot · advertising</small></summary>
+   <p class="expansion-intro">Every expansion is a fictional worldbuilding suggestion. Nothing below changes the GM's campaign, SRTM, or manufacturer unless the GM explicitly applies it.</p>
+   <div class="expansion-actions">
+     <button id="phase3Remix" type="button" class="secondary">Remix the world details</button>
+     <button id="phase3Copy" type="button" class="primary">Copy full world dossier</button>
+   </div>
+   <span class="source-pill" id="phase3ForWorld">TRANSMISSION PENDING</span>
+   <div class="expansion-grid">
+     <section class="expansion-panel" aria-labelledby="phase3MoonHeading">
+       <h3 id="phase3MoonHeading">Moon Registry</h3>
+       <p class="hint">Each moon has its own name, terrain, and local story hook. All moons appear in the planet scans.</p>
+       <div class="moon-orbit" id="phase3MoonOrbit" aria-live="polite"></div>
+       <label for="phase3Moons">Editable moon descriptions</label>
+       <textarea id="phase3Moons" placeholder="Moon names, features and expedition hooks"></textarea>
+     </section>
+     <section class="expansion-panel" aria-labelledby="phase3FactionHeading">
+       <h3 id="phase3FactionHeading">Faction Influence</h3>
+       <p class="hint">Regional political and commercial groups. Influence bars are narrative suggestions, not gameplay modifiers.</p>
+       <div id="phase3FactionPreview"></div>
+       <label for="phase3Factions">Editable faction notes</label>
+       <textarea id="phase3Factions" placeholder="Faction names, goals, conflicts and influence"></textarea>
+     </section>
+     <section class="expansion-panel" aria-labelledby="phase3TradeHeading">
+       <h3 id="phase3TradeHeading">Trade Route Network</h3>
+       <p class="hint">Connect the current world to nearby fictional ports. Includes cargo, lane activity, and route complications.</p>
+       <div id="phase3TradePreview"></div>
+       <label for="phase3Routes">Editable trade routes</label>
+       <textarea id="phase3Routes" placeholder="Ports, primary cargo, route conditions and risks"></textarea>
+     </section>
+     <section class="expansion-panel" aria-labelledby="phase3MascotHeading">
+       <h3 id="phase3MascotHeading">Planetary Mascot Variant</h3>
+       <p class="hint">A unique local costume and personality for the current SRTM brand mascot.</p>
+       <div class="mascot-preview">
+         <div class="mascot-face" id="phase3MascotIcon" aria-hidden="true">🪐</div>
+         <div><div class="mascot-name" id="phase3MascotName">Mascot incoming</div><div class="hint" id="phase3MascotLook">Awaiting local uniform</div></div>
+       </div>
+       <label for="phase3MascotText">Editable local mascot description</label>
+       <textarea id="phase3MascotText" placeholder="Character, outfit, personality and motto"></textarea>
+       <button id="phase3ApplyMascot" type="button" class="apply-ad">Use as SRTM mascot (asks before replacing)</button>
+     </section>
+     <section class="expansion-panel expansion-ad-panel" aria-labelledby="phase3AdHeading">
+       <h3 id="phase3AdHeading">World Advertising Campaign</h3>
+       <p class="hint">A planet-themed SRTM promotion that references the current ration and its manufacturer.</p>
+       <div class="ad-preview">
+         <div class="ad-overline">REGIONAL CAMPAIGN // SRTM</div>
+         <div class="ad-headline" id="phase3AdHeadline">Awaiting creative transmission</div>
+         <p id="phase3AdMeta">Local market channels and target customers</p>
+       </div>
+       <label for="phase3CampaignText">Editable commercial script</label>
+       <textarea id="phase3CampaignText" placeholder="Ad copy, announcer voice and planetary slogans"></textarea>
+       <button id="phase3ApplyAd" type="button" class="apply-ad">Use as SRTM commercial (asks before replacing)</button>
+     </section>
+   </div>
+   <div class="expansion-status" id="phase3Status" role="status" aria-live="polite"></div>
+ </details>
 </section>
 
 <section class="card full" aria-labelledby="worldBuilderTitle"><h2 id="worldBuilderTitle">Producer & Machine Description Maker</h2><p class="subtitle">Create flavor-independent worldbuilding descriptions. Perfect when a player asks, “Who actually makes these things?”</p>
@@ -646,5 +703,6 @@ try{const s=JSON.parse(localStorage.getItem('srtm_world_v1')||'null');setDefault
 })();
 </script>
 <script src="planet-forge.js"></script>
+<script src="planet-phase3.js"></script>
 </body>
 </html>
