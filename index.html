@@ -9,26 +9,27 @@
 :root{color-scheme:dark;--bg:#0b101a;--panel:#151e2e;--panel2:#111a29;--stroke:#344359;--ink:#eff5fc;--muted:#adc0d4;--accent:#58e4c2;--accent2:#74aeff;--warn:#ffc778;--danger:#ff98a4}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 15% -10%,#1d3542 0%,transparent 42%),radial-gradient(ellipse at 110% 20%,#25213b 0%,transparent 36%),var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer;border:1px solid var(--stroke);border-radius:12px;padding:.76rem 1rem;color:var(--ink);background:#25354a;transition:transform .12s,background .12s}button:hover{background:#324b65}button:active{transform:translateY(1px)}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}.primary{background:var(--accent);color:#081d23;border-color:var(--accent);font-weight:750}.primary:hover{background:#a3ffe5}.secondary{background:#21324c}.ghost{background:transparent}.danger{color:var(--danger)}.eyebrow{letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-size:.77rem;font-weight:800}.top{max-width:1220px;margin:0 auto;padding:2.2rem 1.25rem 1rem}.top h1{font-size:clamp(2rem,5vw,3.1rem);margin:.15rem 0;letter-spacing:-.04em}.top p{max-width:760px;color:var(--muted);margin:.45rem 0 0}.meta{font-size:.86rem;color:var(--muted);padding-top:.8rem}.layout{display:grid;grid-template-columns:minmax(360px,1fr) minmax(360px,.95fr);gap:1rem;max-width:1220px;padding:1rem 1.25rem 2rem;margin:auto}.card{background:var(--panel);border:1px solid var(--stroke);border-radius:20px;padding:1.3rem;box-shadow:0 8px 28px #0003}.card h2{font-size:1.22rem;margin:0 0 .25rem}.card h3{font-size:1.04rem;margin:1.25rem 0 .4rem}.subtitle{color:var(--muted);font-size:.93rem;margin:0 0 1rem}.full{grid-column:1/-1}.actions{display:flex;gap:.55rem;flex-wrap:wrap;margin:1rem 0}.fields{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}.field{display:flex;flex-direction:column;gap:.28rem}.field.wide{grid-column:1/-1}.field label{font-size:.82rem;color:var(--muted);font-weight:650}.field input,.field textarea,.field select{width:100%;background:#0d1725;border:1px solid #39516c;color:var(--ink);border-radius:10px;padding:.7rem .75rem;min-height:43px}.field textarea{min-height:82px;resize:vertical}.feature{font-size:.87rem;color:var(--muted);margin-top:.5rem}.preview{background:#0e1927;border:1px solid #3c5e70;padding:1.1rem;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere;min-height:190px;color:#edf9f6}.preview:empty:before{content:'Generate a packet to see its description here.';color:var(--muted)}.tag{display:inline-block;border-radius:999px;background:#193449;color:#9de6e0;padding:.22rem .65rem;font-size:.75rem;letter-spacing:.02em;font-weight:700}.pillrow{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem;margin-bottom:.8rem}.helper{color:var(--muted);font-size:.85rem}.small{font-size:.85rem}.stack{display:flex;flex-direction:column;gap:.7rem}.saved-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:.65rem}.saved-item{background:#0d1725;border:1px solid #34465e;border-radius:12px;padding:.8rem}.saved-item strong{display:block}.saved-item p{margin:.2rem 0 .6rem;color:var(--muted);font-size:.84rem}.saved-item button{padding:.4rem .65rem;font-size:.8rem;margin-right:.3rem}.note{background:#192c3c;border-left:3px solid var(--accent2);padding:.7rem .9rem;border-radius:7px;color:#dceaf8}.status{font-size:.85rem;min-height:1.1em;color:var(--accent)}.tabs{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1rem}.tabs button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);background:#173b42}.hide{display:none!important}footer{text-align:center;color:var(--muted);font-size:.84rem;padding:0 1.2rem 2rem}hr{border:none;border-top:1px solid var(--stroke);margin:1.4rem 0}@media(max-width:850px){.layout{grid-template-columns:1fr}.full{grid-column:auto}}@media(max-width:520px){.layout{padding:.65rem}.card{padding:1rem}.fields{grid-template-columns:1fr}.top{padding:1.4rem 1rem .4rem}.actions button{flex:1 1 140px}}@media print{body{background:white;color:black}.layout{display:block}.card{box-shadow:none;page-break-inside:avoid;margin-bottom:1rem}.top,.card{background:white;color:black;border-color:#888}button,.status,.tabs{display:none}.field input,.field textarea{background:white;color:black;border-color:#999}.preview{color:black;background:white}}
 
-/* A casual-access screen for a public static site, not actual server-side authentication. */
+/* SRTM Foundry phone-style PIN gate: casual deterrent only, not server-side security. */
 body:not(.srtm-unlocked) > :not(#srtm-access-gate):not(script) { display:none !important; }
-#srtm-access-gate { min-height:100dvh; display:grid; place-items:center; padding:20px; }
-.srtm-unlocked #srtm-access-gate { display:none !important; }
-.srtm-gate-card { width:min(100%,440px); background:var(--panel); border:1px solid var(--stroke); border-radius:22px; padding:clamp(1.1rem,4vw,2rem); box-shadow:0 20px 65px #0008; text-align:center; }
-.srtm-gate-icon { color:var(--accent); font-size:.8rem; font-weight:850; letter-spacing:.16em; text-transform:uppercase; }
-.srtm-gate-card h1 { font-size:clamp(1.7rem,5vw,2rem); line-height:1.2; margin:.65rem 0; }
-.srtm-gate-card p { color:var(--muted); margin:.2rem 0 1.15rem; }
-.srtm-gate-form { display:flex; flex-direction:column; gap:.8rem; }
-.srtm-gate-form label { font-weight:650; text-align:left; font-size:.92rem; }
-.srtm-gate-form input { min-height:56px; width:100%; border-radius:12px; border:1px solid #50718c; padding:.65rem .85rem; background:#0d1725; color:var(--ink); text-align:center; font-size:1.7rem; letter-spacing:.55em; }
-.srtm-keypad { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.4rem; width:100%; }
-.srtm-keypad button { min-width:0; min-height:65px; border-radius:13px; padding:.25rem 0; font-size:1.5rem; font-weight:750; display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.15; touch-action:manipulation; }
-.srtm-keypad button small { display:block; font-size:.61rem; letter-spacing:.09em; color:var(--muted); font-weight:600; margin-top:3px; }
-.srtm-keypad .utility { font-size:1rem; background:var(--panel2); }
-.srtm-keypad button:active { background:#46617a; }
-.srtm-gate-submit { min-height:52px; font-weight:800; }
-#srtm-gate-error { min-height:1.4em; color:var(--danger); font-size:.9rem; margin:0; }
-.srtm-gate-note { color:var(--muted); font-size:.78rem; margin-top:.7rem; }
-@media(max-width:370px){.srtm-gate-card{padding:1rem}.srtm-keypad{gap:.3rem}.srtm-keypad button{min-height:58px}}
+#srtm-access-gate{min-height:100dvh;display:grid;place-items:center;padding:18px}
+.srtm-unlocked #srtm-access-gate{display:none !important}
+.srtm-gate-card{width:min(100%,390px);padding:clamp(1.15rem,4vw,1.85rem);border-radius:24px;border:1px solid var(--stroke);background:var(--panel);box-shadow:0 20px 65px #0007;text-align:center}
+.srtm-gate-icon{color:var(--accent);letter-spacing:.17em;font-size:.77rem;font-weight:850;text-transform:uppercase}
+.srtm-gate-card h1{font-size:clamp(1.7rem,5vw,2rem);line-height:1.2;margin:.65rem 0 .4rem}
+.srtm-gate-card p{color:var(--muted);margin:.3rem 0 1.3rem}
+.srtm-pin-display{display:flex;justify-content:center;gap:16px;align-items:center;min-height:54px;margin:.3rem 0 1.1rem}
+.srtm-pin-dot{width:15px;height:15px;border:2px solid #91a6bd;border-radius:50%;background:transparent;transition:background .12s,border-color .12s,transform .12s}
+.srtm-pin-dot.filled{background:var(--accent);border-color:var(--accent);transform:scale(1.08)}
+.srtm-phonepad{width:min(100%,310px);margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.srtm-phonepad button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;min-height:73px;background:#22344b;border:1px solid #435a76;border-radius:16px;padding:6px;color:var(--ink);font-size:1.75rem;line-height:1.05;font-weight:750;touch-action:manipulation;user-select:none}
+.srtm-phonepad button:hover{background:#34506b}
+.srtm-phonepad button:active{background:#40657a;transform:scale(.97)}
+.srtm-phonepad button small{font-size:.61rem;min-height:13px;margin-top:5px;color:#b7cadd;letter-spacing:.14em;font-weight:650}
+.srtm-phonepad button.srtm-utility{background:#172437;font-size:.92rem;color:var(--muted)}
+.srtm-phonepad button.srtm-utility span{font-size:1.25rem}
+#srtm-gate-error{min-height:1.6em;color:var(--danger);font-size:.9rem;margin:1rem 0 .3rem}
+.srtm-gate-note{color:var(--muted);font-size:.79rem;margin-top:.6rem}
+@media(max-width:360px){.srtm-phonepad{gap:7px}.srtm-phonepad button{min-height:65px}.srtm-gate-card{padding:1rem}}
 </style>
 </head>
 <body>
@@ -36,86 +37,93 @@ body:not(.srtm-unlocked) > :not(#srtm-access-gate):not(script) { display:none !i
   <div class="srtm-gate-card">
     <div class="srtm-gate-icon">Foundry Access</div>
     <h1 id="srtm-access-title">Unlock SRTM Foundry</h1>
-    <p>Enter the four-digit PIN using the keypad or your keyboard.</p>
-    <form id="srtm-gate-form" class="srtm-gate-form" autocomplete="off">
-      <label for="srtm-gate-passcode">4-digit PIN</label>
-      <input id="srtm-gate-passcode" type="password" maxlength="4" inputmode="numeric" pattern="[0-9]*" autocomplete="new-password" spellcheck="false" autocapitalize="none" aria-describedby="srtm-gate-error" required />
-      <div class="srtm-keypad" id="srtm-keypad" aria-label="Number keypad"></div>
-      <button type="submit" class="primary srtm-gate-submit">Unlock Foundry</button>
-      <p id="srtm-gate-error" role="status" aria-live="polite"></p>
-    </form>
-    <div class="srtm-gate-note">Your entry stays hidden. Only approved visitors should receive the passcode.</div>
+    <p>Enter your four-digit PIN.</p>
+    <div id="srtm-pin-display" class="srtm-pin-display" role="status" aria-live="polite" aria-label="No PIN digits entered">
+      <span class="srtm-pin-dot"></span><span class="srtm-pin-dot"></span><span class="srtm-pin-dot"></span><span class="srtm-pin-dot"></span>
+    </div>
+    <div id="srtm-phonepad" class="srtm-phonepad" role="group" aria-label="Phone number keypad">
+      <button type="button" data-digit="1"  aria-label="Enter 1"><span>1</span></button>
+      <button type="button" data-digit="2"  aria-label="Enter 2"><span>2</span><small>ABC</small></button>
+      <button type="button" data-digit="3"  aria-label="Enter 3"><span>3</span><small>DEF</small></button>
+      <button type="button" data-digit="4"  aria-label="Enter 4"><span>4</span><small>GHI</small></button>
+      <button type="button" data-digit="5"  aria-label="Enter 5"><span>5</span><small>JKL</small></button>
+      <button type="button" data-digit="6"  aria-label="Enter 6"><span>6</span><small>MNO</small></button>
+      <button type="button" data-digit="7"  aria-label="Enter 7"><span>7</span><small>PQRS</small></button>
+      <button type="button" data-digit="8"  aria-label="Enter 8"><span>8</span><small>TUV</small></button>
+      <button type="button" data-digit="9"  aria-label="Enter 9"><span>9</span><small>WXYZ</small></button>
+      <button type="button" data-action="clear" class="srtm-utility" aria-label="Clear PIN"><span>Clear</span></button>
+      <button type="button" data-digit="0"  aria-label="Enter 0"><span>0</span><small>+</small></button>
+      <button type="button" data-action="backspace" class="srtm-utility" aria-label="Delete last digit"><span>⌫</span></button>
+    </div>
+    <p id="srtm-gate-error" role="alert" aria-live="polite"></p>
+    <div class="srtm-gate-note">The Foundry unlocks automatically when the correct PIN is entered.</div>
   </div>
 </section>
 <script>
 (() => {
-  const form = document.getElementById('srtm-gate-form');
-  const input = document.getElementById('srtm-gate-passcode');
+  const gate = document.getElementById('srtm-access-gate');
+  const display = document.getElementById('srtm-pin-display');
+  const dots = [...display.querySelectorAll('.srtm-pin-dot')];
   const error = document.getElementById('srtm-gate-error');
-  const keypad = document.getElementById('srtm-keypad');
   const storageKey = 'srtm_foundry_session_unlocked';
-
+  let pin = '';
+  let checking = false;
+  const updateDisplay = () => {
+    dots.forEach((dot, i) => dot.classList.toggle('filled', i < pin.length));
+    display.setAttribute('aria-label', pin.length + ' of 4 PIN digits entered');
+  };
   function unlock() {
     document.body.classList.add('srtm-unlocked');
-    try { sessionStorage.setItem(storageKey, 'yes'); } catch (_) {}
+    try { sessionStorage.setItem(storageKey, 'yes'); } catch (e) {}
+    const generateButton = document.getElementById('generate');
+    if (generateButton) generateButton.focus();
   }
   try {
     if (sessionStorage.getItem(storageKey) === 'yes') { unlock(); return; }
-  } catch (_) {}
-
-  function addKey(label, letters = '', action = null) {
-    const key = document.createElement('button');
-    key.type = 'button';
-    key.className = action ? 'utility' : '';
-    key.setAttribute('aria-label', action === 'backspace' ? 'Delete last digit' : action === 'clear' ? 'Clear PIN' : 'Enter ' + label);
-    const digit = document.createElement('span');
-    digit.textContent = label;
-    key.appendChild(digit);
-    if (letters) {
-      const sub = document.createElement('small');
-      sub.textContent = letters;
-      key.appendChild(sub);
-    }
-    key.addEventListener('click', () => {
-      if (action === 'backspace') input.value = input.value.slice(0, -1);
-      else if (action === 'clear') input.value = '';
-      else if (input.value.length < 4) input.value += label;
-      error.textContent = '';
-    });
-    keypad.appendChild(key);
-  }
-  [
-    ['1',''],['2','ABC'],['3','DEF'],
-    ['4','GHI'],['5','JKL'],['6','MNO'],
-    ['7','PQRS'],['8','TUV'],['9','WXYZ']
-  ].forEach(([digit,letters]) => addKey(digit,letters));
-  addKey('Clear','', 'clear');
-  addKey('0','');
-  addKey('⌫','', 'backspace');
-  input.addEventListener('input', () => {
-    input.value = input.value.replace(/[^0-9]/g, '').slice(0, 4);
-    error.textContent = '';
-  });
-  form.addEventListener('submit', async event => {
-    event.preventDefault();
-    if (input.value.length !== 4) {
-      error.textContent = 'Enter all four digits.';
-      return;
-    }
+  } catch (e) {}
+  async function validatePin() {
+    if (checking || pin.length !== 4) return;
+    checking = true;
     try {
-      const bytes = new TextEncoder().encode('foundry-access:v1:' + input.value);
+      const bytes = new TextEncoder().encode('foundry-access:v1:' + pin);
       const digest = await crypto.subtle.digest('SHA-256', bytes);
-      const fingerprint = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
+      const fingerprint = [...new Uint8Array(digest)].map(v => v.toString(16).padStart(2,'0')).join('');
       if (fingerprint === '3eea0ca13e7af7b08d676c8be9f2439be816610543b973bc14f08ed8057ef530') {
         unlock();
       } else {
-        error.textContent = 'Incorrect passcode. Try again.';
-        input.value = '';
+        error.textContent = 'Incorrect PIN. Please try again.';
+        pin = '';
+        updateDisplay();
       }
-    } catch (_) {
-      error.textContent = 'Unable to validate the passcode in this browser.';
+    } catch (e) {
+      error.textContent = 'PIN verification is unavailable in this browser.';
+      pin = '';
+      updateDisplay();
     }
+    checking = false;
+  }
+  function pressDigit(digit) {
+    if (checking || pin.length >= 4 || document.body.classList.contains('srtm-unlocked')) return;
+    pin += digit;
+    error.textContent = '';
+    updateDisplay();
+    if (pin.length === 4) validatePin();
+  }
+  function act(action) {
+    if (checking) return;
+    pin = action === 'clear' ? '' : pin.slice(0,-1);
+    error.textContent = '';
+    updateDisplay();
+  }
+  gate.querySelectorAll('[data-digit]').forEach(key => key.addEventListener('click', () => pressDigit(key.dataset.digit)));
+  gate.querySelectorAll('[data-action]').forEach(key => key.addEventListener('click', () => act(key.dataset.action)));
+  document.addEventListener('keydown', event => {
+    if (document.body.classList.contains('srtm-unlocked')) return;
+    if (/^[0-9]$/.test(event.key)) { event.preventDefault(); pressDigit(event.key); }
+    else if (event.key === 'Backspace') { event.preventDefault(); act('backspace'); }
+    else if (event.key === 'Escape' || event.key === 'Delete') { event.preventDefault(); act('clear'); }
   });
+  updateDisplay();
 })();
 </script>
 
