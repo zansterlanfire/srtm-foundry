@@ -116,7 +116,7 @@ body.srtm-unlocked>header,body.srtm-unlocked>main,body.srtm-unlocked>footer{posi
 <link rel="stylesheet" href="planet-forge.css">
 <link rel="stylesheet" href="planet-phase3.css">
 <link rel="stylesheet" href="seasonal-menu.css">
-<link rel="stylesheet" href="layout-studio.css?v=3">
+<link rel="stylesheet" href="layout-studio.css?v=4">
 </head>
 <body>
 <section id="srtm-access-gate" aria-labelledby="srtm-access-title">
@@ -462,22 +462,22 @@ body.srtm-unlocked>header,body.srtm-unlocked>main,body.srtm-unlocked>footer{posi
 <dialog id="layoutDialog" aria-labelledby="layoutDialogTitle">
   <div class="layout-dialog-head">
     <div><h2 id="layoutDialogTitle">Layout Settings & Sharing</h2>
-      <p>Drag panels directly on the Foundry page with the ⠿ handles. Use these advanced settings for exact columns, widths, layout backups, and sharing your arrangement.</p></div>
+      <p>Split oversized workspace columns into smaller ones using ＋ Split Column, resize them by dragging the dividers, or automatically spread the panels with ↔ Balance Panels. Grab panels by ⠿ to move them, fold long panels to compact cards, and save or export the arrangement.</p></div>
     <button type="button" id="layoutClose" class="layout-close" aria-label="Close layout editor">✕ Close</button>
   </div>
   <div class="layout-config">
     <label for="layoutPinnedChoice">Pinned on the far left
       <select id="layoutPinnedChoice"></select>
     </label>
-    <label for="layoutColumns">Workspace columns
-      <select id="layoutColumns"><option value="1">1 column</option><option value="2">2 columns</option><option value="3">3 columns</option></select>
+    <label for="layoutColumns">Workspace columns (up to 5)
+      <select id="layoutColumns"><option value="1">1 column</option><option value="2">2 columns</option><option value="3">3 columns</option><option value="4">4 columns</option><option value="5">5 columns</option></select>
     </label>
     <label for="layoutDockWidth">Left panel width <span id="layoutDockWidthLabel">330px</span>
       <input id="layoutDockWidth" type="range" min="275" max="470" step="5" value="330">
     </label>
   </div>
   <div class="layout-edit-section-title">Optional precise panel arrangement</div>
-  <p class="layout-dialog-help">For the simplest experience, close this window and drag panels directly using their ⠿ bars. This list is an alternative for precise reordering, column selection, or keyboard controls. The pinned panel stays on the far left on desktop.</p>
+  <p class="layout-dialog-help">On the main page, use ＋ Split Column to divide a tall stack and drag the slim vertical dividers to resize it. ↔ Balance Panels distributes large panels across columns. This list provides precise reordering, column selection and keyboard controls.</p>
   <div id="layoutRowList" class="layout-rowlist" aria-label="Panel arrangement"></div>
   <div class="layout-toolstrip">
     <button id="layoutExport" type="button">Download Layout JSON</button>
@@ -779,6 +779,6 @@ try{const s=JSON.parse(localStorage.getItem('srtm_world_v1')||'null');setDefault
 <script src="planet-forge.js"></script>
 <script src="planet-phase3.js"></script>
 <script src="seasonal-menu.js"></script>
-<script src="layout-studio.js?v=3"></script>
+<script src="layout-studio.js?v=4"></script>
 </body>
 </html>
