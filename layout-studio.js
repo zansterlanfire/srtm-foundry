@@ -181,20 +181,234 @@
     [state.order[i],state.order[j]]=[state.order[j],state.order[i]];
     renderEditor();preview();status('Panel moved. Save to keep it.');
   }
-  function open(){
+
+  /* Direct on-page panel dragging. The modal remains available for precise options and export. */
+  let directMode=false,draggingId=null,dragInfo=null,touchDrag=null;
+  const toolbar=document.createElement('div');
+  toolbar.id='layoutDragToolbar';
+  toolbar.className='layout-drag-toolbar';
+  toolbar.setAttribute('role','toolbar');
+  toolbar.setAttribute('aria-label','Layout drag and drop controls');
+  toolbar.hidden=true;
+  const lead=document.createElement('strong');lead.textContent='☷ Drag Layout Mode';
+  const instruction=document.createElement('span');instruction.className='layout-drag-instruction';
+  instruction.textContent='Grab any panel by the ⠿ handle. Drop it in another column or over the far-left panel to swap positions.';
+  function actionButton(label,cls,fn){
+    const b=document.createElement('button');b.type='button';b.textContent=label;b.className=cls||'secondary';
+    b.addEventListener('click',fn);return b;
+  }
+  const saveDirectBtn=actionButton('Save Layout','primary layout-save-drag',()=>save());
+  const cancelDirectBtn=actionButton('Cancel Changes','secondary',()=>cancelDirect());
+  const resetDirectBtn=actionButton('Reset Positions','secondary layout-danger',()=>{
+    if(!window.confirm('Reset your layout preview to the original arrangement? You can still Cancel to restore your saved layout.'))return;
+    state=defaults();preview();hint('Original arrangement restored in preview. Save to make it permanent.');
+  });
+  const advancedBtn=actionButton('Settings / Share','secondary',()=>open());
+  const dragHint=document.createElement('div');
+  dragHint.className='layout-layout-hint';dragHint.id='layoutDragStatus';
+  dragHint.setAttribute('role','status');dragHint.setAttribute('aria-live','polite');
+  toolbar.append(lead,instruction,saveDirectBtn,cancelDirectBtn,resetDirectBtn,advancedBtn,dragHint);
+  main.before(toolbar);
+  const touchProxy=document.createElement('div');touchProxy.className='layout-touch-proxy';
+  touchProxy.setAttribute('aria-hidden','true');document.body.appendChild(touchProxy);
+  function hint(message){dragHint.textContent=message}
+  function setDirect(active){
+    directMode=active;
+    toolbar.hidden=!active;
+    launch.setAttribute('aria-pressed',String(active));
+    launch.textContent=active?'☷ Editing Layout':'☷ Customize Layout';
+    main.classList.toggle('layout-customizing',active);
+    if(!active){clearDragHighlights();touchProxy.classList.remove('active')}
+  }
+  function beginDirectEdit(){
+    if(directMode){
+      toolbar.scrollIntoView({behavior:'smooth',block:'start'});return;
+    }
+    state=fromStorage();setDirect(true);preview();
+    hint('Drag a panel by its handle. The left panel stays docked; drop another panel on it to swap. Save when finished.');
+    toolbar.scrollIntoView({behavior:'smooth',block:'start'});
+  }
+  function cancelDirect(){
     state=fromStorage();
-    renderEditor();preview();status('Drag panel rows, use ↑ ↓, choose columns or change the left dock. Changes are previews until saved.');
+    if(dialog.open)dialog.close();
+    apply(state);setDirect(false);
+    hint('Unsaved layout changes discarded.');
+  }
+  function clearDragHighlights(){
+    for(const el of shell.querySelectorAll('.layout-drop-hot,.layout-drop-before,.layout-drop-after,.layout-drag-source'))
+      el.classList.remove('layout-drop-hot','layout-drop-before','layout-drop-after','layout-drag-source');
+  }
+  function swapOrder(a,b){
+    const ia=state.order.indexOf(a),ib=state.order.indexOf(b);
+    if(ia>=0&&ib>=0)[state.order[ia],state.order[ib]]=[state.order[ib],state.order[ia]];
+  }
+  function relocate(source,target){
+    if(!directMode || !IDS.includes(source) || !target || !target.container)return false;
+    const columnNode=target.container;
+    const isDock=columnNode===dock;
+    const rawCol=Number(columnNode.dataset.column);
+    const col=Number.isInteger(rawCol)?clamp(rawCol,0,state.columns-1):0;
+    const other=target.card?.id;
+    if(other===source)return false;
+    if(isDock){
+      if(source===state.pinned)return false;
+      const oldPin=state.pinned;
+      const originalColumn=state.placement[source]??0;
+      state.pinned=source;state.placement[oldPin]=originalColumn;
+      swapOrder(source,oldPin);
+    }else if(source===state.pinned){
+      // Dragging the pinned card over another card swaps the two.
+      const choice=other&&other!==source?other:
+        state.order.find(id=>id!==source && (state.placement[id]??0)===col);
+      if(!choice || choice===source)return false;
+      state.pinned=choice;
+      state.placement[source]=col;swapOrder(source,choice);
+    }else{
+      state.placement[source]=col;
+      const without=state.order.filter(id=>id!==source);
+      if(other && other!==state.pinned){
+        const idx=without.indexOf(other);
+        without.splice(idx<0?without.length:idx+(target.after?1:0),0,source);
+      }else{
+        const inColumn=without.filter(id=>id!==state.pinned && (state.placement[id]??0)===col);
+        const last=inColumn.at(-1),idx=without.indexOf(last);
+        without.splice(idx<0?without.length:idx+1,0,source);
+      }
+      state.order=without;
+    }
+    preview();
+    if(dialog.open)renderEditor();
+    hint(LABELS[source]+' moved. Save Layout to keep the arrangement.');
+    return true;
+  }
+  function findTarget(raw,y){
+    if(!raw||typeof raw.closest!=='function')return null;
+    const container=raw.closest('.layout-stack,.layout-dock');
+    if(!container||!shell.contains(container)||container.hidden)return null;
+    const card=raw.closest('.card');
+    if(card&&!container.contains(card))return {container,card:null,after:true};
+    const rect=card?.getBoundingClientRect();
+    return {container,card:card||null,after:!!rect && y>rect.top+rect.height/2};
+  }
+  function showTarget(target){
+    clearDragHighlights();
+    if(draggingId && nodes.get(draggingId))nodes.get(draggingId).classList.add('layout-drag-source');
+    if(!target)return;
+    target.container.classList.add('layout-drop-hot');
+    if(target.card && target.card.id!==draggingId)
+      target.card.classList.add(target.after?'layout-drop-after':'layout-drop-before');
+  }
+  const handles=new Map();
+  for(const [id,panel] of nodes){
+    const bar=document.createElement('div');bar.className='layout-panel-bar';
+    const grip=document.createElement('div');grip.className='layout-panel-grabber';
+    grip.setAttribute('role','button');grip.setAttribute('tabindex','0');
+    grip.setAttribute('aria-label','Drag '+LABELS[id]+' to change its position');
+    grip.draggable=true;
+    const icon=document.createElement('span');icon.className='layout-grab-icon';
+    icon.textContent='⠿';icon.setAttribute('aria-hidden','true');
+    const title=document.createElement('span');title.className='layout-panel-name';title.textContent=LABELS[id];
+    grip.append(icon,title);
+    const pin=actionButton('⇤ Pin left','secondary layout-panel-pin',()=>{
+      if(id===state.pinned)return hint(LABELS[id]+' is already pinned to the far left.');
+      relocate(id,{container:dock,card:nodes.get(state.pinned),after:false});
+    });
+    bar.append(grip,pin);panel.prepend(bar);handles.set(id,grip);
+    grip.addEventListener('dragstart',ev=>{
+      if(!directMode){ev.preventDefault();return}
+      draggingId=id;
+      ev.dataTransfer.effectAllowed='move';
+      ev.dataTransfer.setData('text/plain',id);
+      nodes.get(id).classList.add('layout-drag-source');
+      hint('Move '+LABELS[id]+' to a different column or onto a panel.');
+    });
+    grip.addEventListener('dragend',()=>{
+      draggingId=null;clearDragHighlights();
+    });
+    // Accessible, non-pointer fallback: Alt+arrow keys move a panel within its column.
+    grip.addEventListener('keydown',ev=>{
+      if(!directMode || !ev.altKey || !/^Arrow(Up|Down|Left|Right)$/.test(ev.key))return;
+      ev.preventDefault();
+      const source=nodes.get(id),parent=source.parentElement,slot=parent===dock?0:Number(parent?.dataset.column)||0;
+      if(ev.key==='ArrowLeft'||ev.key==='ArrowRight'){
+        if(ev.key==='ArrowLeft'&&slot===0&&parent!==dock)
+          relocate(id,{container:dock,card:nodes.get(state.pinned),after:false});
+        else {
+          const next=clamp(slot+(ev.key==='ArrowRight'?1:-1),0,state.columns-1);
+          relocate(id,{container:stacks[next],card:null,after:true});
+        }
+      }else{
+        const siblings=[...parent?.children||[]].filter(n=>IDS.includes(n.id));
+        const pos=siblings.indexOf(source),sibling=siblings[pos+(ev.key==='ArrowDown'?1:-1)];
+        if(sibling)relocate(id,{container:parent,card:sibling,after:ev.key==='ArrowDown'});
+      }
+      handles.get(id)?.focus();
+    });
+    // Touch/pen pointer dragging; native HTML5 drag handles mouse/trackpad.
+    grip.addEventListener('pointerdown',ev=>{
+      if(!directMode || ev.pointerType==='mouse' || ev.button!==0)return;
+      ev.preventDefault();
+      touchDrag={id,pointerId:ev.pointerId,x:ev.clientX,y:ev.clientY,moving:false,target:null};
+      grip.setPointerCapture?.(ev.pointerId);
+    });
+    grip.addEventListener('pointermove',ev=>{
+      if(!touchDrag||touchDrag.id!==id||touchDrag.pointerId!==ev.pointerId)return;
+      if(!touchDrag.moving && Math.hypot(ev.clientX-touchDrag.x,ev.clientY-touchDrag.y)<7)return;
+      ev.preventDefault();
+      touchDrag.moving=true;draggingId=id;
+      touchProxy.classList.add('active');touchProxy.textContent='⠿ '+LABELS[id];
+      touchProxy.style.left=ev.clientX+'px';touchProxy.style.top=(ev.clientY-56)+'px';
+      const target=findTarget(document.elementFromPoint(ev.clientX,ev.clientY),ev.clientY);
+      touchDrag.target=target;showTarget(target);
+      if(ev.clientY<50)window.scrollBy?.({top:-22,behavior:'instant'});
+      else if(ev.clientY>window.innerHeight-65)window.scrollBy?.({top:22,behavior:'instant'});
+    });
+    function endPointer(ev,cancelled){
+      if(!touchDrag||touchDrag.id!==id||touchDrag.pointerId!==ev.pointerId)return;
+      const current=touchDrag;
+      touchDrag=null;
+      if(current.moving&&!cancelled){
+        const target=findTarget(document.elementFromPoint(ev.clientX,ev.clientY),ev.clientY)||current.target;
+        relocate(id,target);
+      }
+      draggingId=null;touchProxy.classList.remove('active');clearDragHighlights();
+      grip.releasePointerCapture?.(ev.pointerId);
+    }
+    grip.addEventListener('pointerup',ev=>endPointer(ev,false));
+    grip.addEventListener('pointercancel',ev=>endPointer(ev,true));
+  }
+  shell.addEventListener('dragover',ev=>{
+    if(!directMode||!draggingId)return;
+    const target=findTarget(ev.target,ev.clientY);
+    if(!target)return;
+    ev.preventDefault();
+    ev.dataTransfer.dropEffect='move';showTarget(target);
+  });
+  shell.addEventListener('drop',ev=>{
+    if(!directMode||!draggingId)return;
+    ev.preventDefault();
+    const target=findTarget(ev.target,ev.clientY);
+    relocate(draggingId,target);
+    draggingId=null;clearDragHighlights();
+  });
+
+  function open(){
+    if(!directMode)beginDirectEdit();
+    renderEditor();preview();
+    status('Advanced settings: adjust column count and width, or export your layout. Drag handles also work directly on the page.');
     if(typeof dialog.showModal==='function')dialog.showModal();
     else dialog.hidden=false;
   }
   function close(){
     if(typeof dialog.close==='function'&&dialog.open)dialog.close();
-    else{dialog.hidden=true;state=fromStorage();apply(state);main.classList.remove('layout-customizing');}
+    else dialog.hidden=true;
+    if(!directMode){state=fromStorage();apply(state);main.classList.remove('layout-customizing');}
   }
   function save(){
     try{localStorage.setItem(KEY,JSON.stringify(exportObject(state)));}
-    catch(e){status('Browser storage blocked. Please export your layout JSON so it is not lost.');return;}
-    apply(state);main.classList.remove('layout-customizing');close();
+    catch(e){hint('Browser storage blocked. Please export your layout JSON so it is not lost.');status('Browser storage blocked. Export your layout instead.');return;}
+    if(dialog.open)dialog.close();
+    apply(state);setDirect(false);
     $('layoutSavedNotice').textContent='Layout saved on this browser. Export JSON or copy a code to share it.';
     $('layoutSavedNotice').style.display='block';
   }
@@ -214,10 +428,10 @@
   function importText(str){
     state=parseInput(str);renderEditor();preview();status('Layout imported into the preview. Click Save Layout to keep it in this browser.');
   }
-  launch.addEventListener('click',open);
+  launch.addEventListener('click',beginDirectEdit);
   $('layoutClose').addEventListener('click',close);
   $('layoutCancel').addEventListener('click',close);
-  dialog.addEventListener('close',()=>{state=fromStorage();apply(state);main.classList.remove('layout-customizing')});
+  dialog.addEventListener('close',()=>{if(directMode)preview();else{state=fromStorage();apply(state);main.classList.remove('layout-customizing')}});
   $('layoutPinnedChoice').addEventListener('change',ev=>{state.pinned=ev.target.value;renderEditor();preview();status('Left dock changed. Save to keep it.')});
   $('layoutDockWidth').addEventListener('input',ev=>{
     state.dockWidth=clamp(Number(ev.target.value),275,470);
