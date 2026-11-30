@@ -143,7 +143,7 @@ body.srtm-unlocked>header,body.srtm-unlocked>main,body.srtm-unlocked>footer{posi
       <button type="button" data-action="backspace" class="srtm-utility" aria-label="Delete last digit"><span>⌫</span></button>
     </div>
     <p id="srtm-gate-error" role="alert" aria-live="polite"></p>
-    <div class="srtm-gate-note">The Foundry unlocks automatically when the correct PIN is entered.</div>
+    <div class="srtm-gate-note">The Foundry unlocks automatically when the correct PIN is entered. Having trouble? <a href="./diagnostics.html" style="color:var(--accent);font-weight:750">Check your connection</a>.</div>
   </div>
 </section>
 <script>
@@ -183,7 +183,7 @@ body.srtm-unlocked>header,body.srtm-unlocked>main,body.srtm-unlocked>footer{posi
         updateDisplay();
       }
     } catch (e) {
-      error.textContent = 'PIN verification is unavailable in this browser.';
+      error.textContent = 'This browser cannot verify the PIN. Try opening the link in Chrome, Firefox or Safari, or use Check your connection below.';
       pin = '';
       updateDisplay();
     }
