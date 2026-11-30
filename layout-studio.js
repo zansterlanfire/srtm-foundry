@@ -140,7 +140,7 @@
     button.textContent='↗ Separate panel';button.setAttribute('aria-label','Separate '+LABELS[id]+' into its own panel');
     bar.append(label,button);group.prepend(bar);
     attachHomeAnchor(id,group);
-    button.addEventListener('click',()=>state.detached.includes(id)?rejoinModule(id):separateModule(id));
+    // Bind the action once in the shared SUB_IDS listener registration below.
     return group;
   }
   function wrapRange(id,first,lastExclusive){
