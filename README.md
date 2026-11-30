@@ -1,18 +1,32 @@
-# SRTM Foundry
+# The Cosmic Commissary
+
+**SRTM Foundry** is the ration generator and worldbuilding workshop inside The Cosmic Commissary.
 
 A free, one-click **Snacks Ready to Munch (SRTM)** generator for tabletop game masters and players. The generator is setting-neutral: the GM decides which products, manufacturers, prices, and preparation methods exist in their campaign.
 
-## Open the site
+## Official website and invitation link
 
-Once GitHub Pages is enabled, visit **https://zansterlanfire.github.io/srtm-foundry/**.
+**[Open The Cosmic Commissary](https://zansterlanfire.github.io/srtm-foundry/)**
 
-### Enable GitHub Pages (repository owner, one time)
-1. Open [Settings → Pages](https://github.com/zansterlanfire/srtm-foundry/settings/pages).
-2. Under **Build and deployment**, set **Source** to **Deploy from a branch**.
-3. Choose **main**, **/(root)**, then **Save**.
-4. When GitHub shows that the site is published, open the website link above.
+Copy this address to share with the GM and players:
 
-The website serves `index.html` directly. There is no backend, account, package installation, or build step.
+```text
+https://zansterlanfire.github.io/srtm-foundry/
+```
+
+The `?v=deck4` suffix seen in previous invitations is optional. It is not needed to open the website. The website also includes a **Copy share link** button at the top of the page.
+
+**Important:** `www.thecosmiccommissary.com` is *not* the current website address. The repository does not have a configured custom domain. Merely typing a .com domain into GitHub settings will not register the domain or configure its DNS. Do not share that .com address until you own it and its DNS and GitHub Pages settings are connected.
+
+### GitHub Pages publishing
+
+The site is currently published through GitHub Pages from the repository. To inspect status, open [Settings → Pages](https://github.com/zansterlanfire/srtm-foundry/settings/pages) or the [deployments and workflow runs](https://github.com/zansterlanfire/srtm-foundry/actions).
+
+This is a static HTML application. It serves `index.html` directly without a backend, account, or installation. Keep the GitHub Pages base path `/srtm-foundry/` when sharing the link.
+
+### Connection troubleshooting
+
+If the official link fails, open the independent [Cosmic Commissary Connection Check](https://zansterlanfire.github.io/srtm-foundry/diagnostics.html). If the diagnostics pass but the main site is blank, share the error or browser console output. If neither link opens, investigate the browser, network, DNS, or GitHub Pages availability.
 
 ## Features
 
