@@ -51,3 +51,5 @@
   .planet-card .planet-visual { min-height:165px; }
 }
 @media print { .planet-card canvas,.planet-card .planet-apply-buttons { display:none; } }
+
+.mission-planet:not(.has-live-canvas) canvas { display:none; }
