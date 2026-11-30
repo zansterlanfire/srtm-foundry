@@ -154,10 +154,11 @@
   if(worldCard){
     const hrs=[...worldCard.children].filter(node=>node.tagName==='HR');
     const artStart=hrs[0],worldStart=hrs[1];
-    if(worldStart)wrapRange('worldSettingsModule',worldStart,null);
-    if(artStart)wrapRange('packetArtModule',artStart,worldStart);
+    // Wrap left-to-right: later anchors are still siblings until their turn.
     const outputStart=[...worldCard.children].find(node=>node.querySelector?.('#description'));
     if(outputStart && artStart)wrapRange('descriptionOutputModule',outputStart,artStart);
+    if(artStart && worldStart)wrapRange('packetArtModule',artStart,worldStart);
+    if(worldStart)wrapRange('worldSettingsModule',worldStart,null);
   }
   const rationForm=$('packetFields');
   if(rationForm){
