@@ -294,3 +294,10 @@
   .trade-path .port{font-size:.79rem}
 }
 @media(max-width:600px){.phase3-section-heading{flex-direction:column}.phase3-detach-button{width:100%}}
+
+/* Attached modules use their small Separate button, not a second nested grab bar. */
+.layout-customizing .planet-expansion .expansion-panel:not(.detached-module)>.layout-panel-bar{display:none!important}
+.detached-module .phase3-section-heading .phase3-detach-button{max-width:100%}
+.layout-managed .detached-module .trade-path{max-width:100%;overflow:hidden}
+.layout-managed .detached-module .trade-path .port span,
+.layout-managed .detached-module .trade-path .port small{max-width:100%;overflow-wrap:anywhere}
