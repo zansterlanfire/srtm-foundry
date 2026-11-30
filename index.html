@@ -30,6 +30,46 @@ body:not(.srtm-unlocked) > :not(#srtm-access-gate):not(script) { display:none !i
 #srtm-gate-error{min-height:1.6em;color:var(--danger);font-size:.9rem;margin:1rem 0 .3rem}
 .srtm-gate-note{color:var(--muted);font-size:.79rem;margin-top:.6rem}
 @media(max-width:360px){.srtm-phonepad{gap:7px}.srtm-phonepad button{min-height:65px}.srtm-gate-card{padding:1rem}}
+
+
+/* Private-edition visual themes. All palettes are CSS-only and work offline. */
+body{--cosmos-a:#1d3542;--cosmos-b:#25213b}
+body[data-theme="stellar"]{--bg:#07101c;--panel:#101f2c;--panel2:#101b2b;--stroke:#34596e;--ink:#f0faff;--muted:#b4cbd9;--accent:#59edcf;--accent2:#8ebfff;--cosmos-a:#183950;--cosmos-b:#1c3c54}
+body[data-theme="nebula"]{--bg:#120c25;--panel:#231934;--panel2:#1b1735;--stroke:#604672;--ink:#f7efff;--muted:#d5bfe5;--accent:#e0a2ff;--accent2:#83e6ec;--cosmos-a:#4b235d;--cosmos-b:#263b75}
+body[data-theme="solar"]{--bg:#21110c;--panel:#30201e;--panel2:#23171c;--stroke:#785445;--ink:#fff4e3;--muted:#e7c8b0;--accent:#ffb85a;--accent2:#ff7970;--cosmos-a:#80371d;--cosmos-b:#663325}
+body[data-theme="orbit"]{--bg:#081426;--panel:#15263f;--panel2:#10233c;--stroke:#436c9a;--ink:#eaf6ff;--muted:#bed2e7;--accent:#7dc7ff;--accent2:#95eeec;--cosmos-a:#1a4677;--cosmos-b:#21376d}
+body[data-theme="retro"]{--bg:#171b28;--panel:#293147;--panel2:#242c3e;--stroke:#647a93;--ink:#fff5e5;--muted:#ddd5c9;--accent:#ffd880;--accent2:#fa95ae;--cosmos-a:#565474;--cosmos-b:#4c6270}
+body.srtm-unlocked{background:radial-gradient(ellipse at 15% -10%,var(--cosmos-a),transparent 43%),radial-gradient(ellipse at 108% 22%,var(--cosmos-b),transparent 43%),var(--bg)}
+body.srtm-unlocked:not(.no-stars)::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.37;background-image:radial-gradient(1px 1px at 12% 19%,#fff 95%,transparent),radial-gradient(1.5px 1.5px at 32% 64%,#d3eaff 95%,transparent),radial-gradient(1px 1px at 64% 34%,#fff 95%,transparent),radial-gradient(2px 2px at 86% 72%,#e3f7ff 95%,transparent),radial-gradient(1px 1px at 48% 87%,#fff 95%,transparent),radial-gradient(1px 1px at 72% 12%,#fff 95%,transparent);background-size:380px 300px,430px 430px,510px 390px,620px 540px,400px 350px,300px 450px;animation:srtm-orbit 45s linear infinite}
+@keyframes srtm-orbit{to{background-position:380px 0,-430px 0,510px 0,-620px 0,400px 0,-300px 0}}
+body.srtm-unlocked>header,body.srtm-unlocked>main,body.srtm-unlocked>footer{position:relative;z-index:1}
+@media(prefers-reduced-motion:reduce){body.srtm-unlocked::before{animation:none!important}}
+.theme-bar{margin-top:1.1rem;display:flex;align-items:end;flex-wrap:wrap;gap:.65rem;background:color-mix(in srgb,var(--panel),transparent 16%);border:1px solid var(--stroke);padding:.85rem 1rem;border-radius:14px;width:fit-content}
+.theme-bar label{display:flex;flex-direction:column;gap:.2rem;font-size:.8rem;font-weight:750;color:var(--muted)}
+.theme-bar select{background:var(--panel2);color:var(--ink);border:1px solid var(--stroke);border-radius:10px;padding:.55rem .65rem;min-width:180px}
+.theme-bar button{padding:.59rem .8rem}
+.creative-studio{grid-column:1/-1;border:1px solid var(--stroke);border-radius:15px;background:color-mix(in srgb,var(--panel2),transparent 14%);padding:.9rem}
+.creative-studio>summary{cursor:pointer;color:var(--accent);font-weight:800;font-size:1.04rem;list-style-position:inside}
+.creative-studio>summary small{color:var(--muted);font-size:.78rem;font-weight:500;display:block;margin:.3rem 0 .5rem}
+.creative-studio>.fields{padding:.8rem 0 .2rem}
+.creative-studio .field textarea{min-height:75px}
+.packet-art{position:relative;overflow:hidden;border:1px solid var(--stroke);border-radius:16px;padding:1.2rem 1.4rem;margin:.95rem 0;background:linear-gradient(125deg,color-mix(in srgb,var(--accent),var(--bg) 76%),var(--panel2) 54%,color-mix(in srgb,var(--accent2),var(--bg) 70%));min-height:160px;box-shadow:inset 0 0 0 2px #ffffff12}
+.packet-art::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.26;background:repeating-linear-gradient(118deg,transparent 0 22px,#ffffff1c 23px 24px)}
+.packet-art>div{position:relative;z-index:1}
+.packet-art .art-overline{font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;opacity:.84;font-weight:750}
+.packet-art .art-name{font-size:clamp(1.25rem,2.6vw,2rem);font-weight:900;text-transform:uppercase;line-height:1.15;margin:.45rem 0;letter-spacing:-.02em}
+.packet-art .art-mascot{font-size:.9rem;font-weight:700;max-width:450px}
+.packet-art .art-slogan{font-size:.9rem;margin-top:.8rem;color:var(--ink)}
+.packet-art .art-bottom{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap;font-size:.72rem;letter-spacing:.08em;margin-top:1.1rem;opacity:.85}
+.packet-art[data-finish="retro"]{background:linear-gradient(135deg,#f0ca8b,#c9848d);color:#222339}
+.packet-art[data-finish="retro"] .art-slogan{color:#222339}
+.packet-art[data-finish="hazard"]{background:repeating-linear-gradient(135deg,#ffb857 0 23px,#171c27 24px 43px);color:#fff}
+.packet-art[data-finish="hazard"]>div{background:#132136de;padding:.35rem .55rem;border-radius:9px}
+.packet-art[data-finish="holo"]{background:linear-gradient(135deg,#2eaab4,#6b63bf 42%,#d678b3 80%,#4fb7aa)}
+.packet-art[data-finish="military"]{background:linear-gradient(135deg,#52685f,#29372d);color:#e8f7e8}
+.packet-art[data-finish="military"] .art-slogan{color:#e8f7e8}
+.packet-art[data-finish="neon"]{background:linear-gradient(135deg,#271c44,#803a88 65%,#3a778c)}
+@media(max-width:520px){.theme-bar{width:100%}.theme-bar label,.theme-bar select{width:100%}.theme-bar button{flex:1 1 120px}}
 </style>
 </head>
 <body>
@@ -127,7 +167,19 @@ body:not(.srtm-unlocked) > :not(#srtm-access-gate):not(script) { display:none !i
 })();
 </script>
 
-<header class="top"><div class="eyebrow">Standalone GM utility • works offline</div><h1>SRTM Foundry</h1><p>Generate a snack-ready-to-munch ration with one click. Rewrite any field, give it a manufacturer and local flavor, then copy it into your campaign's guide. Your world gets the final say.</p><div class="meta">No account, servers, paid APIs, or locked lore. Saved packets stay in this browser until you export them or clear its data.</div></header>
+<header class="top"><div class="eyebrow">Standalone GM utility • works offline</div><h1>SRTM Foundry</h1><p>Generate a snack-ready-to-munch ration with one click. Rewrite any field, give it a manufacturer and local flavor, then copy it into your campaign's guide. Your world gets the final say.</p><div class="meta">No account, servers, paid APIs, or locked lore. Saved packets stay in this browser until you export them or clear its data.</div>
+<div class="theme-bar" role="group" aria-label="Foundry appearance controls">
+  <label for="themeChoice">Space-console look
+    <select id="themeChoice">
+      <option value="stellar">Stellar Console · default</option>
+      <option value="nebula">Nebula Violet</option>
+      <option value="solar">Solar Flare</option>
+      <option value="orbit">Command Orbit Blue</option>
+      <option value="retro">Retro Space Diner</option>
+    </select>
+  </label>
+  <button type="button" id="starfieldToggle" class="secondary" aria-pressed="true">Starfield: On</button>
+</div></header>
 <main class="layout">
 <section class="card" aria-labelledby="generatorTitle">
 <div class="pillrow"><h2 id="generatorTitle">Packet Builder</h2><span class="tag">GM EDITABLE</span></div>
@@ -148,6 +200,7 @@ body:not(.srtm-unlocked) > :not(#srtm-access-gate):not(script) { display:none !i
 <div class="field"><label for="availability">Availability</label><input id="availability"></div>
 <div class="field"><label for="price">Price and campaign currency</label><input id="price" placeholder="DM decides"></div>
 <div class="field wide"><label for="construction">Construction / how the ration is made</label><textarea id="construction"></textarea></div><div class="field wide"><label for="prep">Preparation / activation / serving method</label><textarea id="prep" placeholder="Example: Break the seal to activate a warming strip; or simply open and eat. Nothing requires cooking by default."></textarea></div>
+<details class="creative-studio" id="creativeStudio" open><summary>Creative Studio · Nutri-Facts, Cosmetics & Oddities<small>Optional lore, collectors' wrappers, warnings, ad jingles and crew opinions. Click to collapse.</small></summary><div class="fields"><div class="field wide"><label for="nutrition">Nutritional / notional facts</label><textarea id="nutrition" placeholder="Fictional label: nourishment, hydration, shelf life, ingredients; GM decides final values"></textarea></div><div class="field"><label for="rarity">Rarity / availability tier</label><input id="rarity" placeholder="Common, rare, collector grade..."></div><div class="field"><label for="release">Release type</label><input id="release" placeholder="Regular, trial, limited, discontinued..."></div><div class="field"><label for="season">Seasonal variant</label><input id="season" placeholder="Holiday, solstice, station festival..."></div><div class="field wide"><label for="warnings">Warning label</label><textarea id="warnings" placeholder="No special effects required; funny or useful label text"></textarea></div><div class="field"><label for="audience">Target audience</label><input id="audience" placeholder="Pilots, crews, students, frontier families..."></div><div class="field"><label for="morale">Morale reputation (flavor only)</label><input id="morale" placeholder="What crews say it does for the mood"></div><div class="field wide"><label for="reputation">Public reputation / rumor</label><textarea id="reputation" placeholder="Local gossip or manufacturer claims"></textarea></div><div class="field"><label for="fans">Who loves it?</label><input id="fans" placeholder="Which in-world groups adore this ration"></div><div class="field"><label for="haters">Who avoids it?</label><input id="haters" placeholder="Who hates the taste or refuses to admit liking it"></div><div class="field"><label for="grossRating">Gross-but-beloved rating</label><input id="grossRating" placeholder="Example: grossness 4/5, fan loyalty 5/5"></div><div class="field"><label for="collector">Collector wrapper series</label><input id="collector" placeholder="Set name, edition, or numbered variant"></div><div class="field"><label for="cosmetics">Packet visuals and colors</label><input id="cosmetics" placeholder="Teal holographic foil, starburst wrapper..."></div><div class="field"><label for="finish">Wrapper art finish</label><select id="finish"><option value="holo">Holographic foil</option><option value="neon">Nebula neon</option><option value="retro">Retro diner</option><option value="hazard">Warning stripes</option><option value="military">Military surplus</option><option value="stellar">Clean stellar</option></select></div><div class="field"><label for="mascot">Mascot / logo</label><input id="mascot" placeholder="Grinning comet, cartoon astronaut..."></div><div class="field"><label for="slogan">Slogan</label><input id="slogan" placeholder="Small packet, cosmic appetite"></div><div class="field"><label for="bonus">Collectible or surprise extra</label><input id="bonus" placeholder="Sticker, foil card, serial code..."></div><div class="field wide"><label for="trivia">Fun fact / wrapper trivia</label><textarea id="trivia" placeholder="Something silly, in-world, or mildly unsettling"></textarea></div><div class="field"><label for="adVoice">Commercial voice / announcer</label><input id="adVoice" placeholder="Overdramatic captain, cheerful vending bot..."></div><div class="field wide"><label for="adCopy">Funny commercial / ad copy</label><textarea id="adCopy" placeholder="A goofy sales pitch for this flavor"></textarea></div></div><div class="actions"><button type="button" id="rerollFun" class="secondary">Remix the fun stuff</button></div><p class="helper">Flavor text, not official world canon. “Morale” is descriptive and grants no mechanical bonuses unless the GM approves it.</p></details>
 <div class="field wide"><label for="notes">GM notes (optional, excluded from player copy)</label><textarea id="notes" placeholder="Optional private notes; do not share the GM export with players if secrets are written here."></textarea></div>
 </form>
 <div class="actions"><button id="refreshPreview" type="button">Build description from fields</button><button id="savePacket" class="secondary" type="button">Save packet</button></div>
@@ -158,6 +211,8 @@ body:not(.srtm-unlocked) > :not(#srtm-access-gate):not(script) { display:none !i
 <div class="field"><label for="description">Player-facing description</label><textarea id="description" style="min-height:280px" placeholder="Click Generate SRTM to create a description."></textarea></div>
 <div class="actions"><button id="copyDescription" class="primary" type="button">Copy description</button><button id="downloadTxt" type="button">Download .txt</button><button id="printPacket" class="ghost" type="button">Print</button></div>
 <div class="status" id="copyStatus" role="status" aria-live="polite"></div>
+<hr>
+<h3>Packet Art Preview</h3><p class="subtitle">A stylized wrapper mock-up. Your theme and cosmetic fields change its appearance.</p><div class="packet-art" id="packetArt" data-finish="holo"><div><div class="art-overline" id="artBrand">SRTM • RATION SUPPLY</div><div class="art-name" id="artName">UNNAMED SRTM</div><div class="art-mascot" id="artMascot">Made for long journeys</div><div class="art-slogan" id="artSlogan">One packet. Full ration.</div><div class="art-bottom"><span id="artEdition">STANDARD EDITION</span><span>SPACE-SAFE // READY TO MUNCH</span></div></div></div><p class="helper" id="artCosmetics"></p>
 <hr>
 <h3>GM world settings</h3><p class="subtitle">Optional defaults for a particular campaign. Nothing here declares official lore.</p>
 <div class="fields">
@@ -183,14 +238,15 @@ body:not(.srtm-unlocked) > :not(#srtm-access-gate):not(script) { display:none !i
 </main><footer>SRTM Foundry • An editable creative aid, not a statement of campaign canon.</footer>
 <script>
 (()=>{'use strict';
-const $=id=>document.getElementById(id);const ids=['name','flavor','twist','format','portion','packaging','texture','aroma','quirk','maker','origin','availability','price','construction','prep','notes'];
+const $=id=>document.getElementById(id);const ids=['name','flavor','twist','format','portion','packaging','texture','aroma','quirk','maker','origin','availability','price','construction','prep','nutrition','rarity','release','season','warnings','audience','morale','reputation','fans','haters','grossRating','collector','cosmetics','finish','mascot','slogan','bonus','trivia','adVoice','adCopy','notes'];
 const DEFAULT={makerPool:'Starport Provision Works\nFrontier Meal Cooperative\nOrbital Pantry Labs\nWaypoint Ration Foundry\nIndependent Station Kitchen\nHelix Nutri-Foods\nOld Sector Supply Guild\nDeepfield Crew Supplies',originPool:'a trade-station market\na frontier colony\na long-haul supply depot\na shipboard fabrication kitchen\nan orbital industrial district\na regional foodworks\na distant agricultural world\na reclaimed military stockroom',world:'',currency:''};
 const TABLES={flavor:['dark berry','sharp lemon-lime citrus','triple cocoa fudge','toasted cinnamon','smoky pepper and garlic','cultured-cheese analogue','sweet vanilla and cream','ranch herbs','strawberry candy','peach nectar','salted caramel','tropical fruit'],twist:['a sour finish','a toasted-sugar aftertaste','a gradual warming spice','a cool mint-like finish','a bright fizzy crackle','a hidden sweet layer','a savory kick that grows with each bite','an elusive final flavor','a faint floral note','a buttery finish'],format:['compressed rectangular ration bar','aerated nutrient clusters','reactive gel-crisp pods','thin stacked hexagonal wafers','soft bite-sized cubes','ridged savory strips','spiral-packed ration coil','layered break-apart wedges'],packaging:['a vacuum-sealed foil pouch','a self-warming paperfoil sleeve','a clear pressure-safe packet','a reusable steel snack tin','a color-changing polymer wrapper','a slim sealed blister strip','a plain faded surplus wrapper','a compact cylinder with a pull-seal'],texture:['light and crunchy','dense and chewy','crisp outside with a soft center','silky and dissolving','brittle then creamy','springy and gel-like','flaky with a soft filling','crackling on the tongue'],aroma:['citrus oil and sugar','warm cocoa','toasted pastry','roasted herbs','vanilla cream','almost no aroma until bitten','bright synthetic fruit','smoky seasoning'],quirk:['briefly stains the tongue','releases a stronger aroma when the seal breaks','changes texture as it warms','makes almost no crumbs in low gravity','gives off a tiny harmless static crackle','changes color between bites','tastes slightly different to different people','has hilariously misleading marketing'],availability:['common in most general stores','a regional favorite','a seasonal limited batch','premium specialty stock','mostly sold to ships and stations','old surplus inventory','only sold near its producer','an experimental trial product']};
+const CREATIVE_TABLES={"nutrition":["A full adult ration; balanced protein and carbohydrate matrix, trace minerals, and hydration-support compounds (fictional label values; GM-defined).","Full adult meal equivalent; shelf-stable proteins, electrolytes, vitamin compounds and fiber (exact nutritional numbers GM-defined).","Compact adult-ration nutrient profile with fortified protein gel and carbohydrate layers; shelf-life depends on local storage conditions.","Marketing claims '100% crew-ready nutrition'; precise ingredients and allergen information are determined by the GM."],"rarity":["common market stock","uncommon regional favorite","rare limited-run flavor","collector-grade oddity","premium station exclusive","discontinued curiosity"],"release":["standard production","small experimental batch","seasonal batch","anniversary commemorative edition","discontinued archive","limited promotional run"],"season":["year-round classic","midwinter docking-festival release","summer solar-festival special","station founding-day variant","annual nebula-viewing edition","harvest-cycle exclusive","meteor-shower commemorative"],"warnings":["Caution: wrapper's self-warming element may be warm after opening.","Label claims the flavor is 'extremely enthusiastic'; no known special effects.","Warning: strong aroma may attract curious crewmates.","Not intended for use as engine lubricant, despite its color.","Contains synthetic flavor analogues; allergy details vary by manufacturer.","Do not open near delicate navigation charts if the ration produces loose crumbs."],"audience":["long-haul freight crews","frontier settlement families","cadets and rookie pilots","station night-shift engineers","explorers and survey teams","luxury observation-deck passengers","zero-gravity sports fans"],"morale":["A comforting break on long shifts; no mechanical bonus.","A notorious argument-starter in mess halls; no mechanical effect.","A nostalgia-trigger for veteran ship crews; purely narrative.","Commonly shared after difficult missions; morale effect is roleplay only.","Considered a lucky pre-launch snack in one port; GM decides if the rumor matters."],"reputation":["Local vendors claim the recipe survived three corporate rebrandings.","Crew consensus: the name is ridiculous but it tastes better than expected.","Its manufacturer insists the slogan was not written by an advertising AI.","Collectors debate which release had the 'real' original flavor.","Popular because a famous station cafeteria once stocked it.","One settlement considers it an essential travel ration; another avoids it entirely."],"fans":["freighter crews on overnight runs","young cadets and apprentice mechanics","dessert collectors","spice-loving expedition teams","frontier dock workers","nostalgic station families"],"haters":["traditional cooks who distrust synth-food","crews who dislike overly sweet rations","picky cargo inspectors","anyone with a strong aversion to artificial aromas","older officers who say rations used to be simpler","people who pretend they have more sophisticated taste"],"grossRating":["Grossness 1/5 · Fan loyalty 5/5","Grossness 4/5 · Fan loyalty 5/5","Grossness 3/5 · Fan loyalty 4/5","Grossness 5/5 · Cult-following loyalty 5/5","Grossness 2/5 · Fan loyalty 3/5"],"collector":["Comet Collection: wrapper 03 of 12","Lost Sector Series: holofoil variant","Station Legends: first-edition wrapper","Orbitals of the Outer Rim: limited art card","Mascot Parade: numbered release","Unnumbered surplus packet with a rumored misprint"],"cosmetics":["glossy midnight-blue foil scattered with silver constellations","neon-purple wrapper edged with cyan starmaps","cream-and-coral retro diner package with atomic orbit lettering","matte charcoal pack with bold caution stripes","teal-metallic wrapper embossed with tiny stars","military olive wrapper with a silver shipment stamp"],"finish":["holo","neon","retro","hazard","military","stellar"],"mascot":["a smiling comet with oversized goggles","a moon wearing a chef's hat","a scrappy cargo bot offering a thumbs-up","a sleepy alien in a captain's cap","a cartoon planet balancing a tray","a grinning rocket with a bite-shaped dent"],"slogan":["Small packet. Cosmic appetite.","Full meal. Zero drama.","Ready to munch, ready to launch.","All the fuel, none of the paperwork.","Make the next jump delicious.","Approved by someone wearing a space helmet."],"bonus":["a collectible foil sticker","a tiny punch-out ship emblem","a wrapper trivia panel","a serialized crew morale card","a retro mascot trading card","a special holographic label if you're lucky"],"trivia":["The first prototype supposedly tasted like burnt docking seals.","One printing error gave the mascot three extra arms; collectors now treasure it.","The maker's advertising department once held a contest to rename this flavor.","Some crews save every wrapper as a record of places visited.","The brand mascot has a fictional rival with an entire fan club.","A vending machine once printed the warning label upside down for a month."],"adVoice":["an overly dramatic fleet admiral","a fast-talking station radio host","an impossibly cheerful vending machine","a sleepy deep-space freight captain","an enthusiastic retro diner announcer","a gravely serious synthetic spokesperson"],"adCopy":["The galaxy may be cold, but lunch doesn't have to be!","Five sectors to the next meal? Why wait when you've got one packet?","Officially rated 'not terrible' by three very tired engineers.","Where every bite is a new star on your personal snack chart!","Don't let the void eat you first. Eat lunch.","All this flavor for less storage space than your emergency socks."]};
 const PREFIX=['Orbit','Meteor','Nova','Starport','Comet','Hyperjump','Starlight','Nebula','Static','Zero-G','Deepfield','Solar','Void','Cosmic','Asteroid'];const SUFFIX=['Blast','Bites','Crunch','Drift','Fizz','Wafers','Rations','Meteor','Strips','Wedges','Swirl','Burst'];
 function pick(xs){return xs[Math.floor(Math.random()*xs.length)]}function pool(id,def){return ($(id).value||def).split(/\r?\n/).map(s=>s.trim()).filter(Boolean)}
 function capitalize(s){return s.replace(/\b\w/g,c=>c.toUpperCase())}function craftName(){const f=$('flavor').value||pick(TABLES.flavor),main=f.split(/\s+and\s+|,|\s+/).filter(x=>x.length>2).slice(0,2).join(' ');return `${pick(PREFIX)} ${capitalize(main)} ${pick(SUFFIX)}`}
 function gather(){return Object.fromEntries(ids.map(id=>[id,$(id).value.trim()]))}
-function assign(obj){for(const id of ids)$(id).value=String(obj[id]??'')}
+function assign(obj){for(const id of ids)$(id).value=String(obj[id]??'');renderPacketArt()}
 function priceDefault(){return $('currency').value.trim()?`GM sets price (${$('currency').value.trim()})`:'GM sets price'}
 function desc(o){
  const punctuate=x=>/[.!?]$/.test(String(x).trim())?String(x).trim():`${String(x).trim()}.`;
@@ -201,6 +257,11 @@ function desc(o){
  s+=`Taste: ${capitalize(o.flavor||'a mixed flavor profile')} with ${o.twist||'a mild finish'}. Texture: ${o.texture||'varies by ration'}. Aroma: ${o.aroma||'subtle'}.\n`;
  s+=`Packaging: ${o.packaging||'A sealed shelf-stable packet'}.\n`;
  s+=`Notable detail: ${o.quirk||'Compact and suitable for travel'}.\n`;
+ if(o.nutrition) s+='Nutritional / notional facts: '+punctuate(o.nutrition)+'\\n';
+ if(o.warnings) s+='Pack warning: '+punctuate(o.warnings)+'\\n';
+ const extras=[['Release',o.release],['Rarity',o.rarity],['Seasonal variant',o.season],['Audience',o.audience],['Crew morale (narrative only)',o.morale],['Public reputation',o.reputation],['Fans',o.fans],['Critics',o.haters],['Gross-but-beloved rating',o.grossRating],['Collector series',o.collector],['Packet design',o.cosmetics],['Mascot',o.mascot],['Slogan',o.slogan],['Bonus',o.bonus],['Fun fact',o.trivia],['Commercial voice',o.adVoice],['Ad copy',o.adCopy]];
+ const extraLines=extras.filter(([k,v])=>String(v||'').trim()).map(([k,v])=>k+': '+String(v).trim());
+ if(extraLines.length) s+=extraLines.join('\\n')+'\\n';
  s+=`Maker: ${o.maker||'GM-defined'}. Origin: ${o.origin||'GM-defined'}. Availability: ${o.availability||'GM-defined'}. Price: ${o.price||'GM-defined'}.`;
  return s;
 }
@@ -236,6 +297,9 @@ function randomPacket(){
  o.quirk=p.quirk;
  o.prep=p.prep;
  o.construction=p.construction(o.flavor);
+ for(const [field,options] of Object.entries(CREATIVE_TABLES))o[field]=pick(options);
+ if(o.release==='standard production')o.season='year-round classic';
+ if(o.release==='seasonal batch')o.season=pick(CREATIVE_TABLES.season.filter(x=>x!=='year-round classic'));
  o.maker=pick(pool('makerPool',DEFAULT.makerPool));
  o.origin=pick(pool('originPool',DEFAULT.originPool));
  o.availability=pick(TABLES.availability);
@@ -257,13 +321,51 @@ function slug(s){return (s||'srtm').toLowerCase().replace(/[^a-z0-9]+/g,'-').rep
 async function copy(s,id){try{await navigator.clipboard.writeText(s);setStatus(id,'Copied to clipboard.')}catch{const t=document.createElement('textarea');t.value=s;t.style.position='fixed';t.style.opacity='0';document.body.append(t);t.select();const ok=document.execCommand('copy');t.remove();setStatus(id,ok?'Copied to clipboard.':'Clipboard blocked. Select and copy the text manually.')}}
 let mode='maker';const producerIds=['producerName','producerHome','producerStyle','producerMarket','producerSpecialty','producerRep','machineModel','machineLocation','machineLooks','machineInputs','machineOutput','machineLimits'];
 function generateProducer(){const v=id=>$(id).value.trim();const s=mode==='maker'?`${v('producerName')||'This SRTM manufacturer'} operates from ${v('producerHome')||'an unspecified location'} as ${v('producerStyle')||'a local food producer'}. It primarily serves ${v('producerMarket')||'travelers and ordinary customers'}. Its products are known for ${v('producerSpecialty')||'compact, shelf-stable ration engineering'}. ${v('producerRep')||'The details of its reputation are up to the GM.'}`:`The ${v('machineModel')||'unnamed SRTM fabricator'} can be found at ${v('machineLocation')||'a GM-chosen location'}. It looks and sounds like ${v('machineLooks')||'a compact ration dispenser'}. It runs using ${v('machineInputs')||'power and nutrient feedstock'}, and makes ${v('machineOutput')||'single-serving SRTMs'}. Its chief limits are ${v('machineLimits')||'local supply and maintenance requirements'}.`; $('producerDescription').value=s;setStatus('producerStatus','Description generated. Edit it as needed.')}
-$('generate').onclick=randomPacket;$('nameAgain').onclick=()=>{$('name').value=craftName();setStatus('formStatus','Name rerolled. Rebuild the description when ready.')};$('reset').onclick=()=>{assign({});$('description').value='';setStatus('formStatus','Fields cleared.')};$('refreshPreview').onclick=build;$('savePacket').onclick=savePacket;
+
+function renderPacketArt(){
+ const val=id=>$(id)?.value?.trim()||'';
+ if(!$('artName'))return;
+ $('artName').textContent=(val('name')||'UNNAMED SRTM').toUpperCase();
+ $('artBrand').textContent=(val('maker')||'SRTM FOUNDRY').toUpperCase();
+ $('artMascot').textContent=val('mascot')||'A ration for travelers across the stars';
+ $('artSlogan').textContent=val('slogan')||'One packet. Full ration.';
+ $('artEdition').textContent=(val('release')||'STANDARD EDITION').toUpperCase();
+ $('artCosmetics').textContent=val('cosmetics')?'Visual concept: '+val('cosmetics'):'Packet colors and finishes are adjustable in Creative Studio.';
+ $('packetArt').dataset.finish=val('finish')||'stellar';
+}
+function applyTheme(name){
+ const allowed=['stellar','nebula','solar','orbit','retro'];
+ const theme=allowed.includes(name)?name:'stellar';
+ document.body.dataset.theme=theme;
+ $('themeChoice').value=theme;
+ try{localStorage.setItem('srtm_theme_v1',theme)}catch(e){}
+}
+function applyStarfield(enabled){
+ document.body.classList.toggle('no-stars',!enabled);
+ $('starfieldToggle').setAttribute('aria-pressed',String(enabled));
+ $('starfieldToggle').textContent='Starfield: '+(enabled?'On':'Off');
+ try{localStorage.setItem('srtm_stars_v1',enabled?'on':'off')}catch(e){}
+}
+$('themeChoice').addEventListener('change',e=>applyTheme(e.target.value));
+$('starfieldToggle').addEventListener('click',()=>applyStarfield(document.body.classList.contains('no-stars')));
+$('packetFields').addEventListener('input',renderPacketArt);
+$('packetFields').addEventListener('change',renderPacketArt);
+$('rerollFun').addEventListener('click',()=>{
+ for(const [field,options] of Object.entries(CREATIVE_TABLES))$(field).value=pick(options);
+ renderPacketArt();
+ build();
+ setStatus('formStatus','Creative details remixed. The ration construction stayed the same.');
+});
+try{applyTheme(localStorage.getItem('srtm_theme_v1')||'stellar');applyStarfield(localStorage.getItem('srtm_stars_v1')!=='off')}
+catch(e){applyTheme('stellar');applyStarfield(true)}
+
+$('generate').onclick=randomPacket;$('nameAgain').onclick=()=>{$('name').value=craftName();renderPacketArt();setStatus('formStatus','Name rerolled. Rebuild the description when ready.')};$('reset').onclick=()=>{assign({});$('description').value='';setStatus('formStatus','Fields cleared.')};$('refreshPreview').onclick=build;$('savePacket').onclick=savePacket;
 $('copyDescription').onclick=()=>copy($('description').value,'copyStatus');$('downloadTxt').onclick=()=>download(`${slug($('name').value)}.txt`,$('description').value,'text/plain;charset=utf-8');$('printPacket').onclick=()=>window.print();
 $('saveWorld').onclick=storeSettings;$('restoreDefaults').onclick=()=>{if(confirm('Restore generic maker and origin lists?')){setDefaults(DEFAULT);storeSettings()}};
 function setTab(next){mode=next;$('makerTab').setAttribute('aria-pressed',String(next==='maker'));$('machineTab').setAttribute('aria-pressed',String(next==='machine'));$('manufacturerForm').classList.toggle('hide',next!=='maker');$('machineForm').classList.toggle('hide',next!=='machine')}$('makerTab').onclick=()=>setTab('maker');$('machineTab').onclick=()=>setTab('machine');$('generateProducer').onclick=generateProducer;$('copyProducer').onclick=()=>copy($('producerDescription').value,'producerStatus');
 $('exportSaved').onclick=()=>download('srtm-packets.json',JSON.stringify({format:'SRTM-Foundry-v1',saved:getSaved(),world:{world:$('world').value,currency:$('currency').value,makerPool:$('makerPool').value,originPool:$('originPool').value}},null,2),'application/json');$('importButton').onclick=()=>$('importFile').click();$('importFile').onchange=async e=>{const file=e.target.files?.[0];if(!file)return;try{const raw=JSON.parse(await file.text());if(raw.format!=='SRTM-Foundry-v1'||!Array.isArray(raw.saved)||raw.saved.length>2000)throw Error('Invalid or oversized file');const clean=raw.saved.filter(p=>p&&typeof p==='object'&&p.fields&&typeof p.fields==='object'&&typeof p.description==='string').map(p=>({fields:Object.fromEntries(ids.map(id=>[id,String(p.fields[id]??'').slice(0,5000)])),description:p.description.slice(0,30000),savedAt:String(p.savedAt||'')}));writeSaved([...clean,...getSaved()]);if(raw.world&&typeof raw.world==='object'){setDefaults(raw.world);storeSettings()}setStatus('savedStatus',`${clean.length} saved packets imported.`)}catch(err){setStatus('savedStatus','Import failed. Use an SRTM Foundry JSON export.')}e.target.value=''};
 $('clearSaved').onclick=()=>{if(confirm('Delete all locally saved SRTMs? Export a backup first if needed.')){writeSaved([]);setStatus('savedStatus','Saved packets cleared.')}};
-try{const s=JSON.parse(localStorage.getItem('srtm_world_v1')||'null');setDefaults(s&&typeof s==='object'?s:DEFAULT)}catch{setDefaults(DEFAULT)}renderSaved();randomPacket();
+try{const s=JSON.parse(localStorage.getItem('srtm_world_v1')||'null');setDefaults(s&&typeof s==='object'?s:DEFAULT)}catch{setDefaults(DEFAULT)}renderSaved();randomPacket();renderPacketArt();
 })();
 </script>
 </body>
