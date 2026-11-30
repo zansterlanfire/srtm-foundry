@@ -261,15 +261,22 @@
       if(i<usable)stacks[i].append(columnToolbars[i].bar);
     }
     dock.replaceChildren();
-    // Put attached Phase 3 sections back inside Planet Forge before placing top-level cards.
+    // Return every attached subpanel to its original anchor, not just Planet Forge.
+    // Moving nodes, never cloning, keeps form values and event listeners intact.
     for(const id of SUB_IDS){
       const panel=nodes.get(id),separate=layout.detached.includes(id);
       if(!panel)continue;
       panel.classList.toggle('card',separate);
       panel.classList.toggle('detached-module',separate);
       const button=panel.querySelector('.phase3-detach-button');
-      if(button)button.textContent=separate?'↩ Return to Planet Forge':'↗ Separate panel';
-      if(!separate)homeGrid.appendChild(panel);
+      if(button){
+        button.textContent=separate?'↩ Return to parent':'↗ Separate panel';
+        button.setAttribute('aria-expanded',String(separate));
+      }
+      if(!separate){
+        const anchor=homeAnchors.get(id);
+        if(anchor?.parentNode)anchor.parentNode.insertBefore(panel,anchor.nextSibling);
+      }
     }
     layout.order.forEach(id=>{
       const panel=nodes.get(id);if(!panel)return;
