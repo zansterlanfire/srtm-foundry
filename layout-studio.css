@@ -1,0 +1,59 @@
+/* Layout Studio: persistent left dock + flexible card columns.
+   Loaded AFTER legacy layout styles so old grid placement cannot create empty gaps. */
+.layout.layout-managed{display:block!important;grid-template-columns:none!important;max-width:none!important;width:100%;margin:0 auto!important;padding:1rem clamp(.7rem,1.5vw,1.5rem) 2rem!important}
+.layout-shell{--dock-width:330px;--workspace-cols:3;display:grid;grid-template-columns:minmax(0,var(--dock-width)) minmax(0,1fr);align-items:start;gap:1rem;min-width:0}
+.layout-dock{position:sticky;top:14px;align-self:start;max-height:calc(100dvh - 28px);overflow-y:auto;min-width:0;scrollbar-width:thin;scrollbar-color:var(--stroke) transparent}
+.layout-workspace{display:grid;grid-template-columns:repeat(var(--workspace-cols),minmax(0,1fr));gap:1rem;align-items:start;min-width:0}
+.layout-stack{display:flex;flex-direction:column;gap:1rem;min-width:0}
+.layout-dock>.card,.layout-stack>.card{width:100%;min-width:0;margin:0;grid-column:auto!important;grid-row:auto!important;position:relative!important;top:auto!important;max-height:none!important;overflow:visible!important;align-self:auto!important}
+.layout-dock>.seasonal-card{max-height:calc(100dvh - 28px)!important;overflow-y:auto!important;scrollbar-width:thin}
+.layout-stack>.mission-console{position:relative!important;top:auto!important;max-height:none!important;overflow:visible!important}
+.layout-stack>.planet-card .planet-station-layout{display:block!important}
+.layout-stack .planet-expansion .expansion-grid{grid-template-columns:1fr!important}
+.layout-stack>.card.full{grid-column:auto!important}
+.layout-customizing .layout-dock>.card,.layout-customizing .layout-stack>.card{outline:1px dashed var(--accent);outline-offset:1px}
+.layout-customizing .layout-stack,.layout-customizing .layout-dock{background:color-mix(in srgb,var(--accent),transparent 96%);border-radius:15px}
+.layout-customizing .layout-stack:empty{min-height:210px;border:2px dashed var(--stroke);padding:1rem}
+.layout-mode-launch{display:inline-flex;gap:.45rem;align-items:center}
+.layout-mode-launch .layout-mini{font-size:.68rem;color:var(--muted)}
+@media(min-width:1800px){.layout-workspace{gap:1.05rem}}
+@media(min-width:1100px) and (max-width:1499px){.layout-workspace{grid-template-columns:repeat(min(var(--workspace-cols),2),minmax(0,1fr))}}
+@media(min-width:1100px){.layout-dock>.card:not(.seasonal-card){max-height:calc(100dvh - 28px)!important;overflow-y:auto!important}}
+@media(max-width:1099px){
+ .layout-shell{display:flex;flex-direction:column;gap:1rem}
+ .layout-dock{position:static;max-height:none;overflow:visible;width:100%;align-self:auto}
+ .layout-dock>.card,.layout-dock>.seasonal-card{max-height:none!important;overflow:visible!important}
+ .layout-workspace{width:100%;grid-template-columns:repeat(min(var(--workspace-cols),2),minmax(0,1fr))}
+}
+@media(max-width:760px){.layout-workspace{grid-template-columns:minmax(0,1fr)}.layout-dock,.layout-stack{width:100%}}
+@media print{.layout-shell{display:block}.layout-dock,.layout-workspace,.layout-stack{display:block}.layout-dock{position:static;max-height:none}.layout-stack>.card{break-inside:avoid;margin:0 0 1rem}}
+
+/* Layout Studio controls */
+#layoutDialog{width:min(850px,calc(100vw - 26px));max-height:min(92dvh,860px);overflow:auto;background:var(--panel);color:var(--ink);border:1px solid var(--stroke);border-radius:20px;padding:clamp(1rem,2.4vw,1.6rem);box-shadow:0 30px 110px #000b}
+#layoutDialog::backdrop{background:rgba(0,5,16,.78);backdrop-filter:blur(5px)}
+.layout-dialog-head{display:flex;align-items:start;justify-content:space-between;gap:.8rem}
+.layout-dialog-head h2{font-size:1.45rem;margin:0}
+.layout-dialog-head p{font-size:.85rem;line-height:1.5;color:var(--muted);margin:.45rem 0}
+.layout-close{flex:0 0 auto}
+.layout-config{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.65rem;margin:1rem 0}
+.layout-config label{font-weight:750;font-size:.76rem;color:var(--muted);display:flex;flex-direction:column;gap:.35rem}
+.layout-config select,.layout-config input{border:1px solid var(--stroke);border-radius:10px;background:#0b1626;color:var(--ink);padding:.6rem .55rem;min-width:0;width:100%;min-height:44px}
+.layout-config input[type=range]{padding:.25rem}
+.layout-config label span{font-size:.7rem;color:var(--accent)}
+.layout-edit-section-title{font-size:.9rem;font-weight:900;margin:.85rem 0 .38rem;color:var(--accent)}
+.layout-rowlist{display:flex;flex-direction:column;gap:.5rem}
+.layout-edit-row{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(110px,.6fr) auto auto;gap:.4rem;align-items:center;background:var(--panel2);border:1px solid var(--stroke);padding:.52rem;border-radius:12px;min-width:0}
+.layout-edit-row.dragging{opacity:.55;border-color:var(--accent)}
+.layout-edit-row.drop-here{outline:2px solid var(--accent)}
+.layout-edit-row .handle{cursor:grab;font-size:1.15rem;color:var(--accent);user-select:none;padding:.25rem}
+.layout-edit-row .panel-title{font-size:.85rem;min-width:0;overflow-wrap:anywhere}
+.layout-edit-row select{width:100%;min-width:0;background:#091626;border:1px solid var(--stroke);color:var(--ink);padding:.52rem .35rem;border-radius:9px;font-size:.77rem}
+.layout-edit-row button{padding:.4rem .45rem;min-height:36px;min-width:36px}
+.layout-dialog-help{font-size:.78rem;color:var(--muted);line-height:1.45;margin:.45rem 0 .7rem}
+.layout-toolstrip{display:flex;gap:.5rem;flex-wrap:wrap;margin:1rem 0}
+.layout-toolstrip button{font-size:.79rem}
+.layout-export-area{width:100%;min-height:88px;font:12px/1.45 ui-monospace,SFMono-Regular,Consolas,monospace;background:#081322;color:var(--ink);border:1px solid var(--stroke);border-radius:10px;padding:.7rem;resize:vertical}
+.layout-actions{display:flex;gap:.55rem;justify-content:end;flex-wrap:wrap;border-top:1px solid var(--stroke);padding-top:.9rem;margin-top:.9rem}
+.layout-actions .primary{font-weight:900}
+.layout-status{font-size:.81rem;color:var(--accent);min-height:1.15rem;line-height:1.45;margin:.45rem 0}
+@media(max-width:690px){.layout-config{grid-template-columns:1fr}.layout-edit-row{grid-template-columns:auto minmax(0,1fr) minmax(85px,.7fr) auto}.layout-edit-row .row-down{grid-column:4}.layout-dialog-head h2{font-size:1.2rem}}
