@@ -8,9 +8,63 @@
 <style>
 :root{color-scheme:dark;--bg:#0b101a;--panel:#151e2e;--panel2:#111a29;--stroke:#344359;--ink:#eff5fc;--muted:#adc0d4;--accent:#58e4c2;--accent2:#74aeff;--warn:#ffc778;--danger:#ff98a4}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 15% -10%,#1d3542 0%,transparent 42%),radial-gradient(ellipse at 110% 20%,#25213b 0%,transparent 36%),var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer;border:1px solid var(--stroke);border-radius:12px;padding:.76rem 1rem;color:var(--ink);background:#25354a;transition:transform .12s,background .12s}button:hover{background:#324b65}button:active{transform:translateY(1px)}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}.primary{background:var(--accent);color:#081d23;border-color:var(--accent);font-weight:750}.primary:hover{background:#a3ffe5}.secondary{background:#21324c}.ghost{background:transparent}.danger{color:var(--danger)}.eyebrow{letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-size:.77rem;font-weight:800}.top{max-width:1220px;margin:0 auto;padding:2.2rem 1.25rem 1rem}.top h1{font-size:clamp(2rem,5vw,3.1rem);margin:.15rem 0;letter-spacing:-.04em}.top p{max-width:760px;color:var(--muted);margin:.45rem 0 0}.meta{font-size:.86rem;color:var(--muted);padding-top:.8rem}.layout{display:grid;grid-template-columns:minmax(360px,1fr) minmax(360px,.95fr);gap:1rem;max-width:1220px;padding:1rem 1.25rem 2rem;margin:auto}.card{background:var(--panel);border:1px solid var(--stroke);border-radius:20px;padding:1.3rem;box-shadow:0 8px 28px #0003}.card h2{font-size:1.22rem;margin:0 0 .25rem}.card h3{font-size:1.04rem;margin:1.25rem 0 .4rem}.subtitle{color:var(--muted);font-size:.93rem;margin:0 0 1rem}.full{grid-column:1/-1}.actions{display:flex;gap:.55rem;flex-wrap:wrap;margin:1rem 0}.fields{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}.field{display:flex;flex-direction:column;gap:.28rem}.field.wide{grid-column:1/-1}.field label{font-size:.82rem;color:var(--muted);font-weight:650}.field input,.field textarea,.field select{width:100%;background:#0d1725;border:1px solid #39516c;color:var(--ink);border-radius:10px;padding:.7rem .75rem;min-height:43px}.field textarea{min-height:82px;resize:vertical}.feature{font-size:.87rem;color:var(--muted);margin-top:.5rem}.preview{background:#0e1927;border:1px solid #3c5e70;padding:1.1rem;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere;min-height:190px;color:#edf9f6}.preview:empty:before{content:'Generate a packet to see its description here.';color:var(--muted)}.tag{display:inline-block;border-radius:999px;background:#193449;color:#9de6e0;padding:.22rem .65rem;font-size:.75rem;letter-spacing:.02em;font-weight:700}.pillrow{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem;margin-bottom:.8rem}.helper{color:var(--muted);font-size:.85rem}.small{font-size:.85rem}.stack{display:flex;flex-direction:column;gap:.7rem}.saved-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:.65rem}.saved-item{background:#0d1725;border:1px solid #34465e;border-radius:12px;padding:.8rem}.saved-item strong{display:block}.saved-item p{margin:.2rem 0 .6rem;color:var(--muted);font-size:.84rem}.saved-item button{padding:.4rem .65rem;font-size:.8rem;margin-right:.3rem}.note{background:#192c3c;border-left:3px solid var(--accent2);padding:.7rem .9rem;border-radius:7px;color:#dceaf8}.status{font-size:.85rem;min-height:1.1em;color:var(--accent)}.tabs{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1rem}.tabs button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);background:#173b42}.hide{display:none!important}footer{text-align:center;color:var(--muted);font-size:.84rem;padding:0 1.2rem 2rem}hr{border:none;border-top:1px solid var(--stroke);margin:1.4rem 0}@media(max-width:850px){.layout{grid-template-columns:1fr}.full{grid-column:auto}}@media(max-width:520px){.layout{padding:.65rem}.card{padding:1rem}.fields{grid-template-columns:1fr}.top{padding:1.4rem 1rem .4rem}.actions button{flex:1 1 140px}}@media print{body{background:white;color:black}.layout{display:block}.card{box-shadow:none;page-break-inside:avoid;margin-bottom:1rem}.top,.card{background:white;color:black;border-color:#888}button,.status,.tabs{display:none}.field input,.field textarea{background:white;color:black;border-color:#999}.preview{color:black;background:white}}
+
+/* Casual-access gate. This client-side passcode is not server-side security. */
+body:not(.srtm-unlocked) > :not(#srtm-access-gate):not(script) { display:none !important; }
+#srtm-access-gate { min-height:100dvh; display:grid; place-items:center; padding:22px; }
+.srtm-unlocked #srtm-access-gate { display:none !important; }
+.srtm-gate-card { width:min(100%,440px); background:var(--panel); border:1px solid var(--stroke); border-radius:22px; padding:2rem; box-shadow:0 20px 65px #0008; }
+.srtm-gate-icon { color:var(--accent); font-size:.8rem; font-weight:850; letter-spacing:.16em; text-transform:uppercase; }
+.srtm-gate-card h1 { font-size:2rem; line-height:1.2; margin:.65rem 0; }
+.srtm-gate-card p { color:var(--muted); margin:0 0 1rem; }
+.srtm-gate-form { display:flex; flex-direction:column; gap:.7rem; }
+.srtm-gate-form label { font-weight:650; }
+.srtm-gate-form input { min-height:48px; width:100%; border-radius:10px; border:1px solid #50718c; padding:.65rem .85rem; background:#0d1725; color:var(--ink); }
+.srtm-gate-form button { width:100%; margin-top:.3rem; }
+#srtm-gate-error { min-height:1.5em; color:var(--danger); font-size:.9rem; margin:.3rem 0 0; }
 </style>
 </head>
 <body>
+<section id="srtm-access-gate" aria-labelledby="srtm-access-title">
+  <div class="srtm-gate-card">
+    <div class="srtm-gate-icon">SRTM • Foundry Access</div>
+    <h1 id="srtm-access-title">Enter the Foundry</h1>
+    <p>Enter the shared passcode to use the SRTM generator.</p>
+    <form id="srtm-gate-form" class="srtm-gate-form" autocomplete="off">
+      <label for="srtm-gate-passcode">Passcode</label>
+      <input id="srtm-gate-passcode" type="password" autocomplete="off" required aria-describedby="srtm-gate-error" />
+      <button type="submit" class="primary">Unlock Foundry</button>
+      <p id="srtm-gate-error" role="status" aria-live="polite"></p>
+    </form>
+  </div>
+</section>
+<script>
+(() => {
+  const form = document.getElementById('srtm-gate-form');
+  const passcode = document.getElementById('srtm-gate-passcode');
+  const error = document.getElementById('srtm-gate-error');
+  const storageKey = 'srtm_foundry_session_unlocked';
+  function unlock() {
+    document.body.classList.add('srtm-unlocked');
+    try { sessionStorage.setItem(storageKey, 'yes'); } catch (_) {}
+  }
+  try {
+    if (sessionStorage.getItem(storageKey) === 'yes') { unlock(); return; }
+  } catch (_) {}
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    if (passcode.value.trim().toLowerCase() === 'srtm') {
+      unlock();
+    } else {
+      error.textContent = 'Incorrect passcode. Please try again.';
+      passcode.value = '';
+      passcode.focus();
+    }
+  });
+  passcode.focus();
+})();
+</script>
+
 <header class="top"><div class="eyebrow">Standalone GM utility • works offline</div><h1>SRTM Foundry</h1><p>Generate a snack-ready-to-munch ration with one click. Rewrite any field, give it a manufacturer and local flavor, then copy it into your campaign's guide. Your world gets the final say.</p><div class="meta">No account, servers, paid APIs, or locked lore. Saved packets stay in this browser until you export them or clear its data.</div></header>
 <main class="layout">
 <section class="card" aria-labelledby="generatorTitle">
