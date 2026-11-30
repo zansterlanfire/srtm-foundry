@@ -148,6 +148,7 @@ function show(p,refresh){
 function status(t){$('planetStatus').textContent=t;}
 function generate(matched){
  show(create(matched),true);
+ if(!matched)$('planetSourceHint').textContent='Independent random world, not linked to the selected location. Use Match selected source to reconnect it.';
  status(matched?'New world matched to the selected origin. Other campaign fields were not changed.':'New unlinked random world generated.');
 }
 function apply(id,format){
