@@ -116,7 +116,7 @@ body.srtm-unlocked>header,body.srtm-unlocked>main,body.srtm-unlocked>footer{posi
 <link rel="stylesheet" href="planet-forge.css">
 <link rel="stylesheet" href="planet-phase3.css">
 <link rel="stylesheet" href="seasonal-menu.css">
-<link rel="stylesheet" href="layout-studio.css?v=7">
+<link rel="stylesheet" href="selector-board.css?v=1">
 </head>
 <body>
 <section id="srtm-access-gate" aria-labelledby="srtm-access-title">
@@ -225,11 +225,7 @@ body.srtm-unlocked>header,body.srtm-unlocked>main,body.srtm-unlocked>footer{posi
     </select>
   </label>
   <button type="button" id="starfieldToggle" class="secondary" aria-pressed="true">Starfield: On</button>
-  <div class="layout-mode-launch">
-   <button id="layoutCustomizeBtn" type="button" class="primary">☷ Drag & Customize Layout</button>
-   <span class="layout-mini" id="layoutActiveLabel">Layout: 3 workspace columns</span>
-   <span class="layout-mini" id="layoutPinnedLabel">Left dock: Seasonal SRTM Menu</span>
-  </div>
+  <span class="srtm-simple-theme-caption">Four-window menu · Pick your tools below</span>
 </div></header>
 <main class="layout">
 <aside class="card seasonal-card" id="seasonalMenu" aria-labelledby="seasonalTitle">
@@ -461,44 +457,7 @@ body.srtm-unlocked>header,body.srtm-unlocked>main,body.srtm-unlocked>footer{posi
 <section class="card full"><h2>How to use with the SRTM guide</h2><p class="note">Generate → edit → copy description → paste it into the flavor guide. Nothing saves into a Google Doc automatically, and no campaign rules are assigned without GM approval.</p><p class="helper">Each SRTM packet is a complete adult ration, but its physical portion varies. Some are eaten straight from the packet; others warm when opened, release flavor by chewing, or react to moisture. Preparation is not automatically the same for every product. No cooking, water, power, or mechanical effects are required unless a profile or the GM specifically says so.</p></section>
 </main>
 
-<dialog id="layoutDialog" aria-labelledby="layoutDialogTitle">
-  <div class="layout-dialog-head">
-    <div><h2 id="layoutDialogTitle">Layout Settings & Sharing</h2>
-      <p>Split oversized workspace columns into smaller ones using ＋ Split Column, resize them by dragging the dividers, or automatically spread the panels with ↔ Balance Panels. Grab panels by ⠿ to move them, fold long panels to compact cards, and save or export the arrangement.</p></div>
-    <button type="button" id="layoutClose" class="layout-close" aria-label="Close layout editor">✕ Close</button>
-  </div>
-  <div class="layout-config">
-    <label for="layoutPinnedChoice">Pinned on the far left
-      <select id="layoutPinnedChoice"></select>
-    </label>
-    <label for="layoutColumns">Workspace columns (up to 5)
-      <select id="layoutColumns"><option value="1">1 column</option><option value="2">2 columns</option><option value="3">3 columns</option><option value="4">4 columns</option><option value="5">5 columns</option></select>
-    </label>
-    <label for="layoutDockWidth">Left panel width <span id="layoutDockWidthLabel">330px</span>
-      <input id="layoutDockWidth" type="range" min="275" max="470" step="5" value="330">
-    </label>
-  </div>
-  <div class="layout-edit-section-title">Optional precise panel arrangement</div>
-  <p class="layout-dialog-help">On the main page, use ＋ Split Column to divide a tall stack and drag the slim vertical dividers to resize it. ↔ Balance Panels distributes large panels across columns. This list provides precise reordering, column selection and keyboard controls.</p>
-  <div id="layoutRowList" class="layout-rowlist" aria-label="Panel arrangement"></div>
-  <div class="layout-toolstrip">
-    <button id="layoutExport" type="button">Download Layout JSON</button>
-    <button id="layoutCopy" type="button">Copy Layout Code</button>
-    <button id="layoutImport" type="button">Import Layout JSON</button>
-    <input id="layoutFile" type="file" accept=".json,application/json" hidden aria-label="Import layout settings">
-    <button id="layoutReset" type="button">Reset to Original</button>
-  </div>
-  <label for="layoutShareText" class="layout-edit-section-title">Share or paste a layout code</label>
-  <textarea id="layoutShareText" class="layout-export-area" spellcheck="false" placeholder="Copy your layout code here, or paste one to import. Send me the code or the exported JSON file, and I can make it the published default."></textarea>
-  <div class="layout-toolstrip"><button type="button" id="layoutPaste">Preview Pasted Code</button></div>
-  <div class="layout-status" id="layoutStatus" role="status" aria-live="polite"></div>
-  <p class="layout-dialog-help">Save Layout keeps your arrangement on this browser across visits. Export JSON or copy the layout code for a portable backup. Clearing browser data removes the local setting; send your exported arrangement here if you want it built into the website for everyone.</p>
-  <div class="layout-actions">
-    <button type="button" id="layoutCancel">Back to Dragging</button>
-    <button type="button" id="layoutSave" class="primary">Save Layout</button>
-  </div>
-</dialog>
-<div id="layoutSavedNotice" class="note" role="status" style="display:none"></div>
+
 <footer>SRTM Foundry • An editable creative aid, not a statement of campaign canon.</footer>
 <script src="word-tools.js"></script>
 <script>
@@ -781,6 +740,6 @@ try{const s=JSON.parse(localStorage.getItem('srtm_world_v1')||'null');setDefault
 <script src="planet-forge.js"></script>
 <script src="planet-phase3.js"></script>
 <script src="seasonal-menu.js"></script>
-<script src="layout-studio.js?v=7"></script>
+<script src="selector-board.js?v=1"></script>
 </body>
 </html>
