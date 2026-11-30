@@ -13,13 +13,19 @@
     ['planetStudio','Planet Forge'],
     ['worldBuilderCard','Manufacturer & Machine Maker'],
     ['savedPacketsCard','Saved SRTM Library'],
-    ['guideCard','Help & Guide']
+    ['guideCard','Help & Guide'],
+    ['planetMoonModule','Moon Registry'],
+    ['planetFactionModule','Faction Influence'],
+    ['planetTradeModule','Trade Route Network'],
+    ['planetMascotModule','Planetary Mascot Variant'],
+    ['planetAdModule','World Advertising Campaign']
   ];
+  const SUB_IDS=['planetMoonModule','planetFactionModule','planetTradeModule','planetMascotModule','planetAdModule'];
   const IDS=MODULES.map(m=>m[0]);
   const LABELS=Object.fromEntries(MODULES);
   const defaults=()=>({
     version:VERSION,pinned:'seasonalMenu',dockWidth:310,columns:4,
-    order:IDS.slice(),columnWeights:[1,1,1,1,1],collapsed:[],
+    order:IDS.slice(),columnWeights:[1,1,1,1,1],collapsed:[],detached:[],
     placement:{
       seasonalMenu:0,packetBuilderCard:0,descriptionCard:1,missionConsole:3,
       planetStudio:2,worldBuilderCard:2,savedPacketsCard:1,guideCard:3
@@ -41,7 +47,9 @@
         const w=Number(raw.columnWeights[i]);return Number.isFinite(w)?clamp(w,.45,2.5):1;
       });
     }
-    if(Array.isArray(raw.collapsed))base.collapsed=[...new Set(raw.collapsed.filter(id=>IDS.includes(id)))];
+    if(Array.isArray(raw.detached))base.detached=[...new Set(raw.detached.filter(id=>SUB_IDS.includes(id)))];
+    if(SUB_IDS.includes(base.pinned)&&!base.detached.includes(base.pinned))base.detached.push(base.pinned);
+    if(Array.isArray(raw.collapsed))base.collapsed=[...new Set(raw.collapsed.filter(id=>IDS.includes(id)&&(!SUB_IDS.includes(id)||base.detached.includes(id))))];
     if(Array.isArray(raw.order)){
       base.order=[...new Set(raw.order.filter(id=>IDS.includes(id)))];
       IDS.forEach(id=>{if(!base.order.includes(id))base.order.push(id)});
@@ -61,7 +69,7 @@
   function exportObject(layout){
     return {type:'srtm-foundry-layout',version:VERSION,pinned:layout.pinned,dockWidth:layout.dockWidth,
       columns:layout.columns,order:layout.order.slice(),placement:{...layout.placement},
-      columnWeights:layout.columnWeights.slice(),collapsed:layout.collapsed.slice()};
+      columnWeights:layout.columnWeights.slice(),collapsed:layout.collapsed.slice(),detached:layout.detached.slice()};
   }
   function encode(layout){
     const raw=JSON.stringify(exportObject(layout));
@@ -91,7 +99,12 @@
     if(!node.id)node.id=assigned[index++]||('layoutExtra'+index);
     if(IDS.includes(node.id))nodes.set(node.id,node);
   });
-  if(IDS.some(id=>!nodes.has(id))){
+  const homeGrid=$('phase3ModulesGrid');
+  for(const id of SUB_IDS){
+    const section=$(id);
+    if(section)nodes.set(id,section);
+  }
+  if(!homeGrid||IDS.some(id=>!nodes.has(id))){
     console.warn('Layout editor disabled: some page panels were not found.');
     return;
   }
@@ -151,8 +164,19 @@
       if(i<usable)stacks[i].append(columnToolbars[i].bar);
     }
     dock.replaceChildren();
+    // Put attached Phase 3 sections back inside Planet Forge before placing top-level cards.
+    for(const id of SUB_IDS){
+      const panel=nodes.get(id),separate=layout.detached.includes(id);
+      if(!panel)continue;
+      panel.classList.toggle('card',separate);
+      panel.classList.toggle('detached-module',separate);
+      const button=panel.querySelector('.phase3-detach-button');
+      if(button)button.textContent=separate?'↩ Return to Planet Forge':'↗ Separate panel';
+      if(!separate)homeGrid.appendChild(panel);
+    }
     layout.order.forEach(id=>{
       const panel=nodes.get(id);if(!panel)return;
+      if(SUB_IDS.includes(id)&&!layout.detached.includes(id))return;
       const pin=panel.querySelector('.layout-panel-pin');
       if(pin)pin.textContent=id===layout.pinned?'✓ Left dock':'⇤ Pin left';
       panel.classList.toggle('layout-panel-collapsed',layout.collapsed.includes(id));
@@ -186,9 +210,9 @@
     index=clamp(index,0,state.columns-1);
     const oldCols=state.columns,original=state.columnWeights[index]||1;
     for(const id of IDS){
-      if(id!==state.pinned&&(state.placement[id]??0)>index)state.placement[id]++;
+      if(id!==state.pinned&&(!SUB_IDS.includes(id)||state.detached.includes(id))&&(state.placement[id]??0)>index)state.placement[id]++;
     }
-    const entries=state.order.filter(id=>id!==state.pinned&&state.placement[id]===index);
+    const entries=state.order.filter(id=>id!==state.pinned&&(!SUB_IDS.includes(id)||state.detached.includes(id))&&state.placement[id]===index);
     const moved=entries.slice(Math.ceil(entries.length/2));
     moved.forEach(id=>{state.placement[id]=index+1});
     state.columnWeights.splice(index,1,original*.5,original*.5);
@@ -217,9 +241,10 @@
   }
   function autoBalanceColumns(){
     if(!directMode)return;
-    const size={packetBuilderCard:7,descriptionCard:5,planetStudio:6,missionConsole:4,worldBuilderCard:4,seasonalMenu:5,savedPacketsCard:2,guideCard:1};
+    const size={packetBuilderCard:7,descriptionCard:5,planetStudio:4,missionConsole:4,worldBuilderCard:4,seasonalMenu:5,savedPacketsCard:2,guideCard:1,
+      planetMoonModule:2,planetFactionModule:3,planetTradeModule:3,planetMascotModule:2,planetAdModule:2};
     const load=Array(state.columns).fill(0);
-    const panels=state.order.filter(id=>id!==state.pinned).sort((a,b)=>(size[b]||1)-(size[a]||1));
+    const panels=state.order.filter(id=>id!==state.pinned&&(!SUB_IDS.includes(id)||state.detached.includes(id))).sort((a,b)=>(size[b]||1)-(size[a]||1));
     panels.forEach(id=>{
       const column=load.indexOf(Math.min(...load));
       state.placement[id]=column;load[column]+=size[id]||1;
@@ -284,7 +309,7 @@
 
   function renderEditor(){
     $('layoutPinnedChoice').replaceChildren();
-    MODULES.forEach(([id,label])=>{
+    MODULES.filter(([id])=>!SUB_IDS.includes(id)||state.detached.includes(id)).forEach(([id,label])=>{
       const option=document.createElement('option');option.value=id;option.textContent=label;
       $('layoutPinnedChoice').append(option);
     });
@@ -293,7 +318,8 @@
     $('layoutDockWidthLabel').textContent=state.dockWidth+'px';
     $('layoutColumns').value=String(state.columns);
     const list=$('layoutRowList');list.replaceChildren();
-    state.order.forEach((id,index)=>{
+    const visibleOrder=state.order.filter(id=>!SUB_IDS.includes(id)||state.detached.includes(id));
+    visibleOrder.forEach((id,index)=>{
       const row=document.createElement('div');row.className='layout-edit-row';row.draggable=true;row.dataset.id=id;
       const handle=document.createElement('span');handle.className='handle';handle.textContent='⠿';handle.title='Drag to rearrange panels';handle.setAttribute('aria-hidden','true');
       const title=document.createElement('strong');title.className='panel-title';title.textContent=LABELS[id];
@@ -314,7 +340,7 @@
       up.setAttribute('aria-label','Move '+LABELS[id]+' up');up.disabled=index===0;
       up.addEventListener('click',()=>move(id,-1));
       const down=document.createElement('button');down.type='button';down.textContent='↓';down.className='row-down';down.title='Move panel down';
-      down.setAttribute('aria-label','Move '+LABELS[id]+' down');down.disabled=index===state.order.length-1;
+      down.setAttribute('aria-label','Move '+LABELS[id]+' down');down.disabled=index===visibleOrder.length-1;
       down.addEventListener('click',()=>move(id,1));
       row.append(handle,title,select,up,down);
       row.addEventListener('dragstart',ev=>{
@@ -364,7 +390,7 @@
     state=defaults();preview();hint('Original arrangement restored in preview. Save to make it permanent.');
   });
   const splitBtn=actionButton('＋ Split Column','secondary',()=>{
-    const counts=Array.from({length:state.columns},(_,i)=>state.order.filter(id=>id!==state.pinned&&state.placement[id]===i).length);
+    const counts=Array.from({length:state.columns},(_,i)=>state.order.filter(id=>id!==state.pinned&&(!SUB_IDS.includes(id)||state.detached.includes(id))&&state.placement[id]===i).length);
     const index=counts.indexOf(Math.max(...counts));
     splitColumn(index);
   });
@@ -410,6 +436,7 @@
   }
   function relocate(source,target){
     if(!directMode || !IDS.includes(source) || !target || !target.container)return false;
+    if(SUB_IDS.includes(source)&&!state.detached.includes(source))return false;
     const columnNode=target.container;
     const isDock=columnNode===dock;
     const rawCol=Number(columnNode.dataset.column);
@@ -425,7 +452,7 @@
     }else if(source===state.pinned){
       // Dragging the pinned card over another card swaps the two.
       const choice=other&&other!==source?other:
-        state.order.find(id=>id!==source && (state.placement[id]??0)===col);
+        state.order.find(id=>id!==source && (!SUB_IDS.includes(id)||state.detached.includes(id)) && (state.placement[id]??0)===col);
       if(!choice || choice===source)return false;
       state.pinned=choice;
       state.placement[source]=col;swapOrder(source,choice);
@@ -436,7 +463,7 @@
         const idx=without.indexOf(other);
         without.splice(idx<0?without.length:idx+(target.after?1:0),0,source);
       }else{
-        const inColumn=without.filter(id=>id!==state.pinned && (state.placement[id]??0)===col);
+        const inColumn=without.filter(id=>id!==state.pinned && (!SUB_IDS.includes(id)||state.detached.includes(id)) && (state.placement[id]??0)===col);
         const last=inColumn.at(-1),idx=without.indexOf(last);
         without.splice(idx<0?without.length:idx+1,0,source);
       }
