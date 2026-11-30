@@ -238,3 +238,59 @@
  margin-right:auto;
  padding:.4rem;
 }
+
+/* Detachable Planet Forge inner sections: genuine independent drag cards. */
+.phase3-section-heading{display:flex;gap:.5rem;align-items:flex-start;justify-content:space-between;min-width:0;flex-wrap:wrap}
+.phase3-section-heading>h3{flex:1 1 125px;min-width:0;overflow-wrap:normal;word-break:normal}
+.phase3-detach-button{flex:0 1 auto;align-self:flex-start;min-height:30px!important;padding:.33rem .48rem!important;font-size:.7rem!important;line-height:1.2!important;white-space:normal;background:var(--panel2);border:1px solid var(--stroke);color:var(--accent)}
+.phase3-detach-button:hover,.phase3-detach-button:focus-visible{border-color:var(--accent)}
+.planet-expansion>.expansion-actions button{min-width:0}
+.phase3-module-grid .expansion-panel,.planet-expansion .expansion-grid>.expansion-panel{min-width:0;max-width:100%}
+.layout-managed .layout-stack>.detached-module,.layout-managed .layout-dock>.detached-module{
+  display:block;
+  box-sizing:border-box;
+  min-width:0;
+  width:100%;
+  padding:.85rem;
+  overflow:visible!important;
+  border:1px solid var(--stroke);
+  background:var(--panel);
+  border-radius:15px;
+}
+.detached-module .phase3-section-heading{margin:.25rem 0 .65rem}
+.detached-module h3{margin:0;font-size:1rem}
+.detached-module .hint{font-size:.8rem;line-height:1.45;color:var(--muted)}
+.detached-module label{font-size:.75rem;color:var(--muted);font-weight:750;display:block;margin:.65rem 0 .3rem}
+.detached-module textarea{display:block;width:100%;min-width:0;min-height:125px;padding:.7rem;resize:vertical;background:#0d1725;color:var(--ink);border:1px solid #39516c;border-radius:10px;line-height:1.5}
+.detached-module .faction-card,.detached-module .trade-path{background:var(--panel2);border:1px solid var(--stroke);border-radius:10px;padding:.6rem;margin:.45rem 0}
+.detached-module .faction-card strong{font-size:.84rem;display:block}
+.detached-module .faction-card p{font-size:.76rem;color:var(--muted);margin:.3rem 0}
+.detached-module .influence-track{height:6px;background:#071322;border-radius:20px;overflow:hidden}
+.detached-module .influence-track>span{height:100%;display:block;background:linear-gradient(90deg,var(--accent2),var(--accent))}
+.detached-module .moon-orbit{display:flex;flex-wrap:wrap;gap:.35rem}
+.detached-module .moon-chip{padding:.28rem .5rem;border:1px solid var(--stroke);border-radius:999px;font-size:.7rem;overflow-wrap:anywhere}
+.detached-module .mascot-preview{display:flex;align-items:center;gap:.6rem;background:var(--panel2);padding:.7rem;border-radius:12px;border:1px solid var(--stroke)}
+.detached-module .mascot-face{font-size:2rem}
+.detached-module .mascot-name{font-weight:800}
+.detached-module .ad-preview{padding:.8rem;border:1px solid var(--stroke);border-radius:12px;background:var(--panel2)}
+.detached-module .ad-headline{font-size:1rem;font-weight:850;margin:.3rem 0}
+.detached-module .ad-overline{font-size:.7rem;color:var(--accent);font-weight:850}
+.detached-module .apply-ad{width:100%;margin:.5rem 0}
+.detached-module .source-pill{color:var(--accent)}
+/* Trade routes must not squash two planets into unreadable vertical lettering. */
+.planet-expansion .trade-path,.detached-module .trade-path{
+  display:grid;grid-template-columns:minmax(0,1fr) 26px minmax(0,1fr);
+  align-items:center;gap:.4rem;min-width:0;
+}
+.planet-expansion .trade-path .port,.detached-module .trade-path .port{
+  min-width:0;overflow-wrap:break-word;word-break:normal;hyphens:auto;font-size:.8rem;line-height:1.4
+}
+.planet-expansion .trade-path small,.detached-module .trade-path small{font-size:.71rem;overflow-wrap:break-word;line-height:1.3}
+.planet-expansion .trade-path .arrow,.detached-module .trade-path .arrow{min-width:0;text-align:center;align-self:center}
+.planet-expansion .expansion-panel,.detached-module{container-type:inline-size}
+@container (max-width:290px){
+  .trade-path{grid-template-columns:minmax(0,1fr)!important}
+  .trade-path .arrow{transform:rotate(90deg);justify-self:center}
+  .trade-path .port{font-size:.79rem}
+}
+@media(max-width:600px){.phase3-section-heading{flex-direction:column}.phase3-detach-button{width:100%}}
