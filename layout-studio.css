@@ -58,3 +58,81 @@
 .layout-actions .primary{font-weight:900}
 .layout-status{font-size:.81rem;color:var(--accent);min-height:1.15rem;line-height:1.45;margin:.45rem 0}
 @media(max-width:690px){.layout-config{grid-template-columns:1fr}.layout-edit-row{grid-template-columns:auto minmax(0,1fr) minmax(85px,.7fr) auto}.layout-edit-row .row-down{grid-column:4}.layout-dialog-head h2{font-size:1.2rem}}
+
+/* On-page drag-and-drop customization (v2). */
+.layout-drag-toolbar[hidden]{display:none!important}
+.layout-drag-toolbar{
+  position:sticky;top:8px;z-index:90;
+  display:flex;align-items:center;gap:.65rem;flex-wrap:wrap;
+  margin:.65rem clamp(.7rem,1.5vw,1.5rem) .15rem;
+  padding:.7rem .85rem;
+  border:2px solid var(--accent);
+  border-radius:15px;
+  background:color-mix(in srgb,var(--panel),#071021 7%);
+  box-shadow:0 15px 44px #0009;
+}
+.layout-drag-toolbar strong{font-size:.92rem;color:var(--ink)}
+.layout-drag-toolbar .layout-drag-instruction{font-size:.78rem;color:var(--muted);flex:1 1 280px;line-height:1.45}
+.layout-drag-toolbar button{min-height:39px;padding:.52rem .75rem;font-size:.8rem}
+.layout-drag-toolbar .layout-save-drag{font-weight:900}
+.layout-panel-bar{display:none}
+.layout-customizing .layout-panel-bar{
+ display:flex;align-items:center;gap:.5rem;
+ border:1px solid var(--accent);border-radius:10px;
+ background:linear-gradient(90deg,color-mix(in srgb,var(--accent),var(--panel2) 83%),var(--panel2));
+ margin:0 0 .8rem;padding:.35rem .4rem;min-width:0;
+}
+.layout-panel-grabber{
+ display:flex;align-items:center;gap:.5rem;
+ flex:1 1 100px;min-width:0;min-height:43px;
+ font-size:.81rem;font-weight:850;color:var(--ink);
+ cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;
+ border-radius:8px;padding:.45rem .55rem;background:transparent;border:1px dashed transparent;
+}
+.layout-panel-grabber:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.layout-panel-grabber:active{cursor:grabbing;background:color-mix(in srgb,var(--accent),transparent 85%)}
+.layout-panel-grabber .layout-grab-icon{font-size:1.4rem;line-height:1;color:var(--accent);flex:0 0 auto}
+.layout-panel-grabber .layout-panel-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.layout-panel-pin{flex:0 0 auto;padding:.4rem .48rem!important;font-size:.72rem!important;min-width:0!important;border-radius:8px!important}
+.layout-customizing .layout-stack,.layout-customizing .layout-dock{
+ padding:.55rem;outline:2px dashed color-mix(in srgb,var(--accent),transparent 36%);
+ outline-offset:-1px;min-height:115px;transition:background .1s,outline-color .1s;
+}
+.layout-customizing .layout-stack::before,.layout-customizing .layout-dock::before{
+ display:block;content:attr(data-label);color:var(--accent);font-size:.67rem;
+ font-weight:900;letter-spacing:.1em;text-transform:uppercase;
+ margin:.2rem .1rem .6rem;
+}
+.layout-customizing .layout-stack.layout-drop-hot,.layout-customizing .layout-dock.layout-drop-hot{
+ background:color-mix(in srgb,var(--accent),transparent 81%)!important;
+ outline:3px solid var(--accent);
+}
+.layout-customizing .layout-stack>.card.layout-drop-before,
+.layout-customizing .layout-dock>.card.layout-drop-before{
+ box-shadow:0 -5px 0 0 var(--accent),0 8px 28px #0004!important;
+}
+.layout-customizing .layout-stack>.card.layout-drop-after,
+.layout-customizing .layout-dock>.card.layout-drop-after{
+ box-shadow:0 5px 0 0 var(--accent),0 8px 28px #0004!important;
+}
+.layout-customizing .layout-stack>.card.layout-drag-source,
+.layout-customizing .layout-dock>.card.layout-drag-source{opacity:.62}
+.layout-touch-proxy{
+ position:fixed;z-index:101;pointer-events:none;transform:translate(-50%,-50%);
+ display:none;max-width:min(300px,80vw);padding:.62rem .85rem;
+ color:var(--ink);font-size:.85rem;font-weight:800;letter-spacing:.01em;
+ border:2px solid var(--accent);border-radius:12px;
+ background:var(--panel);box-shadow:0 15px 45px #000b;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.layout-touch-proxy.active{display:block}
+.layout-layout-hint{color:var(--accent);font-size:.77rem;min-height:1.1em;flex:1 1 100%;line-height:1.4}
+.layout-drag-toolbar .layout-danger{color:#ffb9ba}
+@media(max-width:700px){
+ .layout-drag-toolbar{top:4px;padding:.6rem;gap:.35rem}
+ .layout-drag-toolbar .layout-drag-instruction{flex-basis:100%}
+ .layout-drag-toolbar button{flex:1 1 110px}
+ .layout-panel-grabber{font-size:.77rem}
+ .layout-panel-pin{font-size:.67rem!important}
+}
+@media print{.layout-drag-toolbar,.layout-panel-bar,.layout-touch-proxy{display:none!important}}
