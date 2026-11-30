@@ -167,7 +167,7 @@ body.srtm-unlocked>header,body.srtm-unlocked>main,body.srtm-unlocked>footer{posi
 })();
 </script>
 
-<header class="top"><div class="eyebrow">Standalone GM utility • works offline</div><h1>SRTM Foundry</h1><p>Generate a snack-ready-to-munch ration with one click. Rewrite any field, give it a manufacturer and local flavor, then copy it into your campaign's guide. Your world gets the final say.</p><div class="meta">No account, servers, paid APIs, or locked lore. Saved packets stay in this browser until you export them or clear its data.</div>
+<header class="top"><div class="eyebrow">CREW EDITION • CREATED FOR ONE GM • SPACE READY</div><h1>SRTM Foundry</h1><p>Generate a snack-ready-to-munch ration with one click. Rewrite any field, give it a manufacturer and local flavor, then copy it into your campaign's guide. Your world gets the final say.</p><div class="meta">No account, servers, paid APIs, or locked lore. Saved packets stay in this browser until you export them or clear its data.</div>
 <div class="theme-bar" role="group" aria-label="Foundry appearance controls">
   <label for="themeChoice">Space-console look
     <select id="themeChoice">
@@ -257,11 +257,11 @@ function desc(o){
  s+=`Taste: ${capitalize(o.flavor||'a mixed flavor profile')} with ${o.twist||'a mild finish'}. Texture: ${o.texture||'varies by ration'}. Aroma: ${o.aroma||'subtle'}.\n`;
  s+=`Packaging: ${o.packaging||'A sealed shelf-stable packet'}.\n`;
  s+=`Notable detail: ${o.quirk||'Compact and suitable for travel'}.\n`;
- if(o.nutrition) s+='Nutritional / notional facts: '+punctuate(o.nutrition)+'\\n';
- if(o.warnings) s+='Pack warning: '+punctuate(o.warnings)+'\\n';
+ if(o.nutrition) s+='Nutritional / notional facts: '+punctuate(o.nutrition)+'\n';
+ if(o.warnings) s+='Pack warning: '+punctuate(o.warnings)+'\n';
  const extras=[['Release',o.release],['Rarity',o.rarity],['Seasonal variant',o.season],['Audience',o.audience],['Crew morale (narrative only)',o.morale],['Public reputation',o.reputation],['Fans',o.fans],['Critics',o.haters],['Gross-but-beloved rating',o.grossRating],['Collector series',o.collector],['Packet design',o.cosmetics],['Mascot',o.mascot],['Slogan',o.slogan],['Bonus',o.bonus],['Fun fact',o.trivia],['Commercial voice',o.adVoice],['Ad copy',o.adCopy]];
  const extraLines=extras.filter(([k,v])=>String(v||'').trim()).map(([k,v])=>k+': '+String(v).trim());
- if(extraLines.length) s+=extraLines.join('\\n')+'\\n';
+ if(extraLines.length) s+=extraLines.join('\n')+'\n';
  s+=`Maker: ${o.maker||'GM-defined'}. Origin: ${o.origin||'GM-defined'}. Availability: ${o.availability||'GM-defined'}. Price: ${o.price||'GM-defined'}.`;
  return s;
 }
@@ -306,8 +306,9 @@ function randomPacket(){
  o.notes='';o.price=priceDefault();
  assign(o);
  $('name').value=craftName();
+ renderPacketArt();
  $('description').value=desc(gather());
- setStatus('formStatus',`Generated a ${key} ration with matching preparation and construction. Edit anything.`);
+ setStatus('formStatus',`Generated a ${key} ration with matching preparation and full collectible lore. Edit anything.`);
 }
 function build(){ $('description').value=desc(gather());setStatus('formStatus','Description rebuilt from your fields.') }
 function storeSettings(){const s={world:$('world').value,currency:$('currency').value,makerPool:$('makerPool').value,originPool:$('originPool').value};try{localStorage.setItem('srtm_world_v1',JSON.stringify(s));setStatus('worldStatus','World defaults saved on this device.')}catch(e){setStatus('worldStatus','Browser storage unavailable. You can still generate snacks.')}}
