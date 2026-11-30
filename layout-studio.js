@@ -90,10 +90,13 @@
   const shell=document.createElement('div');shell.id='layoutShell';shell.className='layout-shell';
   const dock=document.createElement('div');dock.id='layoutDock';dock.className='layout-dock';
   dock.setAttribute('aria-label','Pinned left panel');
+  dock.dataset.label='↤ FAR LEFT · drop here to pin';
   const workspace=document.createElement('div');workspace.id='layoutWorkspace';workspace.className='layout-workspace';
   const stacks=[0,1,2].map(i=>{
     const e=document.createElement('div');e.className='layout-stack';e.dataset.column=String(i);
-    e.setAttribute('aria-label','Workspace column '+(i+1));workspace.appendChild(e);return e;
+    e.setAttribute('aria-label','Workspace column '+(i+1));
+    e.dataset.label='COLUMN '+(i+1)+' · DROP PANEL HERE';
+    workspace.appendChild(e);return e;
   });
   shell.append(dock,workspace);
   main.append(shell);
@@ -108,6 +111,8 @@
     dock.replaceChildren();
     layout.order.forEach(id=>{
       const panel=nodes.get(id);if(!panel)return;
+      const pin=panel.querySelector('.layout-panel-pin');
+      if(pin)pin.textContent=id===layout.pinned?'✓ Left dock':'⇤ Pin left';
       if(id===layout.pinned)dock.appendChild(panel);
       else{
         const column=clamp(layout.placement[id]??0,0,usable-1);
@@ -192,7 +197,7 @@
   toolbar.hidden=true;
   const lead=document.createElement('strong');lead.textContent='☷ Drag Layout Mode';
   const instruction=document.createElement('span');instruction.className='layout-drag-instruction';
-  instruction.textContent='Grab any panel by the ⠿ handle. Drop it in another column or over the far-left panel to swap positions.';
+  instruction.textContent='Grab the ⠿ bar on any panel, then drop it where you want. The left dock swaps panels; Save Layout makes it stick.';
   function actionButton(label,cls,fn){
     const b=document.createElement('button');b.type='button';b.textContent=label;b.className=cls||'secondary';
     b.addEventListener('click',fn);return b;
