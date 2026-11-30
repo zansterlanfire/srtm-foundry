@@ -6,15 +6,31 @@
   const SCENES=new Set(['orbit','nebula','aurora','hyperlane','meteor','static']);
   const ACCENTS=new Set(['theme','mint','cyan','violet','rose','amber','crimson','lime','ice','custom']);
   const MOTIONS=new Set(['auto','gentle','on','off']);
-  const DEFAULT={scene:'orbit',accent:'theme',custom:'#59edcf',motion:'auto'};
+  // A preset changes only UI appearance, never packets, worldbuilding or saved rations.
+  const PRESETS={
+    'stellar-default':{theme:'stellar',scene:'orbit',accent:'theme',motion:'auto',stars:true},
+    'deep-space-quiet':{theme:'stellar',scene:'static',accent:'ice',motion:'off',stars:true},
+    'nebula-lounge':{theme:'nebula',scene:'nebula',accent:'rose',motion:'gentle',stars:true},
+    'meteor-alert':{theme:'solar',scene:'meteor',accent:'crimson',motion:'on',stars:true},
+    'orbit-command':{theme:'orbit',scene:'hyperlane',accent:'cyan',motion:'gentle',stars:true},
+    'retro-broadcast':{theme:'retro',scene:'static',accent:'amber',motion:'off',stars:true},
+    'void-violet':{theme:'nebula',scene:'orbit',accent:'violet',motion:'gentle',stars:true},
+    'aurora-drift':{theme:'stellar',scene:'aurora',accent:'mint',motion:'gentle',stars:true},
+    'solar-warning':{theme:'solar',scene:'meteor',accent:'amber',motion:'on',stars:true},
+    'frozen-scanner':{theme:'orbit',scene:'static',accent:'ice',motion:'off',stars:true}
+  };
+  const DEFAULT={scene:'orbit',accent:'theme',custom:'#59edcf',motion:'auto',preset:'stellar-default'};
   const $=id=>document.getElementById(id);
   const body=document.body;
+  const presetSelect=$('srtmPresetSelect');
+  const themeSelect=$('themeChoice');
+  const starToggle=$('starfieldToggle');
   const sceneSelect=$('srtmSceneSelect');
   const accentSelect=$('srtmAccentSelect');
   const colorPick=$('srtmCustomColor');
   const motionSelect=$('srtmMotionSelect');
   const status=$('srtmAppearanceStatus');
-  if(!sceneSelect||!accentSelect||!colorPick||!motionSelect||!body)return;
+  if(!presetSelect||!themeSelect||!starToggle||!sceneSelect||!accentSelect||!colorPick||!motionSelect||!body)return;
 
   const prefersReduced=window.matchMedia?.('(prefers-reduced-motion: reduce)');
   const legalHex=c=>typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c);
@@ -24,7 +40,8 @@
       scene:SCENES.has(raw.scene)?raw.scene:DEFAULT.scene,
       accent:ACCENTS.has(raw.accent)?raw.accent:DEFAULT.accent,
       custom:legalHex(raw.custom)?raw.custom.toLowerCase():DEFAULT.custom,
-      motion:MOTIONS.has(raw.motion)?raw.motion:DEFAULT.motion
+      motion:MOTIONS.has(raw.motion)?raw.motion:DEFAULT.motion,
+      preset:Object.hasOwn(PRESETS,raw.preset)?raw.preset:'custom'
     };
   }
   function load(){
@@ -32,6 +49,36 @@
     catch(e){return {...DEFAULT}}
   }
   let state=load();
+  let applyingPreset=false;
+  const starsEnabled=()=>starToggle.getAttribute('aria-pressed')==='true';
+  function matchingPreset(){
+    for(const [id,preset] of Object.entries(PRESETS)){
+      if(preset.theme===themeSelect.value
+          &&preset.stars===starsEnabled()
+          &&preset.scene===state.scene
+          &&preset.accent===state.accent
+          &&preset.motion===state.motion)return id;
+    }
+    return 'custom';
+  }
+  // An existing visitor's saved theme, starfield and scene always win.
+  // Only a deliberate preset selection changes their settings.
+  state.preset=matchingPreset();
+  function applyPreset(id){
+    const preset=PRESETS[id];
+    if(!preset)return;
+    applyingPreset=true;
+    try{
+      if(themeSelect.value!==preset.theme){
+        themeSelect.value=preset.theme;
+        themeSelect.dispatchEvent(new Event('change',{bubbles:true}));
+      }
+      if(starsEnabled()!==preset.stars)starToggle.click();
+      state=valid({...state,...preset,preset:id});
+      apply();
+      save();
+    }finally{applyingPreset=false;}
+  }
   const stage=document.createElement('div');
   stage.id='srtmAtmosphere';
   stage.className='srtm-atmosphere';
@@ -73,6 +120,7 @@
     colorPick.value=state.custom;
     colorPick.hidden=state.accent!=='custom';
     motionSelect.value=state.motion;
+    presetSelect.value=state.preset;
     let description={
       orbit:'A slow, drifting starfield.',
       nebula:'Colorful clouds flowing behind the Foundry.',
@@ -91,15 +139,27 @@
     catch(e){if(status)status.textContent='Appearance preview works, but the browser blocked saving preferences.'}
   }
   function change(patch){
-    state=valid({...state,...patch});apply();save();
+    state=valid({...state,...patch,preset:'custom'});
+    apply();save();
   }
+  presetSelect.addEventListener('change',()=>{
+    if(presetSelect.value==='custom'){
+      state.preset='custom';apply();save();
+    }else applyPreset(presetSelect.value);
+  });
+  // Editing the individual controls marks the look Custom.
+  // Preset application suppresses that label change until all settings finish.
+  themeSelect.addEventListener('change',()=>{
+    if(!applyingPreset){state.preset='custom';apply();save();}
+  });
+  starToggle.addEventListener('click',()=>{
+    if(!applyingPreset){state.preset='custom';apply();save();}
+  });
   sceneSelect.addEventListener('change',()=>change({scene:sceneSelect.value}));
   accentSelect.addEventListener('change',()=>change({accent:accentSelect.value}));
   colorPick.addEventListener('input',()=>change({accent:'custom',custom:colorPick.value}));
   motionSelect.addEventListener('change',()=>change({motion:motionSelect.value}));
-  $('srtmResetAppearance')?.addEventListener('click',()=>{
-    state={...DEFAULT};apply();save();
-  });
+  $('srtmResetAppearance')?.addEventListener('click',()=>applyPreset('stellar-default'));
   prefersReduced?.addEventListener?.('change',()=>{if(state.motion==='auto')apply()});
   document.addEventListener('visibilitychange',()=>{
     body.dataset.srtmPaused=String(!!document.hidden);
@@ -108,7 +168,9 @@
   window.SRTMAtmosphere={
     get:()=>({...state}),
     set:patch=>change(patch),
-    reset:()=>{state={...DEFAULT};apply();save()}
+    presets:()=>Object.keys(PRESETS),
+    applyPreset,
+    reset:()=>applyPreset('stellar-default')
   };
   apply();
 })();
