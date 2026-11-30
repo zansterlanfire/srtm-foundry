@@ -218,3 +218,23 @@
  .layout-managed .layout-column-resize,.layout-stack-tools,.layout-panel-collapse{display:none!important}
  .layout-panel-collapsed> :not(.layout-panel-bar){display:block!important}
 }
+
+/* Keep a compact panel's Fold/Expand button available outside edit mode. */
+.layout-managed:not(.layout-customizing) .layout-panel-collapsed>.layout-panel-bar{
+ display:flex!important;
+ align-items:center;
+ justify-content:flex-end;
+ margin:0!important;
+ padding:.3rem;
+}
+.layout-managed:not(.layout-customizing) .layout-panel-collapsed>.layout-panel-bar .layout-panel-grabber,
+.layout-managed:not(.layout-customizing) .layout-panel-collapsed>.layout-panel-bar .layout-panel-pin{
+ display:none!important;
+}
+.layout-managed:not(.layout-customizing) .layout-panel-collapsed>.layout-panel-bar:before{
+ content:"Panel folded. Expand to view contents";
+ color:var(--muted);
+ font-size:.73rem;
+ margin-right:auto;
+ padding:.4rem;
+}
