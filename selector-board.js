@@ -1,11 +1,9 @@
-/* SRTM Foundry • Four-View Selector Board
-   The GM selects what to see in four independent drop-down windows.
-   Original tools, form values, listeners, and generated lore remain in the DOM.
-   This intentionally replaces the complex drag-and-drop layout editor. */
+/* SRTM Foundry • One Full-Page Section Selector
+   One dropdown, one detailed page. All original tools remain available. */
 (() => {
   'use strict';
-  const STORE='srtm_foundry_four_views_v1';
-  const DEFAULT=['seasonalMenu','packetBuilderCard','descriptionCard','missionConsole'];
+  const STORE='srtm_foundry_full_page_v1';
+  const DEFAULT='packetBuilderCard';
   const GROUPS=[
     ['Everyday tools',[
       ['seasonalMenu','Seasonal SRTM Menu'],
@@ -165,171 +163,86 @@
 
   // Only offer sections which exist. All major panels remain available.
   const available=new Set([...cards.keys(),...modules.keys()]);
+
   const vault=document.createElement('div');vault.id='srtmViewVault';vault.hidden=true;
   vault.setAttribute('aria-hidden','true');
-  const board=document.createElement('div');board.className='srtm-view-grid';board.id='srtmViewGrid';
-  const intro=document.createElement('div');intro.className='srtm-view-intro';
-  const note=document.createElement('div');note.className='srtm-view-copy';
-  const title=document.createElement('strong');title.textContent='FOUR WINDOWS. YOUR CHOICE.';
-  const subtitle=document.createElement('span');
-  subtitle.textContent='Pick a tool in each dropdown. Only your chosen tools are shown; nothing is deleted.';
-  note.append(title,subtitle);
-  const buttons=document.createElement('div');buttons.className='srtm-view-actions';
-  function button(text,fn){
-    const el=document.createElement('button');el.type='button';el.textContent=text;el.className='secondary';
-    el.addEventListener('click',fn);return el;
-  }
-  const reset=button('Reset 4 views',resetViews);
-  const copy=button('Copy view setup',copySetup);
-  buttons.append(copy,reset);
-  intro.append(note,buttons);
-  const status=document.createElement('div');status.className='srtm-view-status';
-  status.setAttribute('role','status');status.setAttribute('aria-live','polite');
-  const windows=[];
-  const views=readSaved();
-  let focused=-1;
-
-  function validSlots(raw){
-    if(!Array.isArray(raw)||raw.length!==4)return DEFAULT.slice();
-    const slots=raw.map(value=>typeof value==='string'&&available.has(value)?value:'');
-    const seen=new Set();
-    for(let i=0;i<slots.length;i++){
-      if(slots[i]&&seen.has(slots[i]))slots[i]='';
-      if(slots[i])seen.add(slots[i]);
+  const toolbar=document.createElement('nav');toolbar.id='srtmFullPageToolbar';
+  toolbar.className='srtm-full-toolbar';toolbar.setAttribute('aria-label','Choose an SRTM Foundry section');
+  const intro=document.createElement('div');intro.className='srtm-full-intro';
+  const introHead=document.createElement('strong');introHead.textContent='SRTM FOUNDRY · SECTION MENU';
+  const introNote=document.createElement('span');introNote.textContent='One full page at a time. Choose the section you want to explore.';
+  intro.append(introHead,introNote);
+  const switcher=document.createElement('div');switcher.className='srtm-full-selector';
+  const selectLabel=document.createElement('label');selectLabel.htmlFor='srtmFullPageSelect';
+  selectLabel.textContent='Show section';
+  const selector=document.createElement('select');selector.id='srtmFullPageSelect';
+  selector.setAttribute('aria-label','Select the full-page Foundry section');
+  for(const [groupName,items] of GROUPS){
+    const group=document.createElement('optgroup');group.label=groupName;
+    for(const [id,name] of items){
+      if(!available.has(id))continue;
+      const option=document.createElement('option');option.value=id;option.textContent=name;
+      group.appendChild(option);
     }
-    return slots;
+    if(group.children.length)selector.appendChild(group);
   }
+  switcher.append(selectLabel,selector);toolbar.append(intro,switcher);
+  const page=document.createElement('section');page.id='srtmFullPage';page.className='srtm-full-page';
+  page.setAttribute('aria-labelledby','srtmPageTitle');
+  const pageHead=document.createElement('div');pageHead.className='srtm-full-heading';
+  const category=document.createElement('span');category.id='srtmPageCategory';
+  const pageTitle=document.createElement('h2');pageTitle.id='srtmPageTitle';
+  const explainer=document.createElement('p');explainer.textContent='Full details and controls for the selected section.';
+  pageHead.append(category,pageTitle,explainer);
+  const content=document.createElement('div');content.id='srtmFullPageContent';content.className='srtm-full-content';
+  page.append(pageHead,content);
+  const notice=document.createElement('div');notice.id='srtmPageNotice';
+  notice.className='srtm-full-notice';notice.setAttribute('role','status');notice.setAttribute('aria-live','polite');
+  let current=readSaved();
   function readSaved(){
-    try{const data=JSON.parse(localStorage.getItem(STORE)||'null');return validSlots(data?.slots)}
-    catch(e){return DEFAULT.slice()}
+    try{
+      const entry=JSON.parse(localStorage.getItem(STORE)||'null');
+      return typeof entry?.section==='string'&&available.has(entry.section)?entry.section:DEFAULT;
+    }catch(e){return DEFAULT}
   }
-  function store(){
-    try{localStorage.setItem(STORE,JSON.stringify({version:1,slots:views.slice()}))}
-    catch(e){setStatus('Views work normally, but this browser prevented saving preferences.')}
+  function remember(){
+    try{localStorage.setItem(STORE,JSON.stringify({version:1,section:current}))}
+    catch(e){notice.textContent='Browser settings could not be saved; the tools remain usable.'}
   }
-  function setStatus(value){status.textContent=value}
-  function buildOptions(select){
-    const empty=document.createElement('option');empty.value='';empty.textContent='Choose a tool...';
-    select.appendChild(empty);
-    for(const [groupName,entries] of GROUPS){
-      const optgroup=document.createElement('optgroup');optgroup.label=groupName;
-      for(const [id,label] of entries){
-        if(!available.has(id))continue;
-        const option=document.createElement('option');option.value=id;option.textContent=label;
-        optgroup.appendChild(option);
-      }
-      if(optgroup.children.length)select.appendChild(optgroup);
-    }
+  function restore(id,node){
+    const anchor=anchors.get(id);
+    if(anchor?.parentNode)anchor.parentNode.insertBefore(node,anchor.nextSibling);
   }
-  for(let i=0;i<4;i++){
-    const column=document.createElement('section');column.className='srtm-view-column';
-    column.setAttribute('aria-label','View '+(i+1));
-    const head=document.createElement('div');head.className='srtm-view-head';
-    const label=document.createElement('label');label.htmlFor='srtmViewSelect'+i;
-    label.textContent='WINDOW '+(i+1);
-    const select=document.createElement('select');select.id='srtmViewSelect'+i;
-    select.setAttribute('aria-label','Select what to show in window '+(i+1));
-    buildOptions(select);
-    select.addEventListener('change',()=>choose(i,select.value));
-    const focus=button('Focus',()=>toggleFocus(i));
-    focus.className='srtm-focus-button secondary';
-    focus.setAttribute('aria-label','Show window '+(i+1)+' full width');
-    const controls=document.createElement('div');controls.className='srtm-view-controls';
-    controls.append(select,focus);
-    head.append(label,controls);
-    const content=document.createElement('div');content.className='srtm-view-content';
-    const empty=document.createElement('p');empty.className='srtm-view-empty';
-    empty.textContent='Choose what you want to explore above.';
-    column.append(head,content);board.appendChild(column);
-    windows.push({column,select,content,focus,empty});
-  }
-  // The archive contains only unselected content. Everything stays in the
-  // document and can be selected again without regenerating or losing edits.
-  for(const card of cards.values())vault.appendChild(card);
-  main.replaceChildren(intro,status,board,vault);
-  main.classList.add('srtm-simple-board');
-
-  function restoreToOriginal(id,node){
-    const marker=anchors.get(id);
-    if(marker?.parentNode)marker.parentNode.insertBefore(node,marker.nextSibling);
+  function selectedGroup(id){
+    for(const [name,items] of GROUPS)if(items.some(([candidate])=>candidate===id))return name;
+    return 'SRTM Tools';
   }
   function render(){
-    const selected=new Set(views);
-    // First return unselected inner sections to their actual homes.
+    // Return hidden inner sections first; then move unselected parent cards
+    // to the DOM vault. Moving nodes preserves the fields and their listeners.
     for(const id of SUB){
-      if(selected.has(id))continue;
-      const node=modules.get(id);if(node)restoreToOriginal(id,node);
+      if(id===current)continue;
+      const node=modules.get(id);if(node)restore(id,node);
     }
-    // Unselected whole cards are parked after the inner sections return.
-    for(const [id,node] of cards){
-      if(!selected.has(id))vault.appendChild(node);
-    }
-    // Move selected whole cards into their windows.
-    for(let i=0;i<4;i++){
-      const id=views[i],parent=cards.get(id);
-      if(parent)windows[i].content.appendChild(parent);
-    }
-    // Move selected independent sections into the selected windows.
-    for(let i=0;i<4;i++){
-      const id=views[i],section=modules.get(id);
-      if(section)windows[i].content.appendChild(section);
-    }
-    for(let i=0;i<4;i++){
-      const w=windows[i],id=views[i];
-      w.select.value=id;
-      if(!id){
-        w.content.replaceChildren(w.empty);
-      } else {
-        if(w.empty.parentNode===w.content)w.empty.remove();
-      }
-      w.column.classList.toggle('srtm-view-focused',focused===i);
-      w.focus.textContent=focused===i?'Show all 4':'Focus';
-      w.focus.setAttribute('aria-label',focused===i?'Return to all four windows':'Focus window '+(i+1));
-    }
-    board.classList.toggle('srtm-view-focus-mode',focused!==-1);
+    for(const [id,node] of cards)if(id!==current)vault.appendChild(node);
+    const selected=cards.get(current)||modules.get(current);
+    if(!selected){current=DEFAULT;return render()}
+    content.replaceChildren(selected);
+    selector.value=current;
+    pageTitle.textContent=LABELS.get(current)||'SRTM Foundry';
+    category.textContent=selectedGroup(current);
+    page.dataset.section=current;
   }
-  function choose(index,id){
-    if(id&&!available.has(id))id='';
-    const old=views[index];
-    const other=id?views.findIndex((value,i)=>i!==index&&value===id):-1;
-    if(other>=0){
-      views[other]=old;
-      setStatus('Those two windows were swapped. Your other selections are preserved.');
-    }else{
-      setStatus(id?LABELS.get(id)+' is now shown in window '+(index+1)+'.':'Window '+(index+1)+' is clear.');
-    }
-    views[index]=id;render();store();
+  function show(id,scroll=true){
+    if(!available.has(id)||id===current)return;
+    current=id;render();remember();
+    notice.textContent='';
+    if(scroll)toolbar.scrollIntoView?.({behavior:'smooth',block:'start'});
   }
-  function toggleFocus(i){
-    focused=focused===i?-1:i;render();
-    setStatus(focused===-1?'All four windows are visible.':'Window '+(i+1)+' is expanded. Select Show all 4 to return.');
-  }
-  function resetViews(){
-    focused=-1;
-    for(let i=0;i<4;i++)views[i]=DEFAULT[i];
-    render();store();
-    setStatus('Four default windows restored. Every other tool is still in the dropdowns.');
-  }
-  async function copySetup(){
-    const code='SRTM-VIEWS-1:'+views.join(',');
-    try{
-      await navigator.clipboard.writeText(code);
-      setStatus('View setup copied. Paste it into a message if you want to share your four choices.');
-    }catch(e){
-      const temp=document.createElement('textarea');temp.value=code;
-      temp.style.position='fixed';temp.style.opacity='0';document.body.appendChild(temp);
-      temp.select();
-      if(document.execCommand?.('copy'))setStatus('View setup copied.');
-      else setStatus('Clipboard unavailable. Your four chosen views are still saved here.');
-      temp.remove();
-    }
-  }
+  selector.addEventListener('change',()=>show(selector.value));
+  for(const card of cards.values())vault.appendChild(card);
+  main.replaceChildren(toolbar,page,notice,vault);
+  main.classList.add('srtm-full-layout');
   render();
-  // Allow users to import an earlier copied setup via URL without touching
-  // any character, ration, or worldbuilding data.
-  window.SRTMFoundryViews={
-    get:()=>views.slice(),
-    select:(windowIndex,id)=>{if(Number.isInteger(windowIndex)&&windowIndex>=0&&windowIndex<4)choose(windowIndex,id)},
-    reset:resetViews
-  };
+  window.SRTMFoundryPage={get:()=>current,show:id=>show(id),sections:()=>[...available]};
 })();
