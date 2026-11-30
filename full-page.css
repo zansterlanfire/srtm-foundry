@@ -159,3 +159,51 @@ main.layout.srtm-full-layout{
  .srtm-full-page{border:0!important;box-shadow:none!important;padding:0!important}
  .srtm-full-content{overflow:visible!important}
 }
+
+/* Seven concise workspaces: small in-page shortcuts, not another navigation maze. */
+.srtm-workspace-shortcuts{
+  display:flex;gap:.45rem;flex-wrap:wrap;align-items:center;
+  margin:.75rem 0 .15rem;min-width:0;
+}
+.srtm-workspace-shortcuts[hidden]{display:none!important}
+.srtm-workspace-jump{
+  font-size:.78rem!important;min-height:34px!important;
+  padding:.36rem .7rem!important;
+  background:color-mix(in srgb,var(--panel2),var(--accent) 5%)!important;
+  color:var(--ink)!important;border:1px solid var(--stroke)!important;
+  border-radius:999px!important;line-height:1.35;
+}
+.srtm-workspace-jump:hover,
+.srtm-workspace-jump:focus-visible{
+  border-color:var(--accent)!important;color:var(--accent)!important;
+}
+.srtm-full-content>.card.srtm-workspace-secondary{
+  margin-top:clamp(1.2rem,3vw,2.5rem)!important;
+  padding-top:clamp(1rem,2vw,1.6rem)!important;
+  border-top:2px solid var(--stroke)!important;
+}
+.srtm-workspaces .srtm-full-heading p{max-width:900px}
+.srtm-workspaces .creative-studio summary,
+.srtm-workspaces .planet-expansion summary{
+  cursor:pointer;line-height:1.5;
+}
+.srtm-workspaces .planet-expansion:not([open]) summary,
+.srtm-workspaces .creative-studio:not([open]) summary{
+  border:1px solid var(--stroke);
+  border-radius:11px;
+  padding:.85rem!important;
+  background:var(--panel2);
+}
+.srtm-workspaces .planet-expansion:not([open]) summary:hover,
+.srtm-workspaces .creative-studio:not([open]) summary:hover{
+  border-color:var(--accent);
+}
+.srtm-workspaces .srtm-full-content>.card .pillrow{margin-top:0}
+.srtm-workspaces .srtm-full-content .field textarea{max-width:100%}
+.srtm-workspaces .srtm-full-content .planet-station-layout>*{min-width:0}
+@media(max-width:740px){
+ .srtm-workspace-shortcuts{gap:.35rem}
+ .srtm-workspace-jump{font-size:.73rem!important}
+ .srtm-full-toolbar{scroll-margin-top:0}
+}
+@media(prefers-reduced-motion:reduce){.srtm-workspace-jump{transition:none}}
