@@ -30,7 +30,10 @@
     ['missionDataModule','Ration Readouts'],
     ['missionCommsModule','Crew & Commercials'],
     ['planetVisualModule','Planet Visual & Origin'],
-    ['planetFactsModule','Planet Facts & Location']
+    ['planetFactsModule','Planet Facts & Location'],
+    ['producerEditorModule','Manufacturer & Machine Editor'],
+    ['producerResultModule','Producer Description & Exports'],
+    ['savedLibraryModule','Saved Ration Catalog']
   ];
   const SUB_IDS=MODULES.slice(8).map(m=>m[0]);
   const IDS=MODULES.map(m=>m[0]);
@@ -196,6 +199,18 @@
     if(sections[0])bundle('planetVisualModule',[sections[0]]);
     if(sections[1])bundle('planetFactsModule',[sections[1]]);
   }
+  // The manufacturer/machine editor and its description can move separately,
+  // while tabs and mode-dependent forms stay together.
+  const producerCard=$('worldBuilderTitle')?.closest('.card');
+  if(producerCard){
+    const tabs=producerCard.querySelector('.tabs');
+    const manufacturer=$('manufacturerForm'),machine=$('machineForm');
+    if(tabs&&manufacturer&&machine)bundle('producerEditorModule',[tabs,manufacturer,machine]);
+    const actions=[...producerCard.children].find(x=>x.classList?.contains('actions'));
+    if(actions)wrapRange('producerResultModule',actions,null);
+  }
+  const savedList=$('savedList'),savedStatus=$('savedStatus');
+  if(savedList&&savedStatus)wrapRange('savedLibraryModule',savedList,savedStatus.nextSibling);
   for(const id of SUB_IDS){
     const section=nodes.get(id)||$(id);
     if(section&&!homeAnchors.has(id))attachHomeAnchor(id,section);
