@@ -301,3 +301,8 @@
 .layout-managed .detached-module .trade-path{max-width:100%;overflow:hidden}
 .layout-managed .detached-module .trade-path .port span,
 .layout-managed .detached-module .trade-path .port small{max-width:100%;overflow-wrap:anywhere}
+
+#phase3ModulesGrid:empty{display:none}
+#planetExpansion .expansion-actions{flex-wrap:wrap}
+#planetExpansion .expansion-actions button{flex:1 1 130px}
+.detached-module .phase3-section-heading h3{line-height:1.35}
