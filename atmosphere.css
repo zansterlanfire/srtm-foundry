@@ -1,0 +1,155 @@
+/* SRTM Foundry • Atmospheric backgrounds and user-selectable color accents.
+   Offline CSS scenes, no image downloads, no canvas animation loop. */
+
+/* Theme controls */
+.theme-bar .srtm-appearance{flex:1 1 100%;min-width:0;border:1px solid var(--stroke);
+  background:color-mix(in srgb,var(--panel2),transparent 14%);
+  border-radius:11px;padding:.35rem .75rem .7rem;}
+.theme-bar .srtm-appearance>summary{cursor:pointer;display:flex;align-items:center;
+  gap:.4rem;color:var(--accent);font-size:.85rem;font-weight:850;
+  padding:.4rem 0;list-style-position:inside;}
+.theme-bar .srtm-appearance>summary small{color:var(--muted);font-weight:500;font-size:.72rem}
+.srtm-appearance-grid{display:grid;grid-template-columns:repeat(3,minmax(185px,1fr));
+  gap:.8rem;margin:.7rem 0 .2rem;align-items:end;}
+.theme-bar .srtm-appearance-grid label{display:flex;flex-direction:column;gap:.35rem;
+  font-size:.78rem;font-weight:750;min-width:0;}
+.theme-bar .srtm-appearance-grid select{width:100%;max-width:100%;min-width:0;
+  min-height:42px;padding:.48rem .6rem;}
+.srtm-accent-row{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap}
+.srtm-accent-row>select{flex:1 1 135px}
+.theme-bar .srtm-accent-row input[type="color"]{height:42px;width:46px;min-width:46px;
+  padding:3px;border:1px solid var(--stroke);border-radius:9px;
+  background:var(--panel2);cursor:pointer}
+.theme-bar .srtm-accent-row input[type="color"][hidden]{display:none!important}
+.srtm-appearance-help{margin:.65rem 0 0;color:var(--muted);font-size:.74rem;line-height:1.45}
+.srtm-appearance-tip{display:inline;color:var(--accent);font-weight:700}
+@media(max-width:760px){.srtm-appearance-grid{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:761px) and (max-width:1190px){.srtm-appearance-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media print{.theme-bar .srtm-appearance{display:none!important}}
+
+/* Atmosphere lives beneath all app content, never intercepts inputs. */
+body.srtm-unlocked.has-atmosphere::before{display:none!important}
+.srtm-atmosphere{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;
+  contain:strict;isolation:isolate;--scene-a:var(--cosmos-a,#204765);
+  --scene-b:var(--cosmos-b,#542f70);--scene-glow:#81bdff;}
+body:not(.srtm-unlocked) .srtm-atmosphere{display:none!important}
+.srtm-atmosphere>div{position:absolute;inset:-12%;pointer-events:none;
+  backface-visibility:hidden;will-change:transform;transform:translateZ(0);}
+.srtm-atmosphere .srtm-space-fog{inset:-25%;opacity:.60;
+  background:
+   radial-gradient(ellipse 31% 43% at 22% 26%,var(--scene-a) 0%,transparent 79%),
+   radial-gradient(ellipse 29% 37% at 85% 78%,var(--scene-b) 0%,transparent 81%),
+   radial-gradient(ellipse 31% 35% at 67% 20%,var(--scene-glow) 0%,transparent 94%);
+  filter:blur(32px);animation:srtm-fog-drift 50s ease-in-out infinite alternate;
+}
+.srtm-atmosphere .srtm-far-stars{opacity:.43;
+  background:
+    radial-gradient(1px 1px at 12% 19%,#fff 90%,transparent),
+    radial-gradient(1px 1px at 37% 65%,#d5ecff 90%,transparent),
+    radial-gradient(1px 1px at 61% 31%,#fff 90%,transparent),
+    radial-gradient(1px 1px at 87% 81%,#bddeff 90%,transparent),
+    radial-gradient(1px 1px at 51% 92%,#fff 90%,transparent);
+  background-size:373px 291px,421px 391px,299px 487px,490px 387px,561px 549px;
+  animation:srtm-distant-stars 115s linear infinite;
+}
+.srtm-atmosphere .srtm-near-stars{opacity:.53;
+  background:
+    radial-gradient(1.5px 1.5px at 19% 27%,#fff 95%,transparent),
+    radial-gradient(2px 2px at 66% 40%,#fff9e8 94%,transparent),
+    radial-gradient(1.5px 1.5px at 39% 85%,#c9eaff 90%,transparent),
+    radial-gradient(2px 2px at 91% 20%,#e5f3ff 95%,transparent);
+  background-size:593px 477px,661px 609px,721px 399px,517px 689px;
+  animation:srtm-near-stars 74s linear infinite;
+}
+.srtm-atmosphere .srtm-space-ribbon{opacity:0;inset:-45%;
+  background:repeating-linear-gradient(121deg,
+    transparent 0 36px,rgba(135,207,255,.13) 37px 40px,
+    transparent 43px 92px,rgba(255,255,255,.06) 93px 94px,transparent 97px 161px);
+  mask-image:radial-gradient(ellipse 60% 52% at 53% 52%,#000 11%,transparent 92%);
+  transform:rotate(0deg);animation:srtm-ribbon 34s linear infinite;
+}
+.srtm-atmosphere .srtm-meteor{opacity:0;width:240px;height:2px;inset:auto;
+  left:-250px;top:18%;transform:rotate(-21deg);
+  background:linear-gradient(90deg,transparent,var(--scene-glow) 65%,#fff);
+  border-radius:999px;box-shadow:0 0 10px var(--scene-glow);
+  animation:srtm-meteor-flight 19s linear infinite;
+}
+.srtm-atmosphere .srtm-meteor:nth-last-child(1){top:53%;animation-delay:-9s;
+  animation-duration:26s;opacity:0;filter:hue-rotate(36deg);}
+.srtm-atmosphere[data-scene="orbit"] .srtm-space-fog{opacity:.34}
+.srtm-atmosphere[data-scene="orbit"] .srtm-near-stars{opacity:.70}
+.srtm-atmosphere[data-scene="nebula"]{--scene-a:#6032a5;--scene-b:#8b316b;--scene-glow:#268ac9}
+.srtm-atmosphere[data-scene="nebula"] .srtm-space-fog{opacity:.70;filter:blur(49px);animation-duration:40s}
+.srtm-atmosphere[data-scene="nebula"] .srtm-near-stars{opacity:.30}
+.srtm-atmosphere[data-scene="aurora"]{--scene-a:#116f84;--scene-b:#512681;--scene-glow:#26ab8e}
+.srtm-atmosphere[data-scene="aurora"] .srtm-space-fog{opacity:.75;filter:blur(44px);animation-duration:34s}
+.srtm-atmosphere[data-scene="aurora"] .srtm-space-ribbon{opacity:.68;
+ background:repeating-linear-gradient(104deg,
+    transparent 0 45px,rgba(58,255,181,.16) 47px 63px,
+    rgba(94,167,255,.10) 67px 77px,transparent 85px 150px);
+ animation-duration:52s;}
+.srtm-atmosphere[data-scene="hyperlane"]{--scene-a:#12486c;--scene-b:#2b195a;--scene-glow:#57aaff}
+.srtm-atmosphere[data-scene="hyperlane"] .srtm-space-ribbon{opacity:.65;animation-duration:19s}
+.srtm-atmosphere[data-scene="hyperlane"] .srtm-near-stars{opacity:.83;animation-duration:28s}
+.srtm-atmosphere[data-scene="meteor"] .srtm-space-fog{opacity:.38}
+.srtm-atmosphere[data-scene="meteor"] .srtm-meteor{animation-name:srtm-meteor-flight}
+.srtm-atmosphere[data-scene="static"] .srtm-space-fog{opacity:.22;animation:none!important}
+.srtm-atmosphere[data-scene="static"] .srtm-near-stars,
+.srtm-atmosphere[data-scene="static"] .srtm-far-stars{animation:none!important}
+.srtm-atmosphere[data-scene="static"] .srtm-meteor,
+.srtm-atmosphere[data-scene="static"] .srtm-space-ribbon{display:none!important}
+.srtm-atmosphere:not([data-scene="meteor"]) .srtm-meteor{display:none!important}
+body.no-stars .srtm-atmosphere .srtm-near-stars,
+body.no-stars .srtm-atmosphere .srtm-far-stars,
+body.no-stars .srtm-atmosphere .srtm-meteor{display:none!important}
+
+/* Override the scene's tint with the selected legacy five-color theme when desired. */
+body[data-srtm-scene="orbit"] .srtm-atmosphere{--scene-a:var(--cosmos-a);
+  --scene-b:var(--cosmos-b);--scene-glow:var(--accent2);}
+
+/* Color highlights: intentionally scoped to accent tokens, not user data. */
+body[data-srtm-accent="mint"]{--accent:#59edcf;--accent2:#8ebfff}
+body[data-srtm-accent="cyan"]{--accent:#70dfff;--accent2:#86b5ff}
+body[data-srtm-accent="violet"]{--accent:#d1a0ff;--accent2:#889dff}
+body[data-srtm-accent="rose"]{--accent:#ff9fbc;--accent2:#d4a1ff}
+body[data-srtm-accent="amber"]{--accent:#ffcd7d;--accent2:#ff986c}
+body[data-srtm-accent="crimson"]{--accent:#ff8f8c;--accent2:#ffbf80}
+body[data-srtm-accent="lime"]{--accent:#abeb81;--accent2:#89dfc6}
+body[data-srtm-accent="ice"]{--accent:#b3e9ff;--accent2:#a7d2fa}
+
+/* Respect motion preferences, battery/concentration, and background tabs. */
+@keyframes srtm-fog-drift{
+  from{transform:translate3d(-2.5%,1%,0) rotate(-2deg) scale(1)}
+  to{transform:translate3d(3%,-2%,0) rotate(2deg) scale(1.08)}
+}
+@keyframes srtm-distant-stars{
+  from{transform:translate3d(-1.5%,0,0)}
+  to{transform:translate3d(2.5%,-1.5%,0)}
+}
+@keyframes srtm-near-stars{
+  from{transform:translate3d(1%,-1%,0)}
+  to{transform:translate3d(-4%,3%,0)}
+}
+@keyframes srtm-ribbon{
+  from{transform:translate3d(-2%,1%,0) rotate(-6deg)}
+  to{transform:translate3d(2%,-1%,0) rotate(6deg)}
+}
+@keyframes srtm-meteor-flight{
+  0%,82%{transform:translate3d(0,0,0) rotate(-21deg);opacity:0}
+  83%{opacity:.85}
+  89%{transform:translate3d(calc(100vw + 350px),-36vh,0) rotate(-21deg);opacity:.75}
+  91%,100%{transform:translate3d(calc(100vw + 350px),-36vh,0) rotate(-21deg);opacity:0}
+}
+body[data-srtm-motion="gentle"] .srtm-atmosphere>div{animation-duration:180s!important}
+body[data-srtm-motion="gentle"] .srtm-meteor{animation-duration:40s!important}
+body[data-srtm-motion="off"] .srtm-atmosphere>div,
+body[data-srtm-paused="true"] .srtm-atmosphere>div{animation-play-state:paused!important}
+body[data-srtm-motion="off"] .srtm-atmosphere .srtm-meteor{opacity:0!important}
+body[data-srtm-paused="true"] .srtm-atmosphere>div{will-change:auto}
+@media(prefers-reduced-motion:reduce){
+  body:not([data-srtm-motion="on"]):not([data-srtm-motion="gentle"]) .srtm-atmosphere>div{
+    animation-play-state:paused!important;will-change:auto;
+  }
+}
+/* No lingering composited layers in printed exports. */
+@media print{.srtm-atmosphere{display:none!important}}
