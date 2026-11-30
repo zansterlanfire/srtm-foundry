@@ -113,6 +113,7 @@ body.srtm-unlocked>header,body.srtm-unlocked>main,body.srtm-unlocked>footer{posi
 @media(max-width:620px){.mission-columns{display:block}.mission-planet{height:150px}}
 @media print{.mission-console{display:none!important}}
 </style>
+<link rel="stylesheet" href="planet-forge.css">
 </head>
 <body>
 <section id="srtm-access-gate" aria-labelledby="srtm-access-title">
@@ -223,7 +224,7 @@ body.srtm-unlocked>header,body.srtm-unlocked>main,body.srtm-unlocked>footer{posi
   <button type="button" id="starfieldToggle" class="secondary" aria-pressed="true">Starfield: On</button>
 </div></header>
 <main class="layout">
-<section class="card" aria-labelledby="generatorTitle">
+<section class="card" id="packetBuilderCard" aria-labelledby="generatorTitle">
 <div class="pillrow"><h2 id="generatorTitle">Packet Builder</h2><span class="tag">GM EDITABLE</span></div>
 <p class="subtitle">New rations use the original flavor-guide logic: portion size, construction, preparation, and taste are linked. The GM can override every suggestion.</p>
 <div class="actions"><button id="generate" class="primary" type="button">✦ Generate SRTM</button><button id="nameAgain" class="secondary" type="button">Reroll name</button><button id="reset" class="ghost" type="button">Clear fields</button></div>
@@ -248,7 +249,7 @@ body.srtm-unlocked>header,body.srtm-unlocked>main,body.srtm-unlocked>footer{posi
 <div class="actions"><button id="refreshPreview" type="button">Build description from fields</button><button id="savePacket" class="secondary" type="button">Save packet</button></div>
 <div class="status" id="formStatus" role="status" aria-live="polite"></div>
 </section>
-<section class="card" aria-labelledby="previewTitle"><div class="pillrow"><h2 id="previewTitle">Editable Description</h2><span class="tag">READY TO COPY</span></div>
+<section class="card" id="descriptionCard" aria-labelledby="previewTitle"><div class="pillrow"><h2 id="previewTitle">Editable Description</h2><span class="tag">READY TO COPY</span></div>
 <p class="subtitle">Press <strong>Build description</strong> after changing the fields. Then edit this text freely; your changes will not be overwritten until you rebuild or generate a new packet.</p>
 <div class="field"><label for="description">Player-facing description</label><textarea id="description" style="min-height:280px" placeholder="Click Generate SRTM to create a description."></textarea></div>
 <div class="actions"><button id="copyDescription" class="primary" type="button">Copy description</button><button id="exportCurrentDocx" type="button">Download Word (.docx)</button><button id="exportCurrentRtf" type="button">Download Word (.rtf)</button><button id="downloadTxt" type="button">Download .txt</button><button id="printPacket" class="ghost" type="button">Print / Save PDF</button></div>
@@ -272,7 +273,7 @@ body.srtm-unlocked>header,body.srtm-unlocked>main,body.srtm-unlocked>footer{posi
  <p class="helper">Your current SRTM, live from the production line. Flavor-only lore, pending GM approval.</p>
  <div class="mission-columns">
  <div>
-   <div class="mission-planet" aria-hidden="true"><span>ORBITAL SUPPLY NETWORK</span></div>
+   <div class="mission-planet has-live-canvas" aria-label="Live preview of generated planet"><canvas id="hudPlanetCanvas" width="620" height="340" aria-hidden="true"></canvas><span id="hudPlanetLabel">ORBITAL SUPPLY NETWORK</span></div>
    <div class="mission-product"><small>RECEIVING PRODUCT DATA</small><h3 id="hudName">SRTM ration</h3><p id="hudMaker">Manufacturer: GM-defined</p><p id="hudLook">Wrapper: GM-defined</p></div>
  </div>
  <div>
@@ -300,6 +301,54 @@ body.srtm-unlocked>header,body.srtm-unlocked>main,body.srtm-unlocked>footer{posi
  </div>
  </div>
 </aside>
+
+
+<section class="card planet-card" id="planetStudio" aria-labelledby="planetTitle">
+ <div class="planet-heading"><h2 id="planetTitle">Planet Forge</h2><span class="tag">PHASES 1 + 2</span></div>
+ <p class="planet-intro">A planet and its supply network, inspired by the GM's existing SRTM, manufacturer, or vending machine. Every world is a suggestion until approved.</p>
+ <div class="planet-station-layout">
+  <div>
+   <label for="planetSourceMode">Connect this world to</label>
+   <select id="planetSourceMode">
+    <option value="srtm">Current SRTM origin</option>
+    <option value="maker">Manufacturer / headquarters</option>
+    <option value="machine">Fabricator / machine location</option>
+    <option value="random">Unlinked random world</option>
+   </select>
+   <div class="planet-source"><small>Linked location</small><strong id="planetLinkedLabel">Checking current ration…</strong><p id="planetLinkedDetail">The source description is used only as a prompt.</p></div>
+   <div class="planet-actions"><button id="planetMatch" type="button" class="primary">Match selected source</button><button id="planetRandom" type="button">Random planet</button></div>
+   <div class="planet-visual" role="img" aria-label="Procedurally generated planet with possible rings and moons">
+    <canvas id="planetCanvas" width="620" height="340" aria-hidden="true"></canvas>
+    <span class="planet-visual-tag" id="planetVisualLabel">PLANET SCAN INITIALIZING</span>
+   </div>
+   <p class="planet-subtitle" id="planetSourceHint">Planet suggestions are not official campaign lore.</p>
+  </div>
+  <div>
+   <div class="planet-field"><label for="planetNameInput">World name (editable)</label><input id="planetNameInput" placeholder="Generated planet name"></div>
+   <div class="planet-facts">
+    <div class="planet-fact"><small>World type</small><strong id="planetTypeValue">Scanning…</strong></div>
+    <div class="planet-fact"><small>Atmosphere</small><strong id="planetAtmosValue">Scanning…</strong></div>
+    <div class="planet-fact"><small>Gravity</small><strong id="planetGravityValue">Scanning…</strong></div>
+    <div class="planet-fact"><small>Climate</small><strong id="planetClimateValue">Scanning…</strong></div>
+    <div class="planet-fact"><small>Population</small><strong id="planetPeopleValue">Scanning…</strong></div>
+    <div class="planet-fact"><small>Main export</small><strong id="planetTradeValue">Scanning…</strong></div>
+   </div>
+   <div class="planet-source"><small>Travel advisory</small><strong id="planetTravelValue">Scanning…</strong></div>
+   <div class="planet-field"><label for="planetDescription">Planet description (editable)</label><textarea id="planetDescription" placeholder="Generate a connected or random world, then customize the details."></textarea></div>
+   <div class="planet-actions"><button id="planetCopy" type="button">Copy planet description</button></div>
+   <details>
+    <summary>Use this planet in campaign fields</summary>
+    <p>Only the button you select changes a field. You will be asked before replacing a filled location.</p>
+    <div class="planet-apply-buttons">
+     <button id="planetUseOrigin" type="button">Set as SRTM origin</button>
+     <button id="planetUseMaker" type="button">Set as manufacturer HQ</button>
+     <button id="planetUseMachine" type="button">Set as machine location</button>
+    </div>
+   </details>
+   <div class="planet-status" id="planetStatus" role="status" aria-live="polite"></div>
+  </div>
+ </div>
+</section>
 
 <section class="card full" aria-labelledby="worldBuilderTitle"><h2 id="worldBuilderTitle">Producer & Machine Description Maker</h2><p class="subtitle">Create flavor-independent worldbuilding descriptions. Perfect when a player asks, “Who actually makes these things?”</p>
 <div class="tabs"><button type="button" id="makerTab" aria-pressed="true">Manufacturer</button><button type="button" id="machineTab" aria-pressed="false">Fabricator / vending machine</button></div>
@@ -596,5 +645,6 @@ $('clearSaved').onclick=()=>{if(confirm('Delete all locally saved SRTMs? Export 
 try{const s=JSON.parse(localStorage.getItem('srtm_world_v1')||'null');setDefaults(s&&typeof s==='object'?s:DEFAULT)}catch{setDefaults(DEFAULT)}renderSaved();randomPacket();renderPacketArt();
 })();
 </script>
+<script src="planet-forge.js"></script>
 </body>
 </html>
