@@ -1,5 +1,5 @@
-/* SRTM Foundry • One Full-Page Section Selector
-   One dropdown, one detailed page. All original tools remain available. */
+/* SRTM Foundry • Seven concise full-page workspaces
+   Related sections share a page; all original tools and GM data remain intact. */
 (() => {
   'use strict';
   const STORE='srtm_foundry_full_page_v1';
@@ -44,6 +44,39 @@
       ['savedLibraryModule','Saved Ration Catalog']
     ]]
   ];
+  // Main menu: concise workspaces. Detailed tools live INSIDE their workspace,
+  // not as 28 separate entries in the top-level dropdown.
+  const WORKSPACES=[
+    {id:'create',name:'Create & Describe an SRTM',group:'Ration Workshop',cards:['packetBuilderCard','descriptionCard'],
+      jump:[['Generator','generatorTitle'],['Creative Studio','creativeStudio'],['Description & Exports','previewTitle'],['Wrapper Art','packetArtModule'],['World Settings','worldSettingsModule']]},
+    {id:'seasonal',name:'Seasonal Ration Menu',group:'Ration Workshop',cards:['seasonalMenu'],
+      jump:[['World Clock','seasonClockModule'],['Seasonal Specials','seasonSpecialsModule']]},
+    {id:'saved',name:'Saved Rations & Backups',group:'Ration Workshop',cards:['savedPacketsCard'],
+      jump:[['Saved Catalog','savedLibraryModule'],['Backup Tools','exportSaved']]},
+    {id:'producer',name:'Manufacturers & Machines',group:'World & Supply',cards:['worldBuilderCard'],
+      jump:[['Producer Editor','producerEditorModule'],['Description & Exports','producerResultModule']]},
+    {id:'planet',name:'Planet Forge & Trade Routes',group:'World & Supply',cards:['planetStudio'],
+      jump:[['Planet & Origin','planetTitle'],['Moons','planetMoonModule'],['Factions','planetFactionModule'],['Trade Routes','planetTradeModule'],['Local Mascot','planetMascotModule'],['Advertising','planetAdModule']]},
+    {id:'scanner',name:'Live Ration Scanner',group:'GM Tools',cards:['missionConsole'],
+      jump:[['Live Scan','missionVisualModule'],['Product Readouts','missionDataModule'],['Crew & Ads','missionCommsModule']]},
+    {id:'guide',name:'Help & Flavor Guide',group:'GM Tools',cards:['guideCard'],jump:[]}
+  ];
+  const WORKSPACE_MAP=new Map(WORKSPACES.map(w=>[w.id,w]));
+  const DEFAULT_WORKSPACE='create';
+  const WORKSPACE_STORE='srtm_foundry_workspace_v1';
+  const LEGACY_PAGE_STORE='srtm_foundry_full_page_v1';
+  const DETAIL_TO_WORKSPACE={
+    seasonalMenu:'seasonal',seasonClockModule:'seasonal',seasonSpecialsModule:'seasonal',
+    packetBuilderCard:'create',descriptionCard:'create',rationFormModule:'create',creativeStudioModule:'create',
+    descriptionOutputModule:'create',packetArtModule:'create',worldSettingsModule:'create',
+    savedPacketsCard:'saved',savedLibraryModule:'saved',
+    worldBuilderCard:'producer',producerEditorModule:'producer',producerResultModule:'producer',
+    planetStudio:'planet',planetVisualModule:'planet',planetFactsModule:'planet',
+    planetMoonModule:'planet',planetFactionModule:'planet',planetTradeModule:'planet',
+    planetMascotModule:'planet',planetAdModule:'planet',
+    missionConsole:'scanner',missionVisualModule:'scanner',missionDataModule:'scanner',missionCommsModule:'scanner',
+    guideCard:'guide'
+  };
   const LABELS=new Map(GROUPS.flatMap(group=>group[1]));
   const IDS=new Set(LABELS.keys());
   const MAIN=new Set(GROUPS[0][1].map(([id])=>id));
@@ -164,85 +197,143 @@
   // Only offer sections which exist. All major panels remain available.
   const available=new Set([...cards.keys(),...modules.keys()]);
 
-  const vault=document.createElement('div');vault.id='srtmViewVault';vault.hidden=true;
-  vault.setAttribute('aria-hidden','true');
+
+  const vault=document.createElement('div');
+  vault.id='srtmViewVault';vault.hidden=true;vault.setAttribute('aria-hidden','true');
+
   const toolbar=document.createElement('nav');toolbar.id='srtmFullPageToolbar';
-  toolbar.className='srtm-full-toolbar';toolbar.setAttribute('aria-label','Choose an SRTM Foundry section');
+  toolbar.className='srtm-full-toolbar';toolbar.setAttribute('aria-label','Choose a Foundry workspace');
   const intro=document.createElement('div');intro.className='srtm-full-intro';
-  const introHead=document.createElement('strong');introHead.textContent='SRTM FOUNDRY · SECTION MENU';
-  const introNote=document.createElement('span');introNote.textContent='One full page at a time. Choose the section you want to explore.';
+  const introHead=document.createElement('strong');introHead.textContent='SRTM FOUNDRY · WORKSPACE MENU';
+  const introNote=document.createElement('span');
+  introNote.textContent='Seven focused workspaces. Pick one and use the shortcuts below to explore its tools.';
   intro.append(introHead,introNote);
   const switcher=document.createElement('div');switcher.className='srtm-full-selector';
   const selectLabel=document.createElement('label');selectLabel.htmlFor='srtmFullPageSelect';
-  selectLabel.textContent='Show section';
+  selectLabel.textContent='Workspace';
   const selector=document.createElement('select');selector.id='srtmFullPageSelect';
-  selector.setAttribute('aria-label','Select the full-page Foundry section');
-  for(const [groupName,items] of GROUPS){
-    const group=document.createElement('optgroup');group.label=groupName;
-    for(const [id,name] of items){
-      if(!available.has(id))continue;
-      const option=document.createElement('option');option.value=id;option.textContent=name;
-      group.appendChild(option);
+  selector.setAttribute('aria-label','Select a full-page SRTM Foundry workspace');
+  for(const groupName of ['Ration Workshop','World & Supply','GM Tools']){
+    const optgroup=document.createElement('optgroup');optgroup.label=groupName;
+    for(const workspace of WORKSPACES.filter(w=>w.group===groupName)){
+      const option=document.createElement('option');option.value=workspace.id;option.textContent=workspace.name;
+      optgroup.appendChild(option);
     }
-    if(group.children.length)selector.appendChild(group);
+    switcher.setAttribute('data-sections','7');
+    optgroup.children.length&&selector.appendChild(optgroup);
   }
   switcher.append(selectLabel,selector);toolbar.append(intro,switcher);
+
   const page=document.createElement('section');page.id='srtmFullPage';page.className='srtm-full-page';
   page.setAttribute('aria-labelledby','srtmPageTitle');
   const pageHead=document.createElement('div');pageHead.className='srtm-full-heading';
   const category=document.createElement('span');category.id='srtmPageCategory';
   const pageTitle=document.createElement('h2');pageTitle.id='srtmPageTitle';
-  const explainer=document.createElement('p');explainer.textContent='Full details and controls for the selected section.';
-  pageHead.append(category,pageTitle,explainer);
-  const content=document.createElement('div');content.id='srtmFullPageContent';content.className='srtm-full-content';
+  const explainer=document.createElement('p');
+  explainer.textContent='Your tools are below. Expand optional details only when you need them.';
+  const shortcuts=document.createElement('nav');shortcuts.id='srtmWorkspaceShortcuts';
+  shortcuts.className='srtm-workspace-shortcuts';
+  shortcuts.setAttribute('aria-label','Jump to workspace tools');
+  pageHead.append(category,pageTitle,explainer,shortcuts);
+  const content=document.createElement('div');content.id='srtmFullPageContent';
+  content.className='srtm-full-content srtm-workspace-content';
   page.append(pageHead,content);
   const notice=document.createElement('div');notice.id='srtmPageNotice';
-  notice.className='srtm-full-notice';notice.setAttribute('role','status');notice.setAttribute('aria-live','polite');
-  let current=readSaved();
+  notice.className='srtm-full-notice';notice.setAttribute('role','status');
+  notice.setAttribute('aria-live','polite');
+
+  function migrateLegacy(){
+    try{
+      const saved=JSON.parse(localStorage.getItem(LEGACY_PAGE_STORE)||'null');
+      const old=saved?.section;
+      return DETAIL_TO_WORKSPACE[old]||DEFAULT_WORKSPACE;
+    }catch(e){return DEFAULT_WORKSPACE}
+  }
   function readSaved(){
     try{
-      const entry=JSON.parse(localStorage.getItem(STORE)||'null');
-      return typeof entry?.section==='string'&&available.has(entry.section)?entry.section:DEFAULT;
-    }catch(e){return DEFAULT}
+      const entry=JSON.parse(localStorage.getItem(WORKSPACE_STORE)||'null');
+      if(typeof entry?.workspace==='string'&&WORKSPACE_MAP.has(entry.workspace))return entry.workspace;
+    }catch(e){}
+    return migrateLegacy();
   }
+  let current=readSaved();
   function remember(){
-    try{localStorage.setItem(STORE,JSON.stringify({version:1,section:current}))}
-    catch(e){notice.textContent='Browser settings could not be saved; the tools remain usable.'}
+    try{localStorage.setItem(WORKSPACE_STORE,JSON.stringify({version:1,workspace:current}))}
+    catch(e){notice.textContent='This browser could not remember the selected workspace.'}
   }
   function restore(id,node){
     const anchor=anchors.get(id);
     if(anchor?.parentNode)anchor.parentNode.insertBefore(node,anchor.nextSibling);
   }
-  function selectedGroup(id){
-    for(const [name,items] of GROUPS)if(items.some(([candidate])=>candidate===id))return name;
-    return 'SRTM Tools';
+  function jumpTo(id){
+    const node=byId(id);
+    if(!node)return;
+    // Phase 3 lore can live in a collapsed details element.
+    let ancestor=node;
+    while(ancestor){
+      if(ancestor.tagName==='DETAILS')ancestor.open=true;
+      ancestor=ancestor.parentElement;
+    }
+    node.scrollIntoView?.({behavior:'smooth',block:'start'});
+    if(node.tagName==='DETAILS')node.open=true;
+  }
+  function drawShortcuts(workspace){
+    shortcuts.replaceChildren();
+    if(!workspace.jump.length){shortcuts.hidden=true;return}
+    shortcuts.hidden=false;
+    for(const [text,id] of workspace.jump){
+      if(!byId(id))continue;
+      const button=document.createElement('button');button.type='button';
+      button.className='srtm-workspace-jump';
+      button.textContent=text;
+      button.addEventListener('click',()=>jumpTo(id));
+      shortcuts.appendChild(button);
+    }
   }
   function render(){
-    // Return hidden inner sections first; then move unselected parent cards
-    // to the DOM vault. Moving nodes preserves the fields and their listeners.
+    const workspace=WORKSPACE_MAP.get(current)||WORKSPACE_MAP.get(DEFAULT_WORKSPACE);
+    // Return all detailed elements to their original cards before moving
+    // the cards; fields and event handlers are never recreated.
     for(const id of SUB){
-      if(id===current)continue;
       const node=modules.get(id);if(node)restore(id,node);
     }
-    for(const [id,node] of cards)if(id!==current)vault.appendChild(node);
-    const selected=cards.get(current)||modules.get(current);
-    if(!selected){current=DEFAULT;return render()}
-    content.replaceChildren(selected);
+    const showing=new Set(workspace.cards);
+    for(const [id,node] of cards)if(!showing.has(id))vault.appendChild(node);
+    content.replaceChildren();
+    for(const id of workspace.cards){
+      const node=cards.get(id);
+      if(node)content.appendChild(node);
+    }
+    // Small headings separate combined tools without a second menu.
+    [...content.children].forEach((card,i)=>{
+      card.classList.toggle('srtm-workspace-secondary',i>0);
+    });
     selector.value=current;
-    pageTitle.textContent=LABELS.get(current)||'SRTM Foundry';
-    category.textContent=selectedGroup(current);
+    pageTitle.textContent=workspace.name;
+    category.textContent=workspace.group;
     page.dataset.section=current;
+    drawShortcuts(workspace);
   }
   function show(id,scroll=true){
-    if(!available.has(id)||id===current)return;
-    current=id;render();remember();
-    notice.textContent='';
+    // Old detailed-section ids can still be routed to their parent workspace.
+    id=WORKSPACE_MAP.has(id)?id:(DETAIL_TO_WORKSPACE[id]||DEFAULT_WORKSPACE);
+    if(id!==current){current=id;render();remember();notice.textContent=''}
     if(scroll)toolbar.scrollIntoView?.({behavior:'smooth',block:'start'});
   }
   selector.addEventListener('change',()=>show(selector.value));
   for(const card of cards.values())vault.appendChild(card);
   main.replaceChildren(toolbar,page,notice,vault);
-  main.classList.add('srtm-full-layout');
+  main.classList.add('srtm-full-layout','srtm-workspaces');
+  // Optional sections should be tucked away by default, not removed.
+  const lore=byId('planetExpansion');
+  if(lore)lore.open=false;
+  const studio=byId('creativeStudio');
+  if(studio)studio.open=false;
   render();
-  window.SRTMFoundryPage={get:()=>current,show:id=>show(id),sections:()=>[...available]};
+  window.SRTMFoundryPage={
+    get:()=>current,
+    show:id=>show(id),
+    sections:()=>WORKSPACES.map(w=>w.id),
+    jump:id=>jumpTo(id)
+  };
 })();
