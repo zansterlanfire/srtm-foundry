@@ -1,0 +1,53 @@
+/* SRTM Planet Forge, phases 1 and 2. Scoped to the Foundry planet panel. */
+.planet-card { min-width:0; align-self:start; overflow:hidden; }
+.planet-card .planet-heading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.5rem; }
+.planet-card .planet-heading h2 { margin:.15rem 0; }
+.planet-card .planet-intro { color:var(--muted); font-size:.86rem; line-height:1.5; margin:.3rem 0 1rem; }
+.planet-card .planet-source { background:var(--panel2); border:1px solid var(--stroke); padding:.72rem .8rem; border-radius:12px; margin:.7rem 0; }
+.planet-card .planet-source small { color:var(--muted); font-size:.71rem; text-transform:uppercase; letter-spacing:.11em; display:block; margin-bottom:.25rem; }
+.planet-card .planet-source strong { font-size:.85rem; overflow-wrap:anywhere; display:block; }
+.planet-card .planet-source p { font-size:.75rem; line-height:1.45; color:var(--muted); margin:.25rem 0 0; }
+.planet-card label { color:var(--muted); font-size:.8rem; font-weight:700; display:block; margin-bottom:.3rem; }
+.planet-card select,.planet-card input,.planet-card textarea { width:100%; color:var(--ink); background:#0d1725; border:1px solid #39516c; border-radius:10px; padding:.65rem .7rem; }
+.planet-card textarea { resize:vertical; min-height:116px; }
+.planet-card .planet-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.5rem; margin:.75rem 0; }
+.planet-card .planet-actions button { min-width:0; padding:.63rem .4rem; font-size:.8rem; }
+.planet-card .planet-visual { position:relative; min-height:206px; width:100%; border-radius:15px; background:radial-gradient(ellipse at 55% 55%,#203c68,#0a1730 69%,#090f1d); border:1px solid var(--stroke); overflow:hidden; }
+.planet-card .planet-visual canvas { width:100%; height:100%; aspect-ratio:620/340; display:block; object-fit:cover; }
+.planet-card .planet-visual .planet-visual-tag { position:absolute; z-index:2; bottom:11px; left:11px; border:1px solid #6989af; border-radius:7px; background:#061127db; color:#f0f7ff; padding:.3rem .47rem; font-size:.61rem; font-weight:850; letter-spacing:.13em; text-transform:uppercase; max-width:calc(100% - 22px); overflow-wrap:anywhere; }
+.planet-card .planet-title { font-size:1.23rem; letter-spacing:.03em; font-weight:900; margin:.85rem 0 .2rem; text-transform:uppercase; overflow-wrap:anywhere; }
+.planet-card .planet-type { color:var(--accent); font-size:.83rem; font-weight:800; text-transform:capitalize; margin-bottom:.8rem; }
+.planet-card .planet-facts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.5rem; margin:.75rem 0; }
+.planet-card .planet-fact { padding:.62rem; background:var(--panel2); border:1px solid var(--stroke); border-radius:10px; min-width:0; overflow-wrap:anywhere; }
+.planet-card .planet-fact small { display:block; color:var(--muted); font-size:.65rem; letter-spacing:.1em; text-transform:uppercase; margin-bottom:.3rem; }
+.planet-card .planet-fact strong { display:block; font-size:.83rem; line-height:1.4; }
+.planet-card .planet-subtitle { color:var(--muted); font-size:.76rem; line-height:1.45; margin:.55rem 0; }
+.planet-card .planet-field { margin:.7rem 0; }
+.planet-card details { background:var(--panel2); border:1px solid var(--stroke); border-radius:12px; padding:.72rem; }
+.planet-card summary { cursor:pointer; font-weight:800; color:var(--accent); font-size:.85rem; }
+.planet-card details p { color:var(--muted); font-size:.75rem; line-height:1.4; margin:.4rem 0; }
+.planet-card .planet-apply-buttons { display:flex; flex-direction:column; gap:.4rem; margin-top:.55rem; }
+.planet-card .planet-apply-buttons button { font-size:.79rem; text-align:left; }
+.planet-card .planet-status { color:var(--muted); font-size:.79rem; min-height:1.15rem; margin:.55rem 0; }
+.mission-planet.has-live-canvas { background:radial-gradient(ellipse at 55% 55%,#203c68,#0a1730 65%,#090f1d); }
+.mission-planet.has-live-canvas::before,.mission-planet.has-live-canvas::after { content:none; display:none; }
+.mission-planet.has-live-canvas canvas { position:absolute; width:100%; height:100%; inset:0; display:block; object-fit:cover; }
+.mission-planet.has-live-canvas>span { z-index:2; }
+@media(min-width:1480px) {
+  .layout>#packetBuilderCard { grid-column:1; grid-row:1 / span 2; align-self:start; }
+  .layout>#descriptionCard { grid-column:2; grid-row:1; align-self:start; }
+  .layout>#missionConsole { grid-column:3; grid-row:1 / span 2; }
+  .layout>#planetStudio { grid-column:2; grid-row:2; }
+}
+@media(min-width:1050px) and (max-width:1479px) {
+  .layout>#planetStudio { grid-column:1/-1; }
+  .planet-card .planet-station-layout { display:grid; grid-template-columns:minmax(250px,1fr) minmax(260px,1fr); align-items:start; gap:1.1rem; }
+}
+@media(max-width:1049px) {
+  .layout>#planetStudio { grid-column:1; }
+}
+@media(max-width:520px) {
+  .planet-card .planet-facts { grid-template-columns:1fr 1fr; }
+  .planet-card .planet-visual { min-height:165px; }
+}
+@media print { .planet-card canvas,.planet-card .planet-apply-buttons { display:none; } }
