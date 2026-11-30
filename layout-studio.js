@@ -604,11 +604,23 @@
     if(state.detached.includes(id))return rejoinModule(id);
     const load=Array(state.columns).fill(0);
     activeModules().filter(x=>x!==state.pinned).forEach(x=>{load[clamp(state.placement[x]??0,0,state.columns-1)]++});
-    const preferred=(clamp(state.placement.planetStudio??0,0,state.columns-1)+1)%state.columns;
+    const homeParent=homeAnchors.get(id)?.parentNode;
+    const sourceCard=homeParent?.closest?.('.card');
+    const preferred=(clamp(state.placement[sourceCard?.id||'planetStudio']??0,0,state.columns-1)+1)%state.columns;
     const column=load[preferred]<=Math.min(...load)+1?preferred:load.indexOf(Math.min(...load));
     state.detached.push(id);state.placement[id]=column;
+    // Place the new card at the TOP of its destination column. Without this,
+    // the button appeared broken because cards arrived far below the fold.
+    const oldOrder=state.order.filter(x=>x!==id);
+    const first=oldOrder.find(x=>x!==state.pinned&&(!SUB_IDS.includes(x)||state.detached.includes(x))&&state.placement[x]===column);
+    const at=oldOrder.indexOf(first);
+    oldOrder.splice(at<0?oldOrder.length:at,0,id);
+    state.order=oldOrder;
     preview();if(dialog.open)renderEditor();
-    if(!quiet)hint(LABELS[id]+' now has its own draggable card. Move it by ⠿, then Save Layout.');
+    if(!quiet){
+      hint('Separated '+LABELS[id]+' into Column '+(column+1)+'. The card has its own ⠿ handle. Click Save Layout.');
+      nodes.get(id).scrollIntoView?.({behavior:'smooth',block:'center'});
+    }
   }
   function rejoinModule(id,quiet=false){
     if(!SUB_IDS.includes(id))return;
@@ -617,7 +629,12 @@
     state.collapsed=state.collapsed.filter(x=>x!==id);
     if(state.pinned===id)state.pinned='seasonalMenu';
     preview();if(dialog.open)renderEditor();
-    if(!quiet)hint(LABELS[id]+' rejoined Planet Forge. Save Layout to keep the change.');
+    if(!quiet){
+      const anchor=homeAnchors.get(id),details=anchor?.parentElement?.closest?.('details');
+      if(details)details.open=true;
+      hint(LABELS[id]+' returned to its original section. Click Save Layout to keep it.');
+      nodes.get(id).scrollIntoView?.({behavior:'smooth',block:'center'});
+    }
   }
   function separateAll(){
     if(!directMode)beginDirectEdit();
@@ -659,6 +676,15 @@
     });
     const fold=actionButton('▤ Fold','secondary layout-panel-collapse',()=>togglePanelFold(id));
     bar.append(grip,fold,pin);panel.prepend(bar);handles.set(id,grip);
+    if(!SUB_IDS.includes(id)){
+      const move=actionButton('↗ Separate / Move','secondary layout-move-button',()=>{
+        if(!directMode)beginDirectEdit();
+        hint(LABELS[id]+' is an independent panel. Drag its ⠿ handle or use Pin left, then Save Layout.');
+        panel.scrollIntoView?.({behavior:'smooth',block:'center'});
+        grip.focus?.();
+      });
+      panel.insertBefore(move,bar.nextSibling);
+    }
     grip.addEventListener('dragstart',ev=>{
       if(!directMode){ev.preventDefault();return}
       draggingId=id;
