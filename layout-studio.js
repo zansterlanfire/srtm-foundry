@@ -178,6 +178,108 @@
     apply(state);
     main.classList.add('layout-customizing');
   }
+
+  /* Split the chosen column and automatically share its cards with the new one. */
+  function splitColumn(index){
+    if(!directMode)return;
+    if(state.columns>=MAX_COLUMNS)return hint('You have reached five workspace columns. Drag dividers to adjust their widths.');
+    index=clamp(index,0,state.columns-1);
+    const oldCols=state.columns,original=state.columnWeights[index]||1;
+    for(const id of IDS){
+      if(id!==state.pinned&&(state.placement[id]??0)>index)state.placement[id]++;
+    }
+    const entries=state.order.filter(id=>id!==state.pinned&&state.placement[id]===index);
+    const moved=entries.slice(Math.ceil(entries.length/2));
+    moved.forEach(id=>{state.placement[id]=index+1});
+    state.columnWeights.splice(index,1,original*.5,original*.5);
+    state.columnWeights=state.columnWeights.slice(0,MAX_COLUMNS);
+    state.columns=oldCols+1;
+    preview();if(dialog.open)renderEditor();
+    hint('Column '+(index+1)+' split into two. '+moved.length+' panel(s) moved into the new column. Save to keep it.');
+  }
+  function mergeColumn(index){
+    if(!directMode)return;
+    if(state.columns<=1)return hint('At least one workspace column must remain.');
+    index=clamp(index,0,state.columns-1);
+    const dst=index===0?1:index-1;
+    for(const id of IDS){
+      if(id===state.pinned)continue;
+      const slot=state.placement[id]??0;
+      state.placement[id]=slot===index?dst>index?dst-1:dst:slot>index?slot-1:slot;
+    }
+    const amount=state.columnWeights[index]||1;
+    state.columnWeights.splice(index,1);
+    state.columnWeights[dst>index?dst-1:dst]+=amount;
+    while(state.columnWeights.length<MAX_COLUMNS)state.columnWeights.push(1);
+    state.columns--;
+    preview();if(dialog.open)renderEditor();
+    hint('Column merged. Panels and their contents are preserved.');
+  }
+  function autoBalanceColumns(){
+    if(!directMode)return;
+    const size={packetBuilderCard:7,descriptionCard:5,planetStudio:6,missionConsole:4,worldBuilderCard:4,seasonalMenu:5,savedPacketsCard:2,guideCard:1};
+    const load=Array(state.columns).fill(0);
+    const panels=state.order.filter(id=>id!==state.pinned).sort((a,b)=>(size[b]||1)-(size[a]||1));
+    panels.forEach(id=>{
+      const column=load.indexOf(Math.min(...load));
+      state.placement[id]=column;load[column]+=size[id]||1;
+    });
+    state.columnWeights=Array(MAX_COLUMNS).fill(1);
+    preview();if(dialog.open)renderEditor();
+    hint('Panels balanced across '+state.columns+' smaller columns. Drag any panel to refine the layout.');
+  }
+  function togglePanelFold(id){
+    if(!directMode)return;
+    state.collapsed=state.collapsed.includes(id)?state.collapsed.filter(x=>x!==id):[...state.collapsed,id];
+    const panel=nodes.get(id);
+    panel.classList.toggle('layout-panel-collapsed',state.collapsed.includes(id));
+    const button=panel.querySelector('.layout-panel-collapse');
+    if(button)button.textContent=state.collapsed.includes(id)?'▣ Expand':'▤ Fold';
+    hint(LABELS[id]+(state.collapsed.includes(id)?' folded to a compact card.':' expanded.')+' Save Layout to keep this setting.');
+  }
+  for(let i=0;i<dividers.length;i++){
+    const divider=dividers[i];
+    let resize=null;
+    divider.addEventListener('pointerdown',ev=>{
+      if(!directMode||ev.button!==0||i>=availableColumns(state)-1)return;
+      ev.preventDefault();
+      const a=stacks[i].getBoundingClientRect().width,b=stacks[i+1].getBoundingClientRect().width;
+      const total=a+b;
+      const sum=(state.columnWeights[i]||1)+(state.columnWeights[i+1]||1);
+      resize={pointerId:ev.pointerId,startX:ev.clientX,a,b,total,sum};
+      divider.setPointerCapture?.(ev.pointerId);
+      divider.classList.add('dragging');
+    });
+    divider.addEventListener('pointermove',ev=>{
+      if(!resize||resize.pointerId!==ev.pointerId)return;
+      ev.preventDefault();
+      const delta=ev.clientX-resize.startX;
+      if(resize.total<1)return;
+      const min=Math.min(240,resize.total*.3);
+      const nextA=clamp(resize.a+delta,min,resize.total-min);
+      const first=resize.sum*nextA/resize.total;
+      state.columnWeights[i]=clamp(first,.45,2.5);
+      state.columnWeights[i+1]=clamp(resize.sum-first,.45,2.5);
+      applyWidths(state,availableColumns(state));
+    });
+    function done(ev){
+      if(!resize||resize.pointerId!==ev.pointerId)return;
+      resize=null;divider.classList.remove('dragging');divider.releasePointerCapture?.(ev.pointerId);
+      hint('Column widths adjusted. Save Layout to make these widths permanent.');
+    }
+    divider.addEventListener('pointerup',done);
+    divider.addEventListener('pointercancel',done);
+    divider.addEventListener('keydown',ev=>{
+      if(!directMode||i>=availableColumns(state)-1||!['ArrowLeft','ArrowRight'].includes(ev.key))return;
+      ev.preventDefault();
+      const sign=ev.key==='ArrowRight'?.08:-.08;
+      if(state.columnWeights[i]+sign<.45||state.columnWeights[i+1]-sign<.45)return;
+      state.columnWeights[i]+=sign;state.columnWeights[i+1]-=sign;
+      applyWidths(state,availableColumns(state));
+      hint('Column widths adjusted by keyboard. Save to keep them.');
+    });
+  }
+
   function renderEditor(){
     $('layoutPinnedChoice').replaceChildren();
     MODULES.forEach(([id,label])=>{
@@ -259,11 +361,17 @@
     if(!window.confirm('Reset your layout preview to the original arrangement? You can still Cancel to restore your saved layout.'))return;
     state=defaults();preview();hint('Original arrangement restored in preview. Save to make it permanent.');
   });
+  const splitBtn=actionButton('＋ Split Column','secondary',()=>{
+    const counts=Array.from({length:state.columns},(_,i)=>state.order.filter(id=>id!==state.pinned&&state.placement[id]===i).length);
+    const index=counts.indexOf(Math.max(...counts));
+    splitColumn(index);
+  });
+  const balanceBtn=actionButton('↔ Balance Panels','secondary',autoBalanceColumns);
   const advancedBtn=actionButton('Settings / Share','secondary',()=>open());
   const dragHint=document.createElement('div');
   dragHint.className='layout-layout-hint';dragHint.id='layoutDragStatus';
   dragHint.setAttribute('role','status');dragHint.setAttribute('aria-live','polite');
-  toolbar.append(lead,instruction,saveDirectBtn,cancelDirectBtn,resetDirectBtn,advancedBtn,dragHint);
+  toolbar.append(lead,instruction,saveDirectBtn,cancelDirectBtn,splitBtn,balanceBtn,resetDirectBtn,advancedBtn,dragHint);
   main.before(toolbar);
   const touchProxy=document.createElement('div');touchProxy.className='layout-touch-proxy';
   touchProxy.setAttribute('aria-hidden','true');document.body.appendChild(touchProxy);
@@ -369,7 +477,8 @@
       if(id===state.pinned)return hint(LABELS[id]+' is already pinned to the far left.');
       relocate(id,{container:dock,card:nodes.get(state.pinned),after:false});
     });
-    bar.append(grip,pin);panel.prepend(bar);handles.set(id,grip);
+    const fold=actionButton('▤ Fold','secondary layout-panel-collapse',()=>togglePanelFold(id));
+    bar.append(grip,fold,pin);panel.prepend(bar);handles.set(id,grip);
     grip.addEventListener('dragstart',ev=>{
       if(!directMode){ev.preventDefault();return}
       draggingId=id;
@@ -495,7 +604,7 @@
     preview();
   });
   $('layoutColumns').addEventListener('change',ev=>{
-    state.columns=clamp(Number(ev.target.value),1,3);renderEditor();preview();
+    state.columns=clamp(Number(ev.target.value),1,MAX_COLUMNS);renderEditor();preview();
     status('Workspace column count changed. Save to keep it.');
   });
   $('layoutSave').addEventListener('click',save);
