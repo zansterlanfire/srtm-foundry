@@ -18,9 +18,21 @@
     ['planetFactionModule','Faction Influence'],
     ['planetTradeModule','Trade Route Network'],
     ['planetMascotModule','Planetary Mascot Variant'],
-    ['planetAdModule','World Advertising Campaign']
+    ['planetAdModule','World Advertising Campaign'],
+    ['creativeStudioModule','Creative Studio'],
+    ['rationFormModule','Ration Ingredients & Preparation'],
+    ['descriptionOutputModule','Description & Exports'],
+    ['packetArtModule','Packet Art Preview'],
+    ['worldSettingsModule','GM World Settings'],
+    ['seasonClockModule','Seasonal World Clock'],
+    ['seasonSpecialsModule','Seasonal Specials'],
+    ['missionVisualModule','Live Mission Scan'],
+    ['missionDataModule','Ration Readouts'],
+    ['missionCommsModule','Crew & Commercials'],
+    ['planetVisualModule','Planet Visual & Origin'],
+    ['planetFactsModule','Planet Facts & Location']
   ];
-  const SUB_IDS=['planetMoonModule','planetFactionModule','planetTradeModule','planetMascotModule','planetAdModule'];
+  const SUB_IDS=MODULES.slice(8).map(m=>m[0]);
   const IDS=MODULES.map(m=>m[0]);
   const LABELS=Object.fromEntries(MODULES);
   const defaults=()=>({
@@ -100,12 +112,96 @@
     if(IDS.includes(node.id))nodes.set(node.id,node);
   });
   const homeGrid=$('phase3ModulesGrid');
+  const homeAnchors=new Map();
+  // Preserve original DOM elements, form values, and their event listeners.
+  // A physical placeholder anchors every section at its original location.
+  function attachHomeAnchor(id,element){
+    if(!element || !element.parentNode)return;
+    const marker=document.createComment('home for '+id);
+    element.parentNode.insertBefore(marker,element);
+    homeAnchors.set(id,marker);
+    nodes.set(id,element);
+  }
+  function bundle(id,items){
+    const parts=items.filter(Boolean);
+    if(!parts.length)return;
+    const parent=parts[0].parentElement;
+    if(!parent||parts.some(x=>x.parentElement!==parent))return;
+    const group=document.createElement('section');
+    group.id=id;group.className='layout-inner-section';
+    parent.insertBefore(group,parts[0]);
+    for(const element of parts)group.appendChild(element);
+    // A real, always-visible button. Unlike the layout drag grip,
+    // this works even before Customize Layout has been activated.
+    const bar=document.createElement('div');bar.className='layout-inner-heading';
+    const label=document.createElement('strong');label.textContent=LABELS[id];
+    const button=document.createElement('button');button.type='button';
+    button.className='phase3-detach-button';
+    button.textContent='↗ Separate panel';button.setAttribute('aria-label','Separate '+LABELS[id]+' into its own panel');
+    bar.append(label,button);group.prepend(bar);
+    attachHomeAnchor(id,group);
+    button.addEventListener('click',()=>state.detached.includes(id)?rejoinModule(id):separateModule(id));
+    return group;
+  }
+  function wrapRange(id,first,lastExclusive){
+    if(!first || !first.parentElement)return;
+    const list=[];
+    for(let node=first;node && node!==lastExclusive;node=node.nextSibling)list.push(node);
+    if(lastExclusive && !list.length)return;
+    return bundle(id,list);
+  }
+  const worldCard=$('descriptionCard');
+  if(worldCard){
+    const hrs=[...worldCard.children].filter(node=>node.tagName==='HR');
+    const artStart=hrs[0],worldStart=hrs[1];
+    if(worldStart)wrapRange('worldSettingsModule',worldStart,null);
+    if(artStart)wrapRange('packetArtModule',artStart,worldStart);
+    const outputStart=[...worldCard.children].find(node=>node.querySelector?.('#description'));
+    if(outputStart && artStart)wrapRange('descriptionOutputModule',outputStart,artStart);
+  }
+  const rationForm=$('packetFields');
+  if(rationForm){
+    const creative=$('creativeStudio');
+    if(creative){
+      const wrap=bundle('creativeStudioModule',[creative]);
+      if(wrap){
+        wrap.style.gridColumn='1 / -1';
+        wrap.addEventListener('input',()=>{
+          if(state.detached.includes('creativeStudioModule'))
+            rationForm.dispatchEvent(new Event('input',{bubbles:true}));
+        });
+      }
+    }
+    bundle('rationFormModule',[rationForm]);
+  }
+  const seasonal=$('seasonalMenu');
+  if(seasonal){
+    const clock=seasonal.querySelector('.seasonal-clock');
+    const settings=seasonal.querySelector('.seasonal-settings');
+    if(clock && settings)bundle('seasonClockModule',[clock,settings]);
+    const deco=$('seasonDecor'),end=$('seasonalStatus');
+    if(deco && end)wrapRange('seasonSpecialsModule',deco,end.nextSibling);
+  }
+  const missions=$('missionConsole')?.querySelector('.mission-columns');
+  if(missions){
+    const sections=[...missions.children].filter(el=>el.nodeType===1);
+    if(sections[0])bundle('missionVisualModule',[sections[0]]);
+    if(sections[1])bundle('missionDataModule',[sections[1]]);
+    if(sections[2])bundle('missionCommsModule',[sections[2]]);
+  }
+  const planetLayout=$('planetStudio')?.querySelector('.planet-station-layout');
+  if(planetLayout){
+    const sections=[...planetLayout.children].filter(el=>el.nodeType===1);
+    if(sections[0])bundle('planetVisualModule',[sections[0]]);
+    if(sections[1])bundle('planetFactsModule',[sections[1]]);
+  }
   for(const id of SUB_IDS){
-    const section=$(id);
-    if(section)nodes.set(id,section);
+    const section=nodes.get(id)||$(id);
+    if(section&&!homeAnchors.has(id))attachHomeAnchor(id,section);
   }
   if(!homeGrid||IDS.some(id=>!nodes.has(id))){
-    console.warn('Layout editor disabled: some page panels were not found.');
+    console.warn('Layout editor disabled: required Foundry panel was not found.',
+      IDS.filter(id=>!nodes.has(id)));
     return;
   }
   const shell=document.createElement('div');shell.id='layoutShell';shell.className='layout-shell';
