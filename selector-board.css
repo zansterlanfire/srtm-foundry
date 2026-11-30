@@ -1,0 +1,161 @@
+/* SRTM Foundry • Select what to see.
+   Four windows instead of a draggable labyrinth. No change to any GM data. */
+main.layout.srtm-simple-board{
+ display:flex!important;flex-direction:column!important;gap:.7rem!important;
+ max-width:none!important;width:100%!important;box-sizing:border-box!important;
+ padding:clamp(.7rem,1.25vw,1.25rem) clamp(.7rem,1.25vw,1.25rem) 2rem!important;
+ margin:0 auto!important;align-items:stretch!important;
+ grid-template-columns:none!important;
+}
+.srtm-view-intro{
+ display:flex;align-items:center;justify-content:space-between;gap:.9rem;flex-wrap:wrap;
+ background:linear-gradient(105deg,color-mix(in srgb,var(--panel),var(--accent) 9%),var(--panel));
+ border:1px solid var(--stroke);border-radius:14px;padding:.7rem 1rem;
+}
+.srtm-view-copy{display:flex;flex-direction:column;gap:.25rem;flex:1 1 280px}
+.srtm-view-copy strong{font-size:.78rem;font-weight:900;color:var(--accent);letter-spacing:.09em}
+.srtm-view-copy span{font-size:.83rem;line-height:1.5;color:var(--muted)}
+.srtm-view-actions{display:flex;gap:.5rem;flex-wrap:wrap}
+.srtm-view-actions button{font-size:.75rem!important;padding:.55rem .7rem!important;min-height:36px}
+.srtm-view-status{min-height:1em;color:var(--accent);font-size:.79rem;line-height:1.3}
+.srtm-view-grid{
+ display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(.65rem,.95vw,1rem);
+ align-items:start;min-width:0;
+}
+.srtm-view-column{
+ min-width:0;width:100%;max-width:100%;display:flex;flex-direction:column;
+ height:min(76dvh,870px);min-height:450px;
+ border:1px solid var(--stroke);border-radius:16px;background:var(--panel);
+ box-shadow:0 10px 28px #0003;overflow:hidden;
+}
+.srtm-view-head{
+ display:flex;flex-direction:column;gap:.38rem;flex:0 0 auto;
+ padding:.72rem .75rem .85rem;
+ background:linear-gradient(135deg,color-mix(in srgb,var(--panel2),var(--accent) 11%),var(--panel2));
+ border-bottom:1px solid var(--stroke);
+}
+.srtm-view-head label{
+ color:var(--accent);font-size:.66rem;font-weight:900;letter-spacing:.11em;text-transform:uppercase;
+}
+.srtm-view-controls{display:flex;align-items:stretch;gap:.35rem}
+.srtm-view-controls select{
+ display:block;flex:1 1 100px;width:100%;min-width:0;max-width:100%;
+ appearance:auto;min-height:42px;box-sizing:border-box;
+ color:var(--ink);background:#0b1728;border:1px solid #46647f;border-radius:9px;
+ padding:.52rem .4rem;font-size:.79rem;font-weight:750;
+}
+.srtm-view-controls select:focus-visible,.srtm-view-controls button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.srtm-view-controls optgroup{color:var(--accent);font-weight:850}
+.srtm-view-controls option{color:var(--ink);background:#132033}
+.srtm-view-controls button{flex:0 0 auto;min-width:60px;padding:.43rem .49rem!important;font-size:.73rem!important;white-space:nowrap}
+.srtm-view-content{
+ display:block;flex:1 1 auto;min-height:0;min-width:0;max-width:100%;
+ overflow-y:auto;overflow-x:hidden;
+ scrollbar-width:thin;scrollbar-color:var(--stroke) transparent;
+ padding:.72rem;box-sizing:border-box;
+}
+.srtm-view-content>.card,
+.srtm-view-content>.expansion-panel,
+.srtm-view-content>.srtm-selectable-section{
+ box-sizing:border-box;width:100%!important;max-width:100%;min-width:0!important;
+ margin:0!important;padding:.15rem!important;
+ grid-column:auto!important;grid-row:auto!important;
+ position:static!important;top:auto!important;
+ max-height:none!important;overflow:visible!important;
+ box-shadow:none!important;border:0!important;border-radius:0!important;background:transparent!important;
+}
+.srtm-view-content>.srtm-selectable-section>.srtm-selectable-section{
+ width:100%;min-width:0;
+}
+.srtm-view-content .subtitle,.srtm-view-content .helper{line-height:1.5}
+.srtm-view-content .fields{display:grid;grid-template-columns:minmax(0,1fr)!important}
+.srtm-view-content .field{min-width:0}
+.srtm-view-content .field.wide{grid-column:auto}
+.srtm-view-content .field input,.srtm-view-content .field select,.srtm-view-content .field textarea{
+ width:100%;max-width:100%;min-width:0;box-sizing:border-box;
+}
+.srtm-view-content .actions{gap:.4rem}
+.srtm-view-content .actions button{flex:1 1 135px;white-space:normal;overflow-wrap:break-word}
+.srtm-view-content h2,.srtm-view-content h3{overflow-wrap:normal;word-break:normal}
+.srtm-view-content #creativeStudio{width:100%;min-width:0;box-sizing:border-box}
+.srtm-view-content .packet-art,.srtm-view-content .planet-visual{width:100%;max-width:100%;box-sizing:border-box}
+.srtm-view-content .mission-columns,
+.srtm-view-content .planet-station-layout{display:block!important;grid-template-columns:minmax(0,1fr)!important}
+.srtm-view-content .mission-columns>div,.srtm-view-content .planet-station-layout>div{min-width:0;margin-bottom:.7rem}
+.srtm-view-content .seasonal-card{position:static!important}
+.srtm-view-content .seasonal-settings{grid-template-columns:repeat(2,minmax(0,1fr));min-width:0}
+.srtm-view-content .seasonal-settings label:first-child{grid-column:1/-1}
+.srtm-view-content .seasonal-list{grid-template-columns:1fr}
+.srtm-view-content .seasonal-orbit{gap:.6rem}
+.srtm-view-content .seasonal-symbol{width:56px;height:56px;flex-basis:56px}
+.srtm-view-content .planet-expansion .expansion-grid{grid-template-columns:minmax(0,1fr)!important}
+.srtm-view-content .planet-expansion .expansion-panel{min-width:0;max-width:100%}
+.srtm-view-content .planet-facts{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.srtm-view-content .planet-facts>div{min-width:0;overflow-wrap:break-word}
+.srtm-view-content .moon-orbit{flex-wrap:wrap}
+.srtm-view-content .trade-path{
+ display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+ min-width:0;max-width:100%;overflow:visible!important;
+ gap:.1rem!important;align-items:start;
+}
+.srtm-view-content .trade-path .port{
+ width:100%;min-width:0;max-width:100%;overflow-wrap:break-word!important;
+ word-break:normal!important;line-height:1.35;font-size:.78rem;
+}
+.srtm-view-content .trade-path .arrow{display:block;transform:rotate(90deg);justify-self:center;text-align:center;line-height:1.25}
+.srtm-view-content .trade-path small{display:block;min-width:0;overflow-wrap:break-word;line-height:1.45}
+.srtm-view-content .faction-card{min-width:0;max-width:100%}
+.srtm-view-content .faction-card strong{overflow-wrap:break-word}
+.srtm-view-content>.srtm-selectable-section>div{max-width:100%}
+.srtm-view-content>.srtm-selectable-section>.field,.srtm-view-content>.srtm-selectable-section>.actions{width:100%}
+.srtm-view-content>.srtm-selectable-section>.fields{grid-template-columns:minmax(0,1fr)}
+.srtm-view-content>.srtm-selectable-section>.seasonal-clock{margin:.5rem 0}
+.srtm-view-empty{padding:.8rem;color:var(--muted);font-size:.85rem;line-height:1.5}
+#srtmViewVault[hidden]{display:none!important}
+/* The old layout/separation controls were intentionally retired, not the content. */
+.srtm-simple-board .phase3-detach-button,
+.srtm-simple-board #planetSplitAll,
+.srtm-simple-board #planetJoinAll,
+.srtm-simple-board .layout-panel-bar,
+.srtm-simple-board .layout-inner-heading{display:none!important}
+.srtm-simple-board .srtm-selectable-section{min-width:0;max-width:100%}
+.srtm-simple-board #packetFields>.srtm-selectable-section{grid-column:1/-1}
+.srtm-simple-board .mission-console{max-height:none!important;overflow:visible!important}
+.srtm-simple-board #planetStudio{overflow:visible!important}
+.srtm-simple-board .planet-expansion .trade-path .port{overflow-wrap:break-word!important;word-break:normal!important}
+.srtm-view-grid.srtm-view-focus-mode{grid-template-columns:minmax(0,1fr)!important}
+.srtm-view-grid.srtm-view-focus-mode>.srtm-view-column:not(.srtm-view-focused){display:none!important}
+.srtm-view-grid.srtm-view-focus-mode>.srtm-view-column.srtm-view-focused{
+ grid-column:1/-1!important;width:100%!important;min-width:0!important;
+}
+.srtm-view-grid.srtm-view-focus-mode .srtm-view-content{
+ padding:1rem clamp(1rem,2vw,2rem);max-width:1200px;width:100%;margin:0 auto;
+}
+.srtm-view-grid.srtm-view-focus-mode .srtm-view-column{height:min(86dvh,1000px)}
+@media(max-width:1699px){
+ .srtm-view-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .srtm-view-column{height:min(74dvh,870px)}
+ .srtm-view-content .fields{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .srtm-view-content .field.wide{grid-column:1/-1}
+}
+@media(max-width:1023px){
+ .srtm-view-grid{grid-template-columns:minmax(0,1fr)}
+ .srtm-view-column{height:auto;min-height:0;max-height:none}
+ .srtm-view-content{overflow:visible;min-height:150px}
+ .srtm-view-content .fields{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(max-width:599px){
+ .srtm-view-content .fields{grid-template-columns:minmax(0,1fr)!important}
+ .srtm-view-content .field.wide{grid-column:auto}
+ .srtm-view-intro{padding:.7rem}
+ .srtm-view-actions{width:100%}
+ .srtm-view-actions button{flex:1 1 115px}
+ .srtm-view-controls button{min-width:65px}
+}
+@media print{
+ main.layout.srtm-simple-board{display:block!important}
+ .srtm-view-grid{display:block!important}
+ .srtm-view-column{height:auto!important;min-height:0;break-inside:avoid;margin-bottom:1rem;overflow:visible}
+ .srtm-view-content{overflow:visible}
+ .srtm-view-intro,.srtm-view-head,.srtm-view-actions{display:none!important}
+}
