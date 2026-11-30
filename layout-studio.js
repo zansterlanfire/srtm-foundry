@@ -101,8 +101,9 @@
   let state=fromStorage();
   function apply(layout){
     shell.style.setProperty('--dock-width',layout.dockWidth+'px');
-    workspace.style.setProperty('--workspace-cols',layout.columns);
-    const usable=layout.columns;
+    const screenWidth=Number(window.innerWidth)||1920;
+    const usable=screenWidth<760?1:(screenWidth<1500?Math.min(2,layout.columns):layout.columns);
+    workspace.style.setProperty('--workspace-cols',usable);
     for(const s of stacks){s.replaceChildren();s.hidden=Number(s.dataset.column)>=usable}
     dock.replaceChildren();
     layout.order.forEach(id=>{
@@ -194,7 +195,8 @@
     try{localStorage.setItem(KEY,JSON.stringify(exportObject(state)));}
     catch(e){status('Browser storage blocked. Please export your layout JSON so it is not lost.');return;}
     apply(state);main.classList.remove('layout-customizing');close();
-    $('layoutSavedNotice').textContent='Your layout is saved on this browser. Export the JSON to share it or back it up.';
+    $('layoutSavedNotice').textContent='Layout saved on this browser. Export JSON or copy a code to share it.';
+    $('layoutSavedNotice').style.display='block';
   }
   function download(){
     const blob=new Blob([JSON.stringify(exportObject(state),null,2)],{type:'application/json'});
@@ -247,5 +249,6 @@
     try{importText($('layoutShareText').value)}
     catch(e){status('Import failed: '+String(e.message||e))}
   });
+  if(typeof window.addEventListener==='function')window.addEventListener('resize',()=>apply(state),{passive:true});
   apply(state);
 })();
