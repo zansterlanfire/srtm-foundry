@@ -116,7 +116,7 @@ body.srtm-unlocked>header,body.srtm-unlocked>main,body.srtm-unlocked>footer{posi
 <link rel="stylesheet" href="planet-forge.css">
 <link rel="stylesheet" href="planet-phase3.css">
 <link rel="stylesheet" href="seasonal-menu.css">
-<link rel="stylesheet" href="layout-studio.css?v=5">
+<link rel="stylesheet" href="layout-studio.css?v=6">
 </head>
 <body>
 <section id="srtm-access-gate" aria-labelledby="srtm-access-title">
@@ -389,32 +389,34 @@ body.srtm-unlocked>header,body.srtm-unlocked>main,body.srtm-unlocked>footer{posi
    <div class="expansion-actions">
      <button id="phase3Remix" type="button" class="secondary">Remix the world details</button>
      <button id="phase3Copy" type="button" class="primary">Copy full world dossier</button>
+     <button id="planetSplitAll" type="button" class="secondary">↗ Separate all five sections</button>
+     <button id="planetJoinAll" type="button" class="secondary">↩ Rejoin sections</button>
    </div>
    <span class="source-pill" id="phase3ForWorld">TRANSMISSION PENDING</span>
-   <div class="expansion-grid">
-     <section class="expansion-panel" aria-labelledby="phase3MoonHeading">
-       <h3 id="phase3MoonHeading">Moon Registry</h3>
+   <div class="expansion-grid" id="phase3ModulesGrid">
+     <section class="expansion-panel" id="planetMoonModule" aria-labelledby="phase3MoonHeading">
+       <div class="phase3-section-heading"><h3 id="phase3MoonHeading">Moon Registry</h3><button type="button" class="phase3-detach-button" data-detach-module="planetMoonModule" aria-label="Separate Moon Registry into its own draggable panel">↗ Separate panel</button></div>
        <p class="hint">Each moon has its own name, terrain, and local story hook. All moons appear in the planet scans.</p>
        <div class="moon-orbit" id="phase3MoonOrbit" aria-live="polite"></div>
        <label for="phase3Moons">Editable moon descriptions</label>
        <textarea id="phase3Moons" placeholder="Moon names, features and expedition hooks"></textarea>
      </section>
-     <section class="expansion-panel" aria-labelledby="phase3FactionHeading">
-       <h3 id="phase3FactionHeading">Faction Influence</h3>
+     <section class="expansion-panel" id="planetFactionModule" aria-labelledby="phase3FactionHeading">
+       <div class="phase3-section-heading"><h3 id="phase3FactionHeading">Faction Influence</h3><button type="button" class="phase3-detach-button" data-detach-module="planetFactionModule" aria-label="Separate Faction Influence into its own draggable panel">↗ Separate panel</button></div>
        <p class="hint">Regional political and commercial groups. Influence bars are narrative suggestions, not gameplay modifiers.</p>
        <div id="phase3FactionPreview"></div>
        <label for="phase3Factions">Editable faction notes</label>
        <textarea id="phase3Factions" placeholder="Faction names, goals, conflicts and influence"></textarea>
      </section>
-     <section class="expansion-panel" aria-labelledby="phase3TradeHeading">
-       <h3 id="phase3TradeHeading">Trade Route Network</h3>
+     <section class="expansion-panel" id="planetTradeModule" aria-labelledby="phase3TradeHeading">
+       <div class="phase3-section-heading"><h3 id="phase3TradeHeading">Trade Route Network</h3><button type="button" class="phase3-detach-button" data-detach-module="planetTradeModule" aria-label="Separate Trade Route Network into its own draggable panel">↗ Separate panel</button></div>
        <p class="hint">Connect the current world to nearby fictional ports. Includes cargo, lane activity, and route complications.</p>
        <div id="phase3TradePreview"></div>
        <label for="phase3Routes">Editable trade routes</label>
        <textarea id="phase3Routes" placeholder="Ports, primary cargo, route conditions and risks"></textarea>
      </section>
-     <section class="expansion-panel" aria-labelledby="phase3MascotHeading">
-       <h3 id="phase3MascotHeading">Planetary Mascot Variant</h3>
+     <section class="expansion-panel" id="planetMascotModule" aria-labelledby="phase3MascotHeading">
+       <div class="phase3-section-heading"><h3 id="phase3MascotHeading">Planetary Mascot Variant</h3><button type="button" class="phase3-detach-button" data-detach-module="planetMascotModule" aria-label="Separate Planetary Mascot Variant into its own draggable panel">↗ Separate panel</button></div>
        <p class="hint">A unique local costume and personality for the current SRTM brand mascot.</p>
        <div class="mascot-preview">
          <div class="mascot-face" id="phase3MascotIcon" aria-hidden="true">🪐</div>
@@ -424,8 +426,8 @@ body.srtm-unlocked>header,body.srtm-unlocked>main,body.srtm-unlocked>footer{posi
        <textarea id="phase3MascotText" placeholder="Character, outfit, personality and motto"></textarea>
        <button id="phase3ApplyMascot" type="button" class="apply-ad">Use as SRTM mascot (asks before replacing)</button>
      </section>
-     <section class="expansion-panel expansion-ad-panel" aria-labelledby="phase3AdHeading">
-       <h3 id="phase3AdHeading">World Advertising Campaign</h3>
+     <section class="expansion-panel expansion-ad-panel" id="planetAdModule" aria-labelledby="phase3AdHeading">
+       <div class="phase3-section-heading"><h3 id="phase3AdHeading">World Advertising Campaign</h3><button type="button" class="phase3-detach-button" data-detach-module="planetAdModule" aria-label="Separate World Advertising Campaign into its own draggable panel">↗ Separate panel</button></div>
        <p class="hint">A planet-themed SRTM promotion that references the current ration and its manufacturer.</p>
        <div class="ad-preview">
          <div class="ad-overline">REGIONAL CAMPAIGN // SRTM</div>
@@ -779,6 +781,6 @@ try{const s=JSON.parse(localStorage.getItem('srtm_world_v1')||'null');setDefault
 <script src="planet-forge.js"></script>
 <script src="planet-phase3.js"></script>
 <script src="seasonal-menu.js"></script>
-<script src="layout-studio.js?v=5"></script>
+<script src="layout-studio.js?v=6"></script>
 </body>
 </html>
