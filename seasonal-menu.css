@@ -37,23 +37,33 @@
 .seasonal-actions button{flex:1 1 120px;font-size:.78rem;padding:.6rem}
 .seasonal-note{font-size:.73rem;line-height:1.45;color:var(--muted);margin:.65rem 0 0}
 .seasonal-status{min-height:1.2em;color:var(--accent);font-size:.76rem;margin:.4rem 0}
+/* The Seasonal SRTM Menu leads the entire page, occupying the FAR LEFT. */
 @media(min-width:1920px){
  .top{max-width:none;width:100%;padding-left:1.5rem;padding-right:1.5rem}
- .layout{max-width:none;width:100%;padding-left:1.5rem;padding-right:1.5rem;grid-template-columns:minmax(335px,1.15fr) minmax(335px,1fr) minmax(335px,.94fr) minmax(310px,.88fr);gap:1rem}
- .layout>#packetBuilderCard{grid-column:1;grid-row:1/span 2}
- .layout>#descriptionCard{grid-column:2;grid-row:1}
- .layout>#planetStudio{grid-column:2;grid-row:2}
- .layout>#missionConsole{grid-column:3;grid-row:1/span 2}
- .layout>#seasonalMenu{grid-column:4;grid-row:1/span 2;position:sticky;top:16px;max-height:calc(100vh - 32px);overflow-y:auto;scrollbar-width:thin}
+ .layout{max-width:none;width:100%;padding-left:1.5rem;padding-right:1.5rem;grid-template-columns:minmax(300px,.88fr) minmax(350px,1.16fr) minmax(350px,1fr) minmax(340px,.95fr);gap:1rem}
+ .layout>#seasonalMenu{grid-column:1;grid-row:1/span 2;position:sticky;top:16px;max-height:calc(100vh - 32px);overflow-y:auto;scrollbar-width:thin}
+ .layout>#packetBuilderCard{grid-column:2;grid-row:1/span 2}
+ .layout>#descriptionCard{grid-column:3;grid-row:1}
+ .layout>#planetStudio{grid-column:3;grid-row:2}
+ .layout>#missionConsole{grid-column:4;grid-row:1/span 2}
 }
 @media(min-width:1480px) and (max-width:1919px){
- .layout>#seasonalMenu{grid-column:3;grid-row:3;position:static;max-height:none}
+ .layout{grid-template-columns:minmax(295px,.92fr) minmax(345px,1.13fr) minmax(345px,1fr)}
+ .layout>#seasonalMenu{grid-column:1;grid-row:1;position:static;max-height:none}
+ .layout>#missionConsole{grid-column:1;grid-row:2;position:static;max-height:none;overflow:visible}
+ .layout>#packetBuilderCard{grid-column:2;grid-row:1/span 2}
+ .layout>#descriptionCard{grid-column:3;grid-row:1}
+ .layout>#planetStudio{grid-column:3;grid-row:2}
 }
 @media(min-width:1050px) and (max-width:1479px){
- .layout>#seasonalMenu{grid-column:1/-1;grid-row:auto}
- .seasonal-list{grid-template-columns:repeat(2,minmax(0,1fr))}
- .seasonal-settings{grid-template-columns:repeat(3,minmax(0,1fr))}
- .seasonal-settings label:first-child{grid-column:auto}
+ .layout>#seasonalMenu{grid-column:1;grid-row:1;position:static}
+ .layout>#packetBuilderCard{grid-column:2;grid-row:1/span 2}
+ .layout>#descriptionCard{grid-column:1;grid-row:2}
+ .layout>#missionConsole{grid-column:1/-1;grid-row:3}
+ .layout>#planetStudio{grid-column:1/-1;grid-row:4}
+ .seasonal-list{grid-template-columns:1fr}
+ .seasonal-settings{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .seasonal-settings label:first-child{grid-column:1/-1}
 }
 @media(max-width:1049px){
  .layout>#seasonalMenu{grid-column:1;grid-row:auto}
