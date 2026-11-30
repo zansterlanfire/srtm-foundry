@@ -226,6 +226,32 @@ body.srtm-unlocked>header,body.srtm-unlocked>main,body.srtm-unlocked>footer{posi
   <button type="button" id="starfieldToggle" class="secondary" aria-pressed="true">Starfield: On</button>
 </div></header>
 <main class="layout">
+<aside class="card seasonal-card" id="seasonalMenu" aria-labelledby="seasonalTitle">
+  <div class="seasonal-eyebrow"><span>ORBITAL MARKET // MENU BOARD</span><span class="seasonal-live" id="seasonLiveTag">● DEVICE TIME</span></div>
+  <h2 id="seasonalTitle">Seasonal SRTM Specials</h2>
+  <p class="subtext">Fresh limited-edition ration concepts from the supply dock. The clock follows this browser or a selected world time zone.</p>
+  <div class="seasonal-clock" aria-live="off">
+    <div class="time" id="seasonTime">--:--</div>
+    <div class="date" id="seasonDate">Reading device date…</div>
+    <div class="source" id="seasonClockSource">DEVICE CLOCK</div>
+  </div>
+  <div class="seasonal-settings">
+    <label for="seasonZone">World clock / time zone<select id="seasonZone"></select></label>
+    <label for="seasonHemisphere">Calendar hemisphere<select id="seasonHemisphere"><option value="north">Northern</option><option value="south">Southern</option></select></label>
+    <label for="seasonOverride">Menu season<select id="seasonOverride"><option value="auto">Automatic</option><option value="spring">Spring</option><option value="summer">Summer</option><option value="autumn">Autumn</option><option value="winter">Winter</option></select></label>
+  </div>
+  <div id="seasonDecor" class="seasonal-orbit">
+    <div id="seasonSymbol" class="seasonal-symbol" aria-hidden="true">✦</div>
+    <div><div class="tagline">Supply Bureau // seasonal edition</div><strong id="seasonName">Awaiting seasonal scan</strong><p id="seasonalPromo">New offerings arrive with each season.</p></div>
+  </div>
+  <div class="seasonal-next"><span id="seasonSyncMode">Automatic seasonal schedule</span><b id="seasonNext">Checking next rotation…</b></div>
+  <div class="seasonal-menu-heading"><h3 id="seasonListHeading">Limited editions</h3><small id="seasonalFeatureCount">4 CONCEPTS</small></div>
+  <div class="seasonal-list" id="seasonalSpecialList" aria-live="polite"></div>
+  <div class="seasonal-actions"><button id="seasonalCopy" type="button" class="primary">Copy seasonal menu</button><button id="seasonalResync" type="button">Refresh clock</button></div>
+  <p class="seasonal-note">Season changes follow the Earth calendar (March, June, September and December). Your GM can select another hemisphere, time zone or manual season for an alien world. These are proposed promotions, not added to the 13 established flavors unless the GM approves.</p>
+  <div class="seasonal-status" id="seasonalStatus" role="status" aria-live="polite"></div>
+</aside>
+
 <section class="card" id="packetBuilderCard" aria-labelledby="generatorTitle">
 <div class="pillrow"><h2 id="generatorTitle">Packet Builder</h2><span class="tag">GM EDITABLE</span></div>
 <p class="subtitle">New rations use the original flavor-guide logic: portion size, construction, preparation, and taste are linked. The GM can override every suggestion.</p>
@@ -304,31 +330,7 @@ body.srtm-unlocked>header,body.srtm-unlocked>main,body.srtm-unlocked>footer{posi
  </div>
 </aside>
 
-<aside class="card seasonal-card" id="seasonalMenu" aria-labelledby="seasonalTitle">
-  <div class="seasonal-eyebrow"><span>ORBITAL MARKET // MENU BOARD</span><span class="seasonal-live" id="seasonLiveTag">● DEVICE TIME</span></div>
-  <h2 id="seasonalTitle">Seasonal SRTM Specials</h2>
-  <p class="subtext">Fresh limited-edition ration concepts from the supply dock. The clock follows this browser or a selected world time zone.</p>
-  <div class="seasonal-clock" aria-live="off">
-    <div class="time" id="seasonTime">--:--</div>
-    <div class="date" id="seasonDate">Reading device date…</div>
-    <div class="source" id="seasonClockSource">DEVICE CLOCK</div>
-  </div>
-  <div class="seasonal-settings">
-    <label for="seasonZone">World clock / time zone<select id="seasonZone"></select></label>
-    <label for="seasonHemisphere">Calendar hemisphere<select id="seasonHemisphere"><option value="north">Northern</option><option value="south">Southern</option></select></label>
-    <label for="seasonOverride">Menu season<select id="seasonOverride"><option value="auto">Automatic</option><option value="spring">Spring</option><option value="summer">Summer</option><option value="autumn">Autumn</option><option value="winter">Winter</option></select></label>
-  </div>
-  <div id="seasonDecor" class="seasonal-orbit">
-    <div id="seasonSymbol" class="seasonal-symbol" aria-hidden="true">✦</div>
-    <div><div class="tagline">Supply Bureau // seasonal edition</div><strong id="seasonName">Awaiting seasonal scan</strong><p id="seasonalPromo">New offerings arrive with each season.</p></div>
-  </div>
-  <div class="seasonal-next"><span id="seasonSyncMode">Automatic seasonal schedule</span><b id="seasonNext">Checking next rotation…</b></div>
-  <div class="seasonal-menu-heading"><h3 id="seasonListHeading">Limited editions</h3><small id="seasonalFeatureCount">4 CONCEPTS</small></div>
-  <div class="seasonal-list" id="seasonalSpecialList" aria-live="polite"></div>
-  <div class="seasonal-actions"><button id="seasonalCopy" type="button" class="primary">Copy seasonal menu</button><button id="seasonalResync" type="button">Refresh clock</button></div>
-  <p class="seasonal-note">Season changes follow the Earth calendar (March, June, September and December). Your GM can select another hemisphere, time zone or manual season for an alien world. These are proposed promotions, not added to the 13 established flavors unless the GM approves.</p>
-  <div class="seasonal-status" id="seasonalStatus" role="status" aria-live="polite"></div>
-</aside>
+
 
 <section class="card planet-card" id="planetStudio" aria-labelledby="planetTitle">
  <div class="planet-heading"><h2 id="planetTitle">Planet Forge</h2><span class="tag">PHASES 1–3</span></div>
