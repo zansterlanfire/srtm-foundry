@@ -153,3 +153,28 @@ body[data-srtm-paused="true"] .srtm-atmosphere>div{will-change:auto}
 }
 /* No lingering composited layers in printed exports. */
 @media print{.srtm-atmosphere{display:none!important}}
+
+/* Foundry visual polish: gradient heading and color-aware section surfaces. */
+body.srtm-unlocked .theme-bar{
+  width:min(100%,1180px);max-width:100%;box-sizing:border-box;
+  border-color:color-mix(in srgb,var(--accent),var(--stroke) 24%);
+  box-shadow:0 8px 34px #0003;
+}
+body.srtm-unlocked .top h1{
+  background:linear-gradient(103deg,var(--ink) 5%,var(--accent) 53%,var(--accent2) 88%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  width:fit-content;max-width:100%;line-height:1.15;
+}
+body.srtm-unlocked .srtm-full-toolbar{
+  border-color:color-mix(in srgb,var(--accent),var(--stroke) 26%);
+}
+body.srtm-unlocked .srtm-full-page{
+  background:color-mix(in srgb,var(--panel),transparent 3%);
+  box-shadow:0 16px 48px #0005,0 0 20px color-mix(in srgb,var(--accent),transparent 97%);
+}
+@media(max-width:740px){
+  .srtm-atmosphere .srtm-space-fog{filter:blur(24px)}
+  .srtm-atmosphere .srtm-space-ribbon{opacity:.32}
+  .theme-bar .srtm-appearance{padding:.3rem .6rem .6rem}
+  body.srtm-unlocked .top h1{letter-spacing:-.035em}
+}
