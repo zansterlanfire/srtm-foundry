@@ -306,3 +306,31 @@
 #planetExpansion .expansion-actions{flex-wrap:wrap}
 #planetExpansion .expansion-actions button{flex:1 1 130px}
 .detached-module .phase3-section-heading h3{line-height:1.35}
+
+/* Universal independent inner sections and immediately visible controls. */
+.layout-inner-section{display:block;min-width:0;width:100%;max-width:100%;box-sizing:border-box;margin:.55rem 0;overflow-wrap:break-word}
+.layout-inner-heading{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;justify-content:space-between;min-width:0;margin:.15rem 0 .65rem}
+.layout-inner-heading strong{font-size:.86rem;line-height:1.35;color:var(--accent);overflow-wrap:normal;word-break:normal;flex:1 1 120px}
+.layout-inner-heading button,.layout-move-button{font-size:.74rem!important;line-height:1.25!important;min-height:34px!important;padding:.42rem .55rem!important;white-space:normal}
+.layout-move-button{margin:0 0 .65rem;max-width:100%;border-color:var(--stroke)!important;color:var(--accent)!important;display:inline-flex;align-items:center}
+.layout-managed .layout-stack>.detached-module,.layout-managed .layout-dock>.detached-module{width:100%;min-width:0;max-width:100%;box-sizing:border-box;margin:0}
+.layout-managed .layout-inner-section.detached-module{padding:.85rem;overflow-wrap:break-word;overflow:visible}
+.layout-managed .layout-inner-section.detached-module>.layout-inner-heading{margin-top:0}
+.layout-inner-section form,.layout-inner-section textarea,.layout-inner-section input,.layout-inner-section select{max-width:100%;min-width:0;box-sizing:border-box}
+.layout-inner-section .fields{min-width:0}
+.layout-inner-section .mission-readouts{min-width:0}
+.layout-inner-section .packet-art,.layout-inner-section .planet-visual{width:100%;min-width:0;box-sizing:border-box}
+.layout-inner-section .seasonal-settings{grid-template-columns:repeat(2,minmax(0,1fr));max-width:100%}
+.layout-inner-section .seasonal-settings label:first-child{grid-column:1/-1}
+.layout-inner-section .seasonal-clock,.layout-inner-section .seasonal-list{min-width:0}
+#packetFields>.layout-inner-section{grid-column:1/-1}
+#planetStudio .planet-station-layout>.layout-inner-section,#missionConsole .mission-columns>.layout-inner-section{min-width:0}
+#missionConsole .mission-columns>.layout-inner-section .mission-product{margin-top:.55rem}
+.detached-module.layout-inner-section .phase3-detach-button{max-width:100%}
+/* Descriptions remain readable in a slim card instead of single-letter wrapping. */
+.layout-inner-section .trade-path .port,.detached-module .trade-path .port{overflow-wrap:normal!important;word-break:normal!important;hyphens:auto}
+.layout-inner-section .trade-path .port small,.detached-module .trade-path .port small{overflow-wrap:break-word!important}
+.layout-inner-section .mission-note,.layout-inner-section .mission-product,.layout-inner-section .ad-preview{max-width:100%;min-width:0;overflow-wrap:break-word}
+.layout-managed .detached-module .mission-columns{grid-template-columns:1fr}
+@container (max-width:285px){.layout-inner-section .seasonal-settings{grid-template-columns:1fr}}
+@media(max-width:640px){.layout-inner-heading{flex-direction:column;align-items:stretch}.layout-inner-heading button{width:100%}}
