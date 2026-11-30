@@ -216,20 +216,34 @@ body.srtm-unlocked>header,body.srtm-unlocked>main,body.srtm-unlocked>footer{posi
 
 <header class="top"><div class="eyebrow">CREW EDITION • CREATED FOR ONE GM • SPACE READY</div><h1>SRTM Foundry</h1><p>Generate a snack-ready-to-munch ration with one click. Rewrite any field, give it a manufacturer and local flavor, then copy it into your campaign's guide. Your world gets the final say.</p><div class="meta">No account, servers, paid APIs, or locked lore. Saved packets stay in this browser until you export them or clear its data.</div>
 <div class="theme-bar" role="group" aria-label="Foundry appearance controls">
-  <label for="themeChoice">Space-console look
-    <select id="themeChoice">
-      <option value="stellar">Stellar Console · default</option>
-      <option value="nebula">Nebula Violet</option>
-      <option value="solar">Solar Flare</option>
-      <option value="orbit">Command Orbit Blue</option>
-      <option value="retro">Retro Space Diner</option>
-    </select>
-  </label>
-  <button type="button" id="starfieldToggle" class="secondary" aria-pressed="true">Starfield: On</button>
-  <span class="srtm-simple-theme-caption">Seven grouped workspaces · One page at a time</span>
-  <details class="srtm-appearance" id="srtmAppearancePanel">
-    <summary>✦ Atmosphere &amp; Colors <small>Moving backgrounds, accents, motion</small></summary>
+  <details class="srtm-appearance" id="srtmAppearancePanel" open>
+    <summary>✦ Appearance Deck <small>Presets, themes, moving space, colors &amp; motion</small></summary>
+    <p class="srtm-deck-hint">Choose a preset for an instant complete look, or mix your own settings below.</p>
     <div class="srtm-appearance-grid">
+      <label for="srtmPresetSelect">Appearance preset
+        <select id="srtmPresetSelect">
+          <option value="custom">Custom / Mixed Settings</option>
+          <option value="stellar-default">Stellar Default</option>
+          <option value="deep-space-quiet">Deep Space Quiet</option>
+          <option value="nebula-lounge">Nebula Lounge</option>
+          <option value="meteor-alert">Meteor Alert</option>
+          <option value="orbit-command">Orbit Command</option>
+          <option value="retro-broadcast">Retro Broadcast</option>
+          <option value="void-violet">Void Violet</option>
+          <option value="aurora-drift">Aurora Drift</option>
+          <option value="solar-warning">Solar Warning</option>
+          <option value="frozen-scanner">Frozen Scanner</option>
+        </select>
+      </label>
+      <label for="themeChoice">Space-console theme
+        <select id="themeChoice">
+          <option value="stellar">Stellar Console · default</option>
+          <option value="nebula">Nebula Violet</option>
+          <option value="solar">Solar Flare</option>
+          <option value="orbit">Command Orbit Blue</option>
+          <option value="retro">Retro Space Diner</option>
+        </select>
+      </label>
       <label for="srtmSceneSelect">Space background
         <select id="srtmSceneSelect">
           <option value="orbit">Drifting Starfield</option>
@@ -265,11 +279,16 @@ body.srtm-unlocked>header,body.srtm-unlocked>main,body.srtm-unlocked>footer{posi
           <option value="off">Paused</option>
         </select>
       </label>
+      <div class="srtm-star-control" role="group" aria-label="Starfield visibility">
+        <span>Starfield</span>
+        <button type="button" id="starfieldToggle" class="secondary" aria-pressed="true">Starfield: On</button>
+      </div>
     </div>
-    <p class="srtm-appearance-help"><span class="srtm-appearance-tip" id="srtmAppearanceStatus" role="status" aria-live="polite">Ready to customize.</span>
-      Appearance saves automatically on this browser. Starfield: Off hides stars without removing nebula colors.
-      <button type="button" id="srtmResetAppearance" class="ghost">Reset appearance</button>
-    </p>
+    <div class="srtm-deck-footer">
+      <span class="srtm-appearance-tip" id="srtmAppearanceStatus" role="status" aria-live="polite">Ready to customize.</span>
+      <span class="srtm-deck-saved">Preferences save automatically on this browser.</span>
+      <button type="button" id="srtmResetAppearance" class="ghost">Reset to Stellar Default</button>
+    </div>
   </details>
 </div></header>
 <main class="layout">
@@ -786,6 +805,6 @@ try{const s=JSON.parse(localStorage.getItem('srtm_world_v1')||'null');setDefault
 <script src="planet-phase3.js"></script>
 <script src="seasonal-menu.js"></script>
 <script src="selector-board.js?v=3"></script>
-<script src="atmosphere.js?v=1"></script>
+<script src="atmosphere.js?v=2"></script>
 </body>
 </html>
