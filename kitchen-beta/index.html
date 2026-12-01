@@ -139,6 +139,7 @@ body.beta-open #kitchenPreviewGate{display:none!important}
 .dice-choice .dice-choice-message{font-weight:730;color:#ffdaa3}
 .stage-story{background:#402d21ad;color:#ffe4c3;padding:11px 12px;line-height:1.55;border-left:3px solid #eeb874;border-radius:8px;font-size:.79rem;margin:8px 0 0;white-space:normal}
 .stage-story[hidden]{display:none!important}
+.roll-card .stage-story{grid-column:1/-1}
 .finish-story{margin-top:11px}
 @media(max-width:580px){.dice-choice-actions{grid-template-columns:1fr}.dice-choice{padding:12px}}
 @media print{.dice-choice{display:none!important}.stage-story{break-inside:avoid}}
@@ -477,6 +478,7 @@ function renderVerdict(){
  }
  if(d.memory)memory.appendChild(element('div','memory-card','“'+d.memory+'”'));
 }
+function renderAll(){renderRecipe();renderRolls();renderVerdict();}
 function report(){if(!state)return 'No dish generated yet.';const d=state.dish,r=state.rolls;let s=['THE COSMIC COMMISSARY / KITCHEN REPORT','Preview-only beta • Suggested roleplay flavor, no gameplay modifiers','',d.name.toUpperCase(),'Category: '+d.category,'Cook: '+(d.cook||'Unnamed cook'),'Training: '+skillLabel()+(d.skillName?' ('+d.skillName+')':''),'Occasion: '+d.mood,'Preparation: '+(METHODS[d.method]?.label||d.method),'Location: '+d.equipment,'Servings: '+d.servings,'Ingredients: '+[d.base,...d.extras].join(', '),'','PREPARATION'];state.steps.forEach((step,i)=>s.push((i+1)+'. '+step));s.push('','DICE RESULTS / NO NUMERIC BONUSES');for(const kind of ['prep','cook','serve']){const n=r[kind];s.push(LABELS[kind]+': '+(n??'Not rolled')+(Number.isInteger(n)?' / 20'+((state.diceDetails?.[kind]||[]).length===2?' (advantage: '+state.diceDetails[kind].join(' and ')+', kept '+n+')':'')+' · '+QUALITY[rating(n)][0]+'. '+stageStory(kind,n,d) :''));}const values=[r.prep,r.cook,r.serve];if(values.every(Number.isInteger)){const mid=values.slice().sort((a,b)=>a-b)[1];s.push('Overall quality (middle of the three d20 rolls): '+mid+' / 20, '+QUALITY[rating(mid)][0]+'. '+QUALITY[rating(mid)][1]);}s.push('Finishing d6: '+(r.finish??'Not rolled')+(Number.isInteger(r.finish)?' / 6 · '+FINISHES[r.finish][0]+'. '+finishStory(r.finish,d):''));if(d.memory)s.push('','PERSONAL MEMORY',d.memory);s.push('','GM approval required for campaign canon. No gameplay bonuses or penalties are assumed.');return s.join('\n');}
 function download(name,content,type){const file=new Blob([content],{type});const url=URL.createObjectURL(file),link=document.createElement('a');link.href=url;link.download=name;document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);}
 function slug(str){return String(str||'meal').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,45)||'meal';}
