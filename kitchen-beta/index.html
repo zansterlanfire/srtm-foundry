@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#382719">
+<title>The Kitchen | Cosmic Commissary Beta 0.2</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="An independent tabletop cooking workshop with warm kitchen visuals, self-declared proficiency and narrative dice checks.">
+<style>
+:root{color-scheme:dark;--bg:#08101d;--panel:#101f30;--panel2:#13283b;--stroke:#34536b;--ink:#edf7fa;--muted:#adc6d7;--accent:#7de3be;--blue:#87b7ff;--gold:#ffd68e;--red:#ffaca3;--shadow:0 18px 38px #0007}
+*{box-sizing:border-box}[hidden]{display:none!important}html{scroll-behavior:smooth}body{margin:0;color:var(--ink);background:var(--bg);font-family:system-ui,-apple-system,'Segoe UI',sans-serif;line-height:1.48;font-size:15px;min-height:100vh;overflow-x:hidden}
+body::before{content:"";pointer-events:none;position:fixed;inset:-30%;z-index:-1;opacity:.66;background:radial-gradient(ellipse 22% 37% at 20% 22%,#174458 0%,transparent 78%),radial-gradient(ellipse 19% 28% at 75% 53%,#382257 0%,transparent 88%),radial-gradient(ellipse 16% 24% at 82% 14%,#0b5d58 0%,transparent 93%);animation:nebula 36s ease-in-out infinite alternate}
+body::after{content:"";pointer-events:none;position:fixed;inset:0;z-index:-1;opacity:.26;background-image:radial-gradient(1px 1px at 8% 19%,#fff 95%,transparent),radial-gradient(1px 1px at 37% 83%,#fff 95%,transparent),radial-gradient(1px 1px at 75% 45%,#8cf9ef 95%,transparent),radial-gradient(1px 1px at 92% 14%,#fff 95%,transparent);background-size:431px 317px,563px 479px,389px 617px,677px 379px;animation:stars 100s linear infinite}
+@keyframes nebula{to{transform:translate3d(3%,-3%,0) rotate(3deg) scale(1.08)}}@keyframes stars{to{background-position:430px 0,-560px 0,389px 0,-677px 0}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;scroll-behavior:auto!important}}
+header,main,footer{width:min(1460px,100%);margin:auto;padding-inline:clamp(15px,3.2vw,45px)}header{padding-top:28px;padding-bottom:20px}.overline{font-size:.72rem;color:var(--accent);text-transform:uppercase;letter-spacing:.16em;font-weight:850}.heading-row{display:flex;flex-wrap:wrap;gap:22px;align-items:center;justify-content:space-between}.identity h1{font-size:clamp(1.85rem,4.5vw,3rem);letter-spacing:-.05em;line-height:1.08;margin:.35rem 0 .3rem}.identity h1 span{color:var(--accent)}.identity p{color:var(--muted);max-width:750px;margin:.5rem 0}.beta-pill{display:flex;align-items:center;gap:8px;border:1px solid #679876;background:#10352d;padding:9px 13px;border-radius:100px;color:#c8f9e6;font-weight:850;font-size:.77rem;white-space:nowrap}.beta-dot{width:8px;height:8px;background:#a0fbc4;border-radius:50%;box-shadow:0 0 12px #a0fbc4}
+.strip{border:1px solid #456075;background:#101e30dc;box-shadow:var(--shadow);border-radius:14px;padding:11px 15px;margin:12px 0 22px;display:flex;flex-wrap:wrap;align-items:center;gap:12px;justify-content:space-between}.strip p{color:var(--muted);font-size:.82rem;margin:0}.strip strong{color:var(--accent)}.subnav{display:flex;gap:8px;flex-wrap:wrap}.subnav a{font-size:.76rem;text-decoration:none;border:1px solid var(--stroke);background:#1c3045;color:var(--ink);padding:7px 11px;border-radius:9px}.subnav a:hover{border-color:var(--accent)}
+.layout{display:grid;grid-template-columns:minmax(340px,.86fr) minmax(0,1.14fr);align-items:start;gap:18px;padding-bottom:26px}.card{min-width:0;background:linear-gradient(156deg,#14283bcc,#0e1b2ddd 85%);border:1px solid #38556e;border-radius:18px;padding:clamp(15px,2.1vw,26px);box-shadow:var(--shadow)}.card h2{font-size:1.22rem;margin:0}.card h3{font-size:1rem;margin:0}.card .hint{font-size:.81rem;color:var(--muted);margin:.45rem 0 1.1rem}.section-head{display:flex;gap:10px;align-items:start;justify-content:space-between;margin-bottom:12px}.stage-number{font-weight:900;font-size:.71rem;color:var(--accent);letter-spacing:.1em;border:1px solid var(--stroke);border-radius:6px;padding:4px 7px;flex-shrink:0}
+label{display:block;font-size:.78rem;font-weight:750;color:var(--muted);margin-bottom:5px}input,select,textarea,button{font:inherit;min-width:0}input,select,textarea{width:100%;color:var(--ink);background:#0b1928;border:1px solid #45647a;border-radius:10px;padding:10px 12px;min-height:43px}input::placeholder,textarea::placeholder{color:#829bb0}textarea{resize:vertical;min-height:73px}input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}button{cursor:pointer;color:var(--ink);border-radius:10px;background:#21374d;border:1px solid #4b6a80;padding:10px 13px;font-weight:760;transition:background .15s,transform .13s}button:hover{background:#2e4d66}button:active{transform:translateY(1px)}.primary{background:var(--accent);color:#09241f;border-color:var(--accent)}.primary:hover{background:#b6ffe5}.secondary{background:#243753}.quiet{background:transparent}.danger{color:#ffc0b5;border-color:#704d51}.small-button{font-size:.75rem;padding:7px 10px}.button-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.button-row>*{flex:0 1 auto}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}.field{min-width:0}.full{grid-column:1/-1}.tip{font-size:.72rem;color:var(--muted);margin-top:4px}.divider{border:none;border-top:1px solid #334a60;margin:20px 0}.starter-row{display:flex;gap:8px;align-items:center}.starter-row select{flex:1 1 auto}.starter-row button{flex:0 0 auto}.pill{display:inline-flex;align-items:center;padding:4px 9px;background:#193947;border:1px solid #44747e;color:#b3ffe8;border-radius:100px;font-size:.69rem;font-weight:850;letter-spacing:.04em}
+.recipe-empty{color:var(--muted);border:1px dashed #49687d;background:#0e1c2c;border-radius:12px;padding:24px 16px;text-align:center}.hero-recipe{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}.recipe-name{font-size:clamp(1.33rem,2.4vw,1.9rem);line-height:1.1;margin:10px 0 7px;letter-spacing:-.03em}.recipe-meta{display:flex;flex-wrap:wrap;gap:6px}.recipe-meta span{background:#1b3142;border:1px solid #3b5f74;padding:4px 8px;font-size:.73rem;border-radius:7px;color:#d4e8f2}.ingredients{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.ingredient{border:1px solid #46647c;background:#192c40;border-radius:999px;padding:6px 10px;font-size:.78rem;color:#e1f5ed}.directions{list-style:none;margin:15px 0 0;padding:0;display:grid;gap:9px}.directions li{border:1px solid #355269;background:#0e2031;border-radius:11px;padding:10px 12px;display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:start;font-size:.82rem;color:#dceaf4}.directions strong{display:grid;place-items:center;width:29px;height:29px;border-radius:9px;background:#16483d;color:#aeffde}.description-note{margin:11px 0 0;font-size:.78rem;color:var(--muted)}
+.dice-head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}.dice-guide{font-size:.79rem;color:var(--muted);margin:.45rem 0 1rem}.roll-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.roll-card{background:#12283c;border:1px solid #39546c;border-radius:12px;padding:11px 11px 12px;min-width:0}.roll-label{font-size:.76rem;font-weight:800;color:#d2e7ef;min-height:32px}.die{display:flex;align-items:center;justify-content:space-between;gap:4px;margin:10px 0;color:#e9f8fc}.die strong{display:grid;place-items:center;font-variant-numeric:tabular-nums;font-size:1.45rem;font-weight:900;min-width:48px;height:50px;background:#173e51;border:1px solid #4b8293;border-radius:12px;box-shadow:inset 0 0 13px #072434}.die small{font-size:.7rem;color:var(--accent);font-weight:750}.roll-card button{width:100%;font-size:.78rem;padding:8px}.roll-card .quality{margin-top:7px;font-size:.74rem;color:var(--gold);min-height:20px}.manual-wrap{margin-top:8px;display:flex;gap:6px}.manual-wrap input{width:68px;text-align:center;padding:6px;min-height:36px}.manual-wrap button{flex:1;min-width:0}.d6-wrap{margin-top:12px;padding:12px;display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;background:linear-gradient(110deg,#16364b,#243052);border:1px solid #4c6c83;border-radius:12px}.d6-left strong{display:block;font-size:.95rem}.d6-left p{margin:.2rem 0;font-size:.78rem;color:var(--muted)}.d6-right{display:flex;align-items:center;gap:8px}.d6-value{display:grid;place-items:center;min-width:46px;height:46px;border-radius:10px;border:1px solid #d2b37b;background:#382d2f;font-size:1.4rem;font-weight:950;color:var(--gold)}.d6-right button{font-size:.75rem;padding:8px}.d6-manual{grid-column:1/-1;display:flex;gap:7px;align-items:center}.d6-manual input{max-width:100px;text-align:center}.d6-manual button{min-width:100px}.mode-check{display:inline-flex;gap:8px;align-items:center;color:#cde5ee;font-size:.78rem;font-weight:700;margin:5px 0 0}.mode-check input{width:auto;min-height:auto;accent-color:#7de3be}
+.results{background:linear-gradient(140deg,#0a2730,#111a2e);border:1px solid #3e6b75;border-radius:13px;padding:14px;margin-top:15px}.result-header{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.result-header h3{font-size:1.06rem}.result-title{font-size:1.35rem;font-weight:900;color:var(--accent);margin:.35rem 0}.result-desc{color:#d9eaf0;font-size:.83rem;margin:.5rem 0}.result-details{display:grid;gap:6px;color:var(--muted);font-size:.79rem}.result-details strong{color:var(--gold)}.memory-card{margin-top:11px;padding:11px;border-left:3px solid var(--accent);background:#152d3b;border-radius:6px;color:#e0ecf0;font-style:italic;font-size:.81rem}.dice-key{margin-top:12px;border:1px solid #36576a;border-radius:10px;padding:12px;background:#101f30;font-size:.75rem;color:var(--muted)}.dice-key summary{cursor:pointer;font-weight:750;color:var(--accent)}.dice-key p{margin:.5rem 0}.dice-key code{color:var(--gold)}
+.notebook{margin-top:18px}.saved-list{display:grid;gap:9px;margin-top:14px}.save-item{border:1px solid #365369;border-radius:11px;padding:12px;background:#112536;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.save-item h3{margin:0;font-size:.9rem}.save-item p{margin:3px 0 0;color:var(--muted);font-size:.72rem}.save-item .button-row{margin:0}.empty-saved{color:var(--muted);font-size:.82rem;padding:13px;background:#102234;border-radius:8px}.status{min-height:1.3em;color:var(--accent);font-size:.8rem;margin:9px 0 0}footer{color:#9eb5c7;font-size:.8rem;padding-bottom:38px}.privacy{color:#cfdec9}::selection{background:#348c7a;color:white}
+@media(max-width:1080px){.layout{grid-template-columns:1fr}.roll-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:580px){header{padding-top:20px}.card{padding:14px}.form-grid{grid-template-columns:1fr}.roll-grid{grid-template-columns:1fr}.roll-card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 13px;align-items:center}.roll-label{min-height:auto}.roll-card .die{margin:0;grid-row:1/span 2;grid-column:2}.roll-card>button{grid-column:1}.roll-card .quality{grid-column:1/-1;margin:0}.roll-card .manual-wrap{grid-column:1/-1}.d6-wrap{grid-template-columns:1fr}.d6-right{justify-content:space-between}.d6-manual{grid-column:1}.hero-recipe{display:block}.starter-row{flex-wrap:wrap}.starter-row select{flex-basis:100%}}
+@media print{body:before,body:after,button,.subnav,.strip,.mode-check,.notebook,.dice-key,footer,#recipeForm,.button-row{display:none!important}.layout{display:block;padding:0}.card{box-shadow:none;border:1px solid #8ea3a8;margin-bottom:12px;break-inside:avoid;background:white;color:#121212}.card h2,.recipe-name,.results .result-title{color:black}body{background:white;color:black}.directions li,.results{background:white;color:black;border-color:#999}.directions li{color:black}.recipe-meta span,.ingredient{color:#222;background:white;border-color:#999}}
+
+/* PERSONAL KITCHEN BETA v0.2 • Warm restaurant / timeless hearth theme */
+:root{--bg:#24180f;--panel:#3a291e;--panel2:#473225;--stroke:#947454;--ink:#fff3dc;--muted:#ddc7a8;--accent:#f3c47d;--blue:#d8ae78;--gold:#ffdd9c;--red:#ffc4af;--shadow:0 20px 38px #1209059c}
+body{background:
+ radial-gradient(ellipse 50% 45% at 12% -7%,#63472b9c,transparent 82%),
+ radial-gradient(ellipse 55% 39% at 86% 5%,#4e301bc0,transparent 92%),
+ repeating-linear-gradient(90deg,transparent 0 94px,#17100725 95px 97px,transparent 98px 174px),
+ linear-gradient(165deg,#2d2016 0%,#21160e 70%,#291a10 100%);color:var(--ink)}
+body::before{animation:none;inset:0;opacity:.38;background:
+ radial-gradient(ellipse 28% 28% at 80% 18%,#d68b45b8,transparent 92%),
+ radial-gradient(ellipse 25% 38% at 8% 60%,#6b4b29b0,transparent 92%),
+ radial-gradient(ellipse 32% 28% at 70% 77%,#7042237d,transparent 90%)}
+body::after{animation:none;opacity:.19;background:repeating-linear-gradient(0deg,#dcb77924 0 1px,transparent 2px 26px);background-size:auto}
+header{position:relative;padding-top:28px;padding-bottom:20px}
+.heading-row{position:relative;min-height:174px;padding:clamp(20px,3vw,35px);border-radius:22px;
+ background:linear-gradient(102deg,#382317ed 3%,#503522eb 60%,#2e1b13ec),
+ repeating-linear-gradient(90deg,#2b1d13 0 18px,#45301f 18px 20px);
+ border:1px solid #ba945a;box-shadow:0 18px 45px #0f0907a3,inset 0 0 0 1px #d2a76630;overflow:hidden}
+.heading-row::before{content:"";position:absolute;inset:7px;border:1px solid #c9a06d43;border-radius:15px;pointer-events:none}
+.heading-row .identity{position:relative;z-index:1;max-width:735px;flex:1 1 425px}
+.overline{color:#ffda9c;letter-spacing:.14em}
+.identity h1{font-family:Georgia, 'Times New Roman',serif;font-size:clamp(2.35rem,5.1vw,4.2rem);letter-spacing:-.045em;font-weight:700;text-shadow:0 5px 18px #100a09b8}
+.identity h1 span{color:#f2be78}
+.identity p{color:#e8cfa9;font-size:clamp(.89rem,1.4vw,1rem);line-height:1.58;max-width:600px}
+.kitchen-art{position:absolute;right:30px;top:4px;width:min(32%,360px);height:175px;opacity:.9;pointer-events:none}
+.kitchen-art svg{width:100%;height:100%;filter:drop-shadow(0 9px 15px #18090385)}
+.beta-pill{position:relative;z-index:1;border:1px solid #b48e61;color:#f6d6a3;background:#4f3422e8;box-shadow:0 4px 15px #160c06ad}
+.beta-dot{background:#f1c175;box-shadow:0 0 10px #f1c175}
+.strip{background:#3a2b20e8;border:1px solid #91714d;border-radius:13px}
+.strip strong{color:#f6d394}
+.subnav a{background:#57402c;border-color:#927250;color:#f7e9d0}
+.subnav a:hover{border-color:#e5b777}
+.card{background:linear-gradient(150deg,#4b3628f4,#34251bea 90%);border:1px solid #93704e;border-radius:19px;box-shadow:0 16px 36px #130a0685,inset 0 1px 0 #e6bc7730}
+.card h2,.card h3,.recipe-name,.result-header h3,.skill-panel h3{font-family:Georgia,'Times New Roman',serif;letter-spacing:-.02em;color:#ffe3b2}
+.card h2{font-size:1.34rem}
+.card h3{font-size:1.1rem}
+.card .hint,label,.tip{color:#dcc4a1}
+.stage-number{color:#ffe0a8;border-color:#95714b;background:#604429;font-weight:800;letter-spacing:.06em}
+input,select,textarea{background:#2c1f19;color:#ffefd8;border:1px solid #967652;border-radius:10px}
+input::placeholder,textarea::placeholder{color:#c6a886}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline-color:#ffca82}
+button{background:#6a4930;color:#fff2db;border-color:#a77b4c}
+button:hover{background:#805d3e}
+.primary{color:#2e1c10;background:#f2c27b;border-color:#f2c27b}
+.primary:hover{background:#ffe0ad}
+.secondary{background:#68452c}
+.quiet{background:#3e2b21}
+.divider{border-color:#76583d}
+.pill{background:#74502d;border-color:#b48b58;color:#ffe4b0}
+.recipe-empty{background:#38281e;border-color:#906e4e;color:#ddc4a0}
+.recipe-meta span,.ingredient{background:#60442c;border-color:#a37c4e;color:#fff0d3}
+.directions li{background:#39291e;border-color:#7e5b3d;color:#f5e7d1}
+.directions strong{background:#956739;color:#fff2d8}
+.roll-card{background:#38281e;border-color:#94704e}
+.roll-label{color:#f7e6c9}
+.die{color:#fff2db}
+.die strong{background:linear-gradient(140deg,#8b5f33,#5b3926);border-color:#c6975b;color:#fff0cb;box-shadow:inset 0 0 15px #432615}
+.die small{color:#f7d294}
+.roll-card .quality{color:#f9d79e}
+.d6-wrap{background:linear-gradient(110deg,#704728,#453022);border-color:#aa7c48}
+.d6-left p,.dice-guide,.skill-note,.skill-hint{color:#e0c4a2}
+.d6-value{border-color:#e8b56c;background:#6b4127;color:#ffe3a8}
+.mode-check{color:#f2debd}
+.mode-check input{accent-color:#f2c27b}
+.results{background:linear-gradient(140deg,#4d3221,#35241c);border-color:#a4764c}
+.result-title{color:#ffd38d}
+.result-desc,.result-details{color:#edd9bd}
+.result-details strong{color:#ffe0a8}
+.memory-card{background:#5c3e27;color:#ffeed3;border-left-color:#f4c079}
+.dice-key{background:#38291e;border-color:#906b45;color:#dfc4a2}
+.dice-key summary{color:#ffd79c}
+.save-item,.empty-saved{background:#3b2a20;border-color:#876543}
+.save-item p,footer{color:#ddc4a2}
+.privacy{color:#ffd38f}
+.status{color:#fbd497}
+.skill-panel{border:1px solid #a37b50;background:linear-gradient(110deg,#60422b,#463023);border-radius:13px;padding:14px;margin:13px 0 15px}
+.skill-panel h3{font-size:1.04rem;margin:0 0 5px}
+.skill-note{font-size:.79rem;margin:0 0 12px;line-height:1.45}
+.skill-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.skill-hint{font-size:.77rem;margin:11px 0 0;line-height:1.45}
+.manual-wrap{flex-wrap:wrap;align-items:center}
+.manual-wrap input{width:72px;flex:0 0 72px}
+.manual-wrap button{flex:1 1 85px}
+footer{font-size:.78rem;padding-bottom:35px}
+@media(max-width:1070px){.kitchen-art{width:min(29%,275px);opacity:.6}}
+@media(max-width:720px){.kitchen-art{width:190px;opacity:.25;right:0;top:18px}.beta-pill{margin-top:6px}.heading-row{padding:20px}.skill-grid{grid-template-columns:1fr}.identity{position:relative;z-index:2}.identity p{max-width:100%}}
+@media(max-width:580px){.heading-row{min-height:0}.kitchen-art{width:145px;top:38px;opacity:.19}.skill-panel{padding:11px}.manual-wrap input{min-width:0;flex-basis:65px}}
+@media print{body,header,.card,.results{background:#fff!important;color:#16120e!important}.skill-panel{background:#fff!important;border:1px solid #888!important}.skill-panel h3,.card h2,.card h3,.recipe-name{color:#111!important}.kitchen-art{display:none!important}}
+
+
+/* Only for the unlisted hosted kitchen preview. Client-side gate, NOT real access security. */
+body:not(.beta-open)>header,body:not(.beta-open)>main,body:not(.beta-open)>footer{display:none!important}
+#kitchenPreviewGate{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:22px;
+ background:radial-gradient(ellipse at 24% 0,#65402d 0,transparent 65%),#1e150f;color:#ffebc9}
+body.beta-open #kitchenPreviewGate{display:none!important}
+.kitchen-preview-card{border:1px solid #bd945d;background:linear-gradient(145deg,#533925,#2f2119);border-radius:20px;
+ padding:clamp(18px,5vw,34px);width:min(100%,420px);text-align:center;box-shadow:0 20px 70px #080402a8}
+.kitchen-preview-card h1{font-family:Georgia,serif;font-size:2rem;margin:.25rem 0 0;color:#ffe0a5}
+.kitchen-preview-card p{font-size:.87rem;color:#efdab9}
+.kitchen-preview-card label{text-align:left}
+.kitchen-preview-card input{font-size:1.4rem;letter-spacing:.27em;text-align:center;background:#291c16;border:1px solid #bd945d}
+.kitchen-preview-card button{width:100%;margin-top:10px;color:#2d1c12;background:#f2c27b;border-color:#f2c27b}
+#kitchenPreviewStatus{min-height:1.35em;color:#ffbaa0}
+
+</style>
+</head>
+<body>
+<section id="kitchenPreviewGate" aria-labelledby="kitchenGateTitle">
+  <div class="kitchen-preview-card">
+    <div class="overline">THE COSMIC COMMISSARY · PERSONAL PREVIEW</div>
+    <h1 id="kitchenGateTitle">Welcome to The Kitchen</h1>
+    <p>A warm table and a few curious dice await.</p>
+    <form id="kitchenGateForm" autocomplete="off">
+      <label for="kitchenGateCode">Enter your four-digit preview PIN</label>
+      <input id="kitchenGateCode" name="code" inputmode="numeric" type="password" pattern="[0-9]{4}" maxlength="4" required placeholder="••••" aria-describedby="kitchenPreviewStatus">
+      <button type="submit">Open Kitchen Preview</button>
+    </form>
+    <p id="kitchenPreviewStatus" role="status" aria-live="polite"></p>
+    <p style="font-size:.73rem">This preview is unlisted and separate from the live site. The code is a casual access gate, not secure authentication.</p>
+  </div>
+</section>
+<script>
+(()=>{
+'use strict';
+const form=document.getElementById('kitchenGateForm');
+const input=document.getElementById('kitchenGateCode');
+const status=document.getElementById('kitchenPreviewStatus');
+const key='cosmic_commissary_kitchen_beta_open_v02';
+function open(){document.body.classList.add('beta-open');try{sessionStorage.setItem(key,'yes')}catch(e){}}
+try{if(sessionStorage.getItem(key)==='yes'){open();return;}}catch(e){}
+form.addEventListener('submit',async e=>{
+ e.preventDefault();
+ if(!/^[0-9]{4}$/.test(input.value)){status.textContent='Enter four digits.';return;}
+ try{
+  const data=new TextEncoder().encode('kitchen-preview-v02:'+input.value);
+  const bytes=new Uint8Array(await crypto.subtle.digest('SHA-256',data));
+  const hash=Array.from(bytes,x=>x.toString(16).padStart(2,'0')).join('');
+  if(hash==='7298d6f5a5e257f37aee8a9dddbbd6d89607087229e23b8d78adab6784cf80a3'){open();}
+  else{status.textContent='Wrong PIN. Try the usual Foundry code.';input.value='';}
+ }catch(err){status.textContent='This browser cannot verify the PIN. Open this page directly in Chrome or another modern browser.';}
+});
+})();
+</script>
+<header>
+  <div class="heading-row">
+    <div class="identity">
+      <div class="overline">THE COSMIC COMMISSARY · A TABLE FOR EVERY WORLD</div>
+      <h1>The <span>Kitchen</span></h1>
+      <p>Warm ovens, shared tables, and recipes worth remembering. Cook a meal your character would be proud of, or a disaster everyone will talk about.</p>
+    </div>
+    <div class="kitchen-art" aria-hidden="true">
+      <svg viewBox="0 0 360 182" xmlns="http://www.w3.org/2000/svg" role="presentation">
+        <defs><linearGradient id="hearthWood" x2="0" y2="1"><stop stop-color="#80502c"/><stop offset="1" stop-color="#3e2719"/></linearGradient><radialGradient id="hearthFire"><stop stop-color="#fff0ab"/><stop offset=".28" stop-color="#f8a63f"/><stop offset=".72" stop-color="#a64720"/><stop offset="1" stop-color="#24150e"/></radialGradient></defs>
+        <path d="M14 164V64Q180 -20 346 64V164" fill="#5e3b27" stroke="#b88450" stroke-width="6"/>
+        <path d="M48 160V78Q180 19 312 78V160" fill="#2c1b15" stroke="#9e7544" stroke-width="6"/>
+        <path d="M104 157v-36a76 76 0 0 1 152 0v36" fill="url(#hearthFire)"/>
+        <path d="M127 158q11-29 27-26-2-21 13-34 4 24 16 35 12-22 16-35 25 36 30 60" fill="#f6ad44" opacity=".86"/>
+        <path d="M158 158q2-27 19-40 3 25 17 40" fill="#fff1ac"/>
+        <path d="M89 66h182" stroke="#d2a267" stroke-width="6" stroke-linecap="round"/>
+        <path d="M100 67v26m80-26v29m80-29v26" stroke="#c7a477" stroke-width="3"/>
+        <path d="M84 91q16 21 32 0v-5H84zm80 0q16 21 32 0v-5h-32zm80 0q16 21 32 0v-5h-32" fill="#b87d46" stroke="#e6b77b" stroke-width="2"/>
+        <path d="M19 163h322" stroke="#d8af78" stroke-width="8" stroke-linecap="round"/>
+        <path d="M45 37l6-12 6 12 12 6-12 6-6 12-6-12-12-6zM300 20l4-8 4 8 9 4-9 4-4 9-4-9-9-4z" fill="#efc587" opacity=".65"/>
+      </svg>
+    </div><div class="beta-pill"><span class="beta-dot"></span> PERSONAL KITCHEN BETA 0.2</div>
+  </div>
+  <div class="strip">
+    <p><strong>Independent kitchen preview.</strong> This beta does not change the live Commissary. Your recipes stay in this browser, and cooking outcomes are storytelling suggestions.</p>
+    <nav class="subnav" aria-label="Kitchen sections"><a href="#recipeForm">Create</a><a href="#recipePreview">Prepare</a><a href="#cookStation">Cook & Roll</a><a href="#notebook">Notebook</a></nav>
+  </div>
+</header>
+<main class="layout">
+  <div>
+    <section class="card" id="recipeForm" aria-labelledby="formTitle">
+      <div class="section-head"><div><h2 id="formTitle">Recipe Workshop</h2><p class="hint">A familiar flavor can tell more about a character than their equipment ever could.</p></div><span class="stage-number">01 / DESIGN</span></div>
+      <label for="starter">Start with a kitchen idea</label>
+      <div class="starter-row"><select id="starter"><option value="">Choose an example, or create your own…</option></select><button type="button" id="surprise" class="secondary">Surprise me</button></div>
+      <hr class="divider">
+      <form id="kitchenForm" autocomplete="off">
+        <div class="form-grid">
+          <div class="field full"><label for="dishName">Dish or ration name</label><input id="dishName" maxlength="90" placeholder="e.g. Dockside Midnight Noodles" required></div>
+          <div class="field"><label for="category">Food category</label><select id="category"><option>Field Meal</option><option>Custom Ration</option><option>Comfort Food</option><option>Trail Snack</option><option>Street Food</option><option>Dessert</option><option>Drink</option><option>Feast</option></select></div>
+          <div class="field"><label for="servings">Servings</label><input id="servings" type="number" min="1" max="20" step="1" value="2"></div>
+          <div class="field full"><label for="mainIngredient">Main ingredient</label><input id="mainIngredient" maxlength="100" placeholder="e.g. shelf-stable noodles" required></div>
+          <div class="field full"><label for="extras">Additional ingredients (separate with commas)</label><textarea id="extras" maxlength="500" rows="2" placeholder="e.g. nebula peppers, broth paste, crunchy fungus"></textarea></div>
+          <div class="field"><label for="method">Preparation method</label><select id="method"><option value="simmer">Simmer / steep</option><option value="pan">Sear / pan-fry</option><option value="bake">Bake</option><option value="steam">Steam / rehydrate</option><option value="grill">Grill / roast</option><option value="cold">Cold assemble</option><option value="fabricate">Fabricator / synth-cook</option></select></div>
+          <div class="field"><label for="equipment">Cooking location</label><select id="equipment"><option>Home kitchen</option><option>Inn or restaurant kitchen</option><option>Tavern hearth</option><option>Outdoor campfire</option><option>Portable field stove</option><option>Ship galley</option><option>Station commissary</option><option>Field ration heater</option><option>Food fabricator</option></select></div>
+          <div class="field"><label for="cookName">Who's cooking?</label><input id="cookName" maxlength="60" placeholder="Character name (optional)"></div>
+          <div class="field"><label for="mood">The occasion</label><select id="mood"><option>Ordinary day</option><option>Homesick</option><option>Celebration</option><option>After a hard mission</option><option>Feeding the crew</option><option>First attempt</option><option>Cooking for someone special</option></select></div>
+          <div class="field full"><label for="memory">Personal touch or memory</label><textarea id="memory" maxlength="400" rows="2" placeholder="The recipe your character learned from someone, or why this food matters…"></textarea><div class="tip">Optional. This is the part that turns food into character development.</div></div>
+        </div>
+        <div class="button-row"><button class="primary" id="createRecipe" type="submit">Create cooking instructions</button><button id="clearForm" class="quiet" type="button">Clear form</button></div>
+        <p id="formStatus" class="status" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+  </div>
+  <div>
+    <section class="card" id="recipePreview" aria-labelledby="previewTitle">
+      <div class="section-head"><div><h2 id="previewTitle">Recipe & Preparation</h2><p class="hint">A practical roleplay sequence, not a real-world food-safety recipe.</p></div><span class="stage-number">02 / PREPARE</span></div>
+      <div id="recipeOutput" class="recipe-empty">Choose a dish or create your own. The Kitchen will prepare instructions based on its ingredients, method, and equipment.</div>
+    </section>
+    <section class="card" id="cookStation" aria-labelledby="cookTitle" style="margin-top:18px">
+      <div class="section-head"><div><h2 id="cookTitle">The Cooking Check</h2><p class="hint">Three d20 checks tell the story of the meal. The final d6 adds the finishing touch.</p></div><span class="stage-number">03 / COOK</span></div>
+      <div class="skill-panel" id="skillSection">
+        <h3>Who knows their way around a kitchen?</h3>
+        <p class="skill-note">Tell us what your character is trained in. Until character sheets are connected, this is on the honor system.</p>
+        <div class="skill-grid">
+          <div><label for="skillLevel">Cooking proficiency or equivalent</label>
+            <select id="skillLevel"><option value="none">No relevant proficiency</option><option value="proficient">Proficient / trained</option><option value="expert">Expert / master</option></select></div>
+          <div><label for="skillName">Tool, skill, or tradition (optional)</label><input id="skillName" maxlength="80" placeholder="Cook's utensils, Culinary Arts, hearthcraft…"></div>
+        </div>
+        <p class="skill-hint" id="skillHint">Untrained: one d20 for each stage, with no modifiers.</p>
+      </div>
+      <label class="mode-check"><input id="physicalDice" type="checkbox"> I'm rolling real dice (enter the numbers myself)</label>
+      <p class="dice-guide"><strong>No numeric bonuses.</strong> Proficient cooks roll <strong>2d20 and keep the higher</strong> for Cook or Combine. Experts also do so for Prep &amp; Ingredients. Serving and the d6 always use one die. The <strong>middle of the three kept d20 results</strong> decides overall quality.</p>
+      <div class="roll-grid">
+        <div class="roll-card" data-stage="prep"><div class="roll-label">1. Prep & Ingredients</div><div class="die"><strong id="valuePrep">?</strong><small>d20</small></div><button type="button" data-roll="prep" class="secondary">Roll Prep</button><div class="quality" id="qualityPrep">Not rolled</div><div class="manual-wrap" data-manual="prep" hidden><input type="number" min="1" max="20" id="manualPrep" aria-label="Physical prep d20 result" placeholder="1–20"><input type="number" min="1" max="20" id="manualPrepExtra" aria-label="Second physical prep d20 for proficiency" placeholder="2nd d20" hidden><button type="button" data-set="prep" class="small-button">Set d20</button></div></div>
+        <div class="roll-card" data-stage="cook"><div class="roll-label">2. Cook or Combine</div><div class="die"><strong id="valueCook">?</strong><small>d20</small></div><button type="button" data-roll="cook" class="secondary">Roll Cooking</button><div class="quality" id="qualityCook">Not rolled</div><div class="manual-wrap" data-manual="cook" hidden><input type="number" min="1" max="20" id="manualCook" aria-label="Physical cooking d20 result" placeholder="1–20"><input type="number" min="1" max="20" id="manualCookExtra" aria-label="Second physical cook d20 for proficiency" placeholder="2nd d20" hidden><button type="button" data-set="cook" class="small-button">Set d20</button></div></div>
+        <div class="roll-card" data-stage="serve"><div class="roll-label">3. Serve or Package</div><div class="die"><strong id="valueServe">?</strong><small>d20</small></div><button type="button" data-roll="serve" class="secondary">Roll Serving</button><div class="quality" id="qualityServe">Not rolled</div><div class="manual-wrap" data-manual="serve" hidden><input type="number" min="1" max="20" id="manualServe" aria-label="Physical serving d20 result" placeholder="1–20"><input type="number" min="1" max="20" id="manualServeExtra" aria-label="Second physical serve d20 for proficiency" placeholder="2nd d20" hidden><button type="button" data-set="serve" class="small-button">Set d20</button></div></div>
+      </div>
+      <div class="d6-wrap"><div class="d6-left"><strong>4. The Finishing Touch · d6</strong><p>Texture, seasoning, and presentation. It doesn't add a bonus or cancel a bad cook.</p></div><div class="d6-right"><strong id="valueFinish" class="d6-value">?</strong><button type="button" id="rollFinish" class="secondary">Roll Finish</button></div><div class="d6-manual" id="manualFinishRow" hidden><input id="manualFinish" type="number" min="1" max="6" aria-label="Physical finishing d6 result" placeholder="1–6"><button id="setFinish" type="button" class="small-button">Set d6</button></div></div>
+      <div class="button-row"><button type="button" id="rollAll" class="primary">Roll entire cooking session</button><button type="button" id="resetDice" class="quiet">Clear rolls</button></div>
+      <div class="results" id="resultCard" aria-live="polite"><div class="result-header"><h3>Kitchen Verdict</h3><span class="pill" id="resultBadge">AWAITING THE CHEF</span></div><div id="verdictText" class="result-desc">Generate a dish, then roll the dice. The result will describe the meal and any memorable mishaps.</div><div id="resultExtra" class="result-details"></div><div id="memoryOutput"></div></div>
+      <details class="dice-key"><summary>What do the dice mean?</summary><p><code>d20</code>: 1 = spectacular mishap, 2–5 = rough, 6–10 = edible, 11–15 = tasty, 16–19 = excellent, 20 = exceptional. Each step has its own outcome.</p><p>The median (the middle raw d20 value) determines the meal's overall quality, so <strong>no numbers are added together</strong>.</p><p><code>d6</code>: 1 = imperfect finish, 2 = unexpected texture, 3 = rustic charm, 4 = nicely balanced, 5 = beautiful presentation, 6 = signature flourish. No mechanical buffs, penalties, or skill checks required.</p><p>Any effect beyond the story is the GM's decision.</p></details>
+      <div class="button-row"><button type="button" id="copyReport" class="secondary">Copy full kitchen report</button><button type="button" id="downloadReport" class="quiet">Download .txt</button><button type="button" id="printReport" class="quiet">Print / Save PDF</button></div>
+      <p id="kitchenStatus" class="status" role="status" aria-live="polite"></p>
+    </section>
+    <section class="card notebook" id="notebook" aria-labelledby="notebookTitle">
+      <div class="section-head"><div><h2 id="notebookTitle">My Kitchen Notebook</h2><p class="hint">Save the dish, rolls, and character memory on this device. No campaign is changed.</p></div><span class="stage-number">04 / KEEP</span></div>
+      <div class="button-row"><button id="saveDish" type="button" class="primary">Save current dish</button><button id="exportNotebook" type="button" class="secondary">Export notebook .json</button><button id="importNotebookBtn" type="button" class="quiet">Import notebook</button><input id="importNotebook" type="file" accept=".json,application/json" hidden></div>
+      <p class="status" id="notebookStatus" aria-live="polite"></p>
+      <div class="saved-list" id="savedList"></div>
+    </section>
+  </div>
+</main>
+<footer><strong class="privacy">Personal Kitchen Beta.</strong> Not connected to Hellborn Studio, Nexus Portals, or the live Cosmic Commissary. Proficiency is self-reported; dice outcomes are narrative prompts only. Your GM decides what becomes campaign canon.</footer>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id);
+const KEY='cosmic_commissary_kitchen_beta_v01';
+const STARTERS=[
+ {name:'Hearthside Midnight Noodles',category:'Comfort Food',servings:2,base:'shelf-stable noodles',extras:'broth concentrate, sweet peppers, fried onion flakes',method:'simmer',equipment:'Home kitchen',cook:'',mood:'After a hard mission',memory:'The smell of warm broth brings back the quiet after a difficult voyage.'},
+ {name:'Harvest Berry Trail Bites',category:'Trail Snack',servings:4,base:'freeze-dried nebula berries',extras:'crushed grain cakes, honey substitute, toasted seeds',method:'cold',equipment:'Inn or restaurant kitchen',cook:'',mood:'Ordinary day',memory:''},
+ {name:'Copper Skillet Hash',category:'Field Meal',servings:3,base:'root-vegetable cubes',extras:'smoked protein strips, galley herbs, red peppers',method:'pan',equipment:'Portable field stove',cook:'',mood:'Feeding the crew',memory:''},
+ {name:'Market Day Steam Buns',category:'Street Food',servings:4,base:'fermented dough',extras:'savory mushroom filling, crunchy greens, spice glaze',method:'steam',equipment:'Inn or restaurant kitchen',cook:'',mood:'Celebration',memory:''},
+ {name:'Golden-Crust Cocoa Squares',category:'Dessert',servings:6,base:'cocoa batter',extras:'crushed sweet ration biscuits, berry syrup, salt flakes',method:'bake',equipment:'Home kitchen',cook:'',mood:'Cooking for someone special',memory:''},
+ {name:'Campfire Herb Skewers',category:'Field Meal',servings:2,base:'vegetable-and-protein skewers',extras:'smoky marinade, crisp root wedges, herb oil',method:'grill',equipment:'Campfire',cook:'',mood:'First attempt',memory:''},
+ {name:'Traveler’s Rehydration Stew',category:'Custom Ration',servings:2,base:'dehydrated stew base',extras:'hot water, dried greens, seasoning paste',method:'steam',equipment:'Field ration heater',cook:'',mood:'Homesick',memory:''},
+ {name:'Synth-Chow Deluxe',category:'Custom Ration',servings:1,base:'fabricator nutrient base',extras:'flavor cartridge, crunchy topping, aromatic herbs',method:'fabricate',equipment:'Food fabricator',cook:'',mood:'Ordinary day',memory:''},
+ {name:'Citrus Garden Cooler',category:'Drink',servings:2,base:'chilled citrus infusion',extras:'crushed ice, mint leaves, sparkling water',method:'cold',equipment:'Home kitchen',cook:'',mood:'Celebration',memory:''}
+];
+const METHODS={
+ simmer:{label:'Simmer / steep',steps:(d)=>[`Prepare ${d.base}; sort and measure ${d.extrasText}. Keep work surfaces and utensils suitable for the ingredients.`,`In the ${d.equipment.toLowerCase()}, warm a pot and build a base from ${d.base}. Add the supporting flavors gradually.`,`Simmer or steep until each real-world ingredient is safely cooked, then check thickness and aroma.`,`Portion into ${d.servings} ${d.servings===1?'serving':'servings'} and finish with a deliberate garnish or small flourish.`]},
+ pan:{label:'Sear / pan-fry',steps:(d)=>[`Dice or divide ${d.base} into manageable pieces and organize ${d.extrasText}.`,`Heat a pan in the ${d.equipment.toLowerCase()}, then brown the main ingredient in a controlled batch.`,`Add the supporting flavors, turning the meal until safely cooked and aromatic.`,`Serve or pack ${d.servings} ${d.servings===1?'portion':'portions'} while retaining a little contrast between crisp and tender textures.`]},
+ bake:{label:'Bake',steps:(d)=>[`Combine ${d.base} with ${d.extrasText}. Aim for a texture that can hold together.`,`Prepare the oven or enclosed heater in the ${d.equipment.toLowerCase()} and arrange the mixture in a suitable container.`,`Bake until the ingredients are fully cooked and the center is done; fictional ingredients may behave differently.`,`Cool or seal as appropriate and divide into ${d.servings} ${d.servings===1?'portion':'portions'}.`]},
+ steam:{label:'Steam / rehydrate',steps:(d)=>[`Sort ${d.base} and portion ${d.extrasText}.`,`Prepare safe water or a suitable steaming medium using the ${d.equipment.toLowerCase()}.`,`Let the mixture hydrate or steam until ready; stir and check the texture and safe temperature.`,`Fluff, season, and pack into ${d.servings} ${d.servings===1?'serving':'servings'}.`]},
+ grill:{label:'Grill / roast',steps:(d)=>[`Prepare ${d.base} into evenly sized pieces and organize ${d.extrasText}.`,`Build controlled heat at the ${d.equipment.toLowerCase()} and arrange the food above or beside it.`,`Turn and roast until safely cooked, watching for flavorful browning rather than burned edges.`,`Serve ${d.servings} ${d.servings===1?'portion':'portions'} with a finishing drizzle or seasoning.`]},
+ cold:{label:'Cold assemble',steps:(d)=>[`Lay out ${d.base} and ${d.extrasText} on a clean station.`,`Prepare ingredients according to their safe ready-to-eat handling requirements; no heat is needed for this fictional dish.`,`Fold, layer, mix, or press the meal together until the texture feels intentional.`,`Package or plate ${d.servings} ${d.servings===1?'serving':'servings'} and add the final flourish.`]},
+ fabricate:{label:'Fabricator / synth-cook',steps:(d)=>[`Load a compatible cartridge or input containing ${d.base}; set aside ${d.extrasText}.`,`Choose the appropriate texture program on the ${d.equipment.toLowerCase()} and confirm the fictional device's safety checks.`,`Let the machine synthesize or heat the meal, then inspect the finished consistency.`,`Customize ${d.servings} ${d.servings===1?'serving':'servings'} with the secondary flavors and a personal flourish.`]}
+};
+const LABELS={prep:'Prep & Ingredients',cook:'Cook or Combine',serve:'Serve or Package'};
+const FINISHES={
+ 1:['Imperfect finish','The last touch goes sideways. A rough edge, uneven seasoning, or stray scorch mark makes the meal unmistakably homemade.'],
+ 2:['Unexpected texture','Something crackles, squishes, or crunches where nobody quite expected it. A memorable texture survives the cooking.'],
+ 3:['Rustic charm','It looks improvised and well-traveled, but there is something inviting about the honesty of the presentation.'],
+ 4:['Nicely balanced','The last pinch, stir, or fold brings the ingredients into a satisfying balance.'],
+ 5:['Beautiful presentation','The final arrangement looks genuinely appetizing, even before anyone takes a bite.'],
+ 6:['Signature flourish','One distinctive touch makes the food recognizably this cook’s creation. Someone might ask for the recipe.']
+};
+const STAGE_LINES={
+ prep:['The ingredients cause a genuine catastrophe in miniature. Someone will remember the mess.','The prep is a struggle: uneven cuts, spills, or a misplaced seasoning.','The ingredients come together well enough, with a little improvisation.','The prep work has care and confidence behind it.','The ingredients are handled with impressive precision.','The setup is exceptional. Everything is exactly where it should be.'],
+ cook:['The cooking stage goes spectacularly wrong. It is salvageable as a story, if not as dinner.','Heat and timing fight the cook. Something is clearly overdone or underwhelming.','The technique gets the job done, but the flavors are inconsistent.','The technique is sound and the aroma draws attention.','The flavors develop beautifully under careful control.','The cooking is a small masterpiece. Guests notice before the dish is served.'],
+ serve:['Presentation falls apart at the last moment. There may be a dented tray or a spilled portion.','Packaging or plating is awkward, with a few embarrassing flaws.','The food reaches the table or pack without much fanfare.','The servings look thoughtful and ready to enjoy.','The meal is plated or packaged with a practiced hand.','The presentation is memorable enough to become a dinner-table story.']
+};
+const QUALITY=[['Catastrophic','A spectacular failure becomes the story of the meal.'],['Rough','The meal has obvious flaws but might be rescued or eaten with determination.'],['Edible','Nothing remarkable, but it fills the role of a meal.'],['Tasty','A satisfying result that people could happily eat again.'],['Excellent','The dish is memorable, the kind a friend might request later.'],['Exceptional','A rare kitchen triumph. Someone will still be talking about this dinner.']];
+let state=null;let saves=[];let storageOK=true;
+function showStatus(id,msg){$(id).textContent=msg;}
+function loadSaves(){try{const raw=JSON.parse(localStorage.getItem(KEY)||'[]');saves=Array.isArray(raw)?raw.filter(x=>x&&typeof x==='object'&&x.id&&x.dish).slice(0,100):[];}catch(e){saves=[];storageOK=false;}}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(saves));storageOK=true;return true;}catch(e){storageOK=false;return false;}}
+function text(node,value){node.textContent=String(value??'');return node}
+function element(tag,className,content){const n=document.createElement(tag);if(className)n.className=className;if(content!==undefined)text(n,content);return n}
+function formData(){return {name:$('dishName').value.trim().slice(0,90),category:$('category').value,servings:Math.max(1,Math.min(20,Math.floor(Number($('servings').value)||1))),base:$('mainIngredient').value.trim().slice(0,100),extras:$('extras').value.split(',').map(x=>x.trim()).filter(Boolean).slice(0,12),method:$('method').value,equipment:$('equipment').value,cook:$('cookName').value.trim().slice(0,60),mood:$('mood').value,memory:$('memory').value.trim().slice(0,400),training:$('skillLevel').value||'none',skillName:$('skillName').value.trim().slice(0,80)};}
+function loadForm(d){$('dishName').value=d.name||'';$('category').value=d.category||'Field Meal';$('servings').value=d.servings||2;$('mainIngredient').value=d.base||'';$('extras').value=Array.isArray(d.extras)?d.extras.join(', '):(d.extras||'');$('method').value=d.method||'simmer';$('equipment').value=d.equipment||'Ship galley';$('cookName').value=d.cook||'';$('mood').value=d.mood||'Ordinary day';$('memory').value=d.memory||'';$('skillLevel').value=['none','proficient','expert'].includes(d.training)?d.training:'none';$('skillName').value=d.skillName||'';showSkillHint();}
+function pickStarter(idx){const s=STARTERS[idx];if(!s)return;loadForm(s);$('starter').value=String(idx);createRecipe();showStatus('formStatus','Example loaded. Change anything you like.');}
+function createRecipe(){const d=formData();if(!d.name||!d.base){showStatus('formStatus','Give the dish a name and a main ingredient first.');return false;}const method=METHODS[d.method]||METHODS.simmer;const stepData={...d,extrasText:d.extras.join(', ')||'whatever seasonings the cook has available'};state={dish:d,steps:method.steps(stepData),rolls:{prep:null,cook:null,serve:null,finish:null},attempts:{prep:0,cook:0,serve:0,finish:0},diceDetails:{prep:[],cook:[],serve:[],finish:[]},created:new Date().toISOString()};renderAll();showStatus('formStatus','Cooking instructions ready. Time to make something worth remembering.');return true;}
+function rating(n){if(n===1)return 0;if(n<=5)return 1;if(n<=10)return 2;if(n<=15)return 3;if(n<=19)return 4;return 5;}
+function rand(n){if(window.crypto?.getRandomValues){const a=new Uint32Array(1);const cap=Math.floor(4294967296/n)*n;do{window.crypto.getRandomValues(a);}while(a[0]>=cap);return 1+a[0]%n;}return 1+Math.floor(Math.random()*n);}
+function stageAdvantage(kind){const training=state?.dish?.training||'none';return (training==='proficient'&&kind==='cook')||(training==='expert'&&(kind==='prep'||kind==='cook'));}
+function skillLabel(){const t=state?.dish?.training||'none';return t==='expert'?'Expert / master':t==='proficient'?'Proficient / trained':'No relevant proficiency';}
+function showSkillHint(){const level=$('skillLevel').value,desc=level==='expert'?'Expert: roll 2d20 and keep the higher on Prep and Cooking.':level==='proficient'?'Proficient: roll 2d20 and keep the higher on Cooking.':'Untrained: one d20 for each stage.';$('skillHint').textContent=desc+' No numeric modifiers. The character’s training is self-reported.';}
+function saveRoll(kind,values){if(!state){showStatus('kitchenStatus','Create a dish before rolling.');return false;}const max=kind==='finish'?6:20;const required=kind==='finish'?1:(stageAdvantage(kind)?2:1);if(!Array.isArray(values)||values.length!==required||!values.every(n=>Number.isInteger(n)&&n>=1&&n<=max)){showStatus('kitchenStatus','Enter '+required+' valid '+(max===6?'d6':'d20')+' '+(required===1?'result':'results')+' (1–'+max+').');return false;}const kept=Math.max(...values);state.rolls[kind]=kept;state.diceDetails=state.diceDetails||{prep:[],cook:[],serve:[],finish:[]};state.diceDetails[kind]=values.slice();state.attempts[kind]=(state.attempts[kind]||0)+1;renderRolls();renderVerdict();showStatus('kitchenStatus',kind==='finish'?'Finishing touch recorded.':LABELS[kind]+' recorded.'+(values.length===2?' Higher die kept.':''));return true;}
+function putRoll(kind,n){const required=kind==='finish'?1:(stageAdvantage(kind)?2:1);if(Array.isArray(n))return saveRoll(kind,n);if(required===2)return saveRoll(kind,[n,n]);return saveRoll(kind,[n]);}
+function useRoll(kind){if($('physicalDice').checked){showStatus('kitchenStatus','Physical dice mode is on. Enter your dice in the fields for this step.');return;}const count=kind==='finish'?1:(stageAdvantage(kind)?2:1);saveRoll(kind,Array.from({length:count},()=>rand(kind==='finish'?6:20)));}
+function resetRolls(){if(!state)return;state.rolls={prep:null,cook:null,serve:null,finish:null};state.diceDetails={prep:[],cook:[],serve:[],finish:[]};state.attempts={prep:0,cook:0,serve:0,finish:0};renderRolls();renderVerdict();showStatus('kitchenStatus','Cooking checks cleared. The recipe is unchanged.');}
+function renderRecipe(){const box=$('recipeOutput');box.replaceChildren();if(!state){box.className='recipe-empty';box.textContent='Choose a dish or create your own.';return;}box.className='';const d=state.dish;const head=element('div','hero-recipe');head.appendChild(element('span','pill','FROM THE KITCHEN / FICTIONAL'));head.appendChild(element('span','pill',d.mood.toUpperCase()));box.appendChild(head);box.appendChild(element('h3','recipe-name',d.name));const meta=element('div','recipe-meta');for(const v of [d.category,METHODS[d.method]?.label||d.method,d.equipment,d.servings+' serving'+(d.servings===1?'':'s')])meta.appendChild(element('span','',v));box.appendChild(meta);const title=element('h4','', 'Ingredients');title.style.margin='18px 0 0';box.appendChild(title);const ing=element('div','ingredients');for(const v of [d.base,...d.extras])ing.appendChild(element('span','ingredient',v));box.appendChild(ing);const list=element('ol','directions');state.steps.forEach((step,i)=>{const li=element('li','');li.appendChild(element('strong','',i+1));li.appendChild(element('span','',step));list.appendChild(li);});box.appendChild(list);box.appendChild(element('p','description-note', 'Narrative prompt only. For actual food, use real preparation instructions and safe cooking temperatures.'));}
+function renderRolls(){for(const kind of ['prep','cook','serve','finish']){const n=state?.rolls?.[kind];const id=kind[0].toUpperCase()+kind.slice(1),dice=state?.diceDetails?.[kind]||[];text($('value'+id),n??'?');if(kind!=='finish'){const rolling=n===null||n===undefined?'Not rolled':QUALITY[rating(n)][0]+(dice.length===2?' · 2d20: '+dice.join(', ')+' → '+n:'')+(state.attempts?.[kind]>1?' · attempt '+state.attempts[kind]:'');text($('quality'+id),rolling);const second=$('manual'+id+'Extra');second.hidden=!($('physicalDice').checked&&stageAdvantage(kind));$('manual'+id).placeholder=stageAdvantage(kind)?'1st d20':'1–20';}}const manual=$('physicalDice').checked;for(const kind of ['prep','cook','serve']){document.querySelector('[data-manual="'+kind+'"]').hidden=!manual;document.querySelector('[data-roll="'+kind+'"]').hidden=manual;}$('manualFinishRow').hidden=!manual;$('rollFinish').hidden=manual;$('rollAll').hidden=manual;showSkillHint();}
+function renderVerdict(){const badge=$('resultBadge'),verdict=$('verdictText'),extra=$('resultExtra'),memory=$('memoryOutput');extra.replaceChildren();memory.replaceChildren();if(!state){badge.textContent='AWAITING THE CHEF';verdict.textContent='Generate a dish, then roll the dice.';return;}const d=state.dish,rolls=state.rolls;const n=[rolls.prep,rolls.cook,rolls.serve].filter(Number.isInteger);if(n.length<3){badge.textContent='COOKING IN PROGRESS';verdict.textContent=(d.cook||'The cook')+' is preparing '+d.name+'. '+n.length+'/3 d20 stages finished.';if(rolls.finish!==null&&rolls.finish!==undefined)extra.appendChild(element('div','', 'Finishing touch: '+FINISHES[rolls.finish][0]+'.'));}else{const median=n.slice().sort((a,b)=>a-b)[1],quality=QUALITY[rating(median)];badge.textContent='MIDDLE d20: '+median;verdict.replaceChildren();const resultTitle=element('div','result-title',quality[0]+' · '+d.name);verdict.appendChild(resultTitle);verdict.appendChild(element('span','',quality[1]));for(const kind of ['prep','cook','serve']){const roll=rolls[kind];const line=element('div','');line.appendChild(element('strong','',LABELS[kind]+' · '+((state.diceDetails?.[kind]||[]).length===2?(state.diceDetails[kind].join(' & ')+' → '):'')+roll+' / 20: '));line.appendChild(document.createTextNode(STAGE_LINES[kind][rating(roll)]));extra.appendChild(line);}if(rolls.finish===null)extra.appendChild(element('div','', 'The dish is cooked, but the d6 finishing touch is still waiting.'));}if(rolls.finish!==null){const finish=FINISHES[rolls.finish];const line=element('div','');line.appendChild(element('strong','', 'Finishing touch · '+rolls.finish+' / 6: '+finish[0]+'. '));line.appendChild(document.createTextNode(finish[1]));extra.appendChild(line);}if(d.memory){const m=element('div','memory-card','“'+d.memory+'”');memory.appendChild(m);}}
+function renderAll(){renderRecipe();renderRolls();renderVerdict();}
+function report(){if(!state)return 'No dish generated yet.';const d=state.dish,r=state.rolls;let s=['THE COSMIC COMMISSARY / KITCHEN REPORT','Preview-only beta • Suggested roleplay flavor, no gameplay modifiers','',d.name.toUpperCase(),'Category: '+d.category,'Cook: '+(d.cook||'Unnamed cook'),'Training: '+skillLabel()+(d.skillName?' ('+d.skillName+')':''),'Occasion: '+d.mood,'Preparation: '+(METHODS[d.method]?.label||d.method),'Location: '+d.equipment,'Servings: '+d.servings,'Ingredients: '+[d.base,...d.extras].join(', '),'','PREPARATION'];state.steps.forEach((step,i)=>s.push((i+1)+'. '+step));s.push('','DICE RESULTS / NO NUMERIC BONUSES');for(const kind of ['prep','cook','serve']){const n=r[kind];s.push(LABELS[kind]+': '+(n??'Not rolled')+(Number.isInteger(n)?' / 20'+((state.diceDetails?.[kind]||[]).length===2?' (advantage: '+state.diceDetails[kind].join(' and ')+', kept '+n+')':'')+' · '+QUALITY[rating(n)][0]+'. '+STAGE_LINES[kind][rating(n)] :''));}const values=[r.prep,r.cook,r.serve];if(values.every(Number.isInteger)){const mid=values.slice().sort((a,b)=>a-b)[1];s.push('Overall quality (middle of the three d20 rolls): '+mid+' / 20, '+QUALITY[rating(mid)][0]+'. '+QUALITY[rating(mid)][1]);}s.push('Finishing d6: '+(r.finish??'Not rolled')+(Number.isInteger(r.finish)?' / 6 · '+FINISHES[r.finish].join('. '):''));if(d.memory)s.push('','PERSONAL MEMORY',d.memory);s.push('','GM approval required for campaign canon. No gameplay bonuses or penalties are assumed.');return s.join('\n');}
+function download(name,content,type){const file=new Blob([content],{type});const url=URL.createObjectURL(file),link=document.createElement('a');link.href=url;link.download=name;document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);}
+function slug(str){return String(str||'meal').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,45)||'meal';}
+async function copyReport(){const s=report();try{await navigator.clipboard.writeText(s);showStatus('kitchenStatus','Kitchen report copied.');}catch(e){const t=document.createElement('textarea');t.value=s;t.style.position='fixed';t.style.left='-9999px';document.body.appendChild(t);t.select();let ok=false;try{ok=document.execCommand('copy');}catch(e){}t.remove();showStatus('kitchenStatus',ok?'Kitchen report copied.':'Clipboard blocked; use Download .txt instead.');}}
+function saveDish(){if(!state){showStatus('notebookStatus','Create a dish first.');return;}const id='k'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);saves.unshift({id,created:new Date().toISOString(),dish:structuredClone(state.dish),steps:state.steps.slice(),rolls:{...state.rolls},diceDetails:structuredClone(state.diceDetails||{}),attempts:{...state.attempts}});saves=saves.slice(0,100);const ok=persist();renderSaves();showStatus('notebookStatus',ok?'Dish saved to this browser. Export a notebook backup when ready.':'Saved for this session only; browser storage is blocked. Export a notebook JSON backup.');}
+function renderSaves(){const host=$('savedList');host.replaceChildren();if(!saves.length){host.appendChild(element('p','empty-saved','No saved meals yet. The first homemade disaster deserves a place in the notebook.'));return;}for(const item of saves){const box=element('div','save-item'),info=element('div',''),row=element('div','button-row');info.appendChild(element('h3','',item.dish.name));info.appendChild(element('p','',item.dish.category+' · '+(item.dish.cook||'Unnamed cook')+' · '+new Date(item.created).toLocaleDateString()));const load=element('button','small-button','Load');load.type='button';load.addEventListener('click',()=>{if(state&&hasEditedState()&&!window.confirm('Load this saved dish and replace the dish currently on the workbench?'))return;state=structuredClone({dish:item.dish,steps:item.steps,rolls:item.rolls,diceDetails:item.diceDetails||{},attempts:item.attempts,created:item.created});loadForm(item.dish);renderAll();showStatus('notebookStatus','Loaded '+item.dish.name+'.');});const del=element('button','small-button danger','Delete');del.type='button';del.addEventListener('click',()=>{if(!window.confirm('Delete this saved dish from the beta notebook?'))return;saves=saves.filter(x=>x.id!==item.id);persist();renderSaves();showStatus('notebookStatus','Deleted saved dish.');});row.append(load,del);box.append(info,row);host.appendChild(box);}}
+function hasEditedState(){return !!(state&&(state.dish?.name||Object.values(state.rolls||{}).some(x=>x!==null)));}
+function exportNotebook(){download('cosmic-commissary-kitchen-notebook.json',JSON.stringify({app:'cosmic-commissary-kitchen',version:1,exported:new Date().toISOString(),dishes:saves},null,2),'application/json');showStatus('notebookStatus','Notebook downloaded. Keep the file as a backup.');}
+function validateImport(payload){if(!payload||payload.app!=='cosmic-commissary-kitchen'||payload.version!==1||!Array.isArray(payload.dishes))throw Error('Not a Kitchen Beta notebook.');return payload.dishes.slice(0,100).filter(x=>x&&typeof x==='object'&&typeof x.id==='string'&&x.dish&&typeof x.dish.name==='string'&&typeof x.dish.base==='string'&&Array.isArray(x.steps)&&x.steps.length===4&&x.rolls&&typeof x.rolls==='object').map(x=>({id:x.id,created:typeof x.created==='string'?x.created:new Date().toISOString(),dish:x.dish,steps:x.steps.map(y=>String(y).slice(0,800)),rolls:{prep:validRoll(x.rolls.prep,20),cook:validRoll(x.rolls.cook,20),serve:validRoll(x.rolls.serve,20),finish:validRoll(x.rolls.finish,6)},diceDetails:normalizeDiceDetails(x.diceDetails),attempts:x.attempts||{prep:0,cook:0,serve:0,finish:0}}));}
+function validRoll(n,max){return Number.isInteger(n)&&n>=1&&n<=max?n:null;}
+function normalizeDiceDetails(d){const o={prep:[],cook:[],serve:[],finish:[]};for(const k of Object.keys(o)){const max=k==='finish'?6:20;o[k]=Array.isArray(d?.[k])?d[k].slice(0,2).map(n=>validRoll(n,max)).filter(x=>x!==null):[];}return o;}
+$('kitchenForm').addEventListener('submit',e=>{e.preventDefault();createRecipe();});
+$('clearForm').addEventListener('click',()=>{if(state&&hasEditedState()&&!window.confirm('Clear the current dish and cooking results?'))return;$('kitchenForm').reset();$('skillLevel').value='none';$('skillName').value='';showSkillHint();$('dishName').value='';$('mainIngredient').value='';$('extras').value='';$('memory').value='';$('starter').value='';state=null;renderAll();showStatus('formStatus','Workbench cleared.');});
+$('surprise').addEventListener('click',()=>pickStarter(rand(STARTERS.length)-1));
+$('starter').addEventListener('change',e=>{if(e.target.value!=='')pickStarter(Number(e.target.value));});
+document.querySelectorAll('[data-roll]').forEach(b=>b.addEventListener('click',()=>useRoll(b.dataset.roll)));
+document.querySelectorAll('[data-set]').forEach(b=>b.addEventListener('click',()=>{const kind=b.dataset.set;const input=$('manual'+kind[0].toUpperCase()+kind.slice(1));if(input.value.trim()===''){showStatus('kitchenStatus','Enter a d20 number from 1 to 20.');return;}const n=Number(input.value),extra=$('manual'+kind[0].toUpperCase()+kind.slice(1)+'Extra');if(stageAdvantage(kind)){if(extra.value.trim()===''){showStatus('kitchenStatus','Proficient cooks roll two d20s here. Enter the second result.');return;}putRoll(kind,[n,Number(extra.value)]);}else putRoll(kind,n);}));
+$('skillLevel').addEventListener('change',()=>{if(!state){showSkillHint();return;}const prev=state.dish.training||'none',next=$('skillLevel').value;if(prev!==next&&Object.values(state.rolls).some(x=>x!==null)){if(!window.confirm('Changing cooking proficiency resets the existing dice results. Continue?')){$('skillLevel').value=prev;showSkillHint();return;}state.dish.training=next;resetRolls();}else state.dish.training=next;showSkillHint();renderRolls();renderVerdict();});
+$('skillName').addEventListener('input',()=>{if(state)state.dish.skillName=$('skillName').value.trim().slice(0,80);});
+$('physicalDice').addEventListener('change',()=>{renderRolls();showStatus('kitchenStatus',$('physicalDice').checked?'Physical dice enabled. Enter each result as rolled.':'App dice enabled. Roll buttons are available.');});
+$('rollFinish').addEventListener('click',()=>useRoll('finish'));
+$('setFinish').addEventListener('click',()=>{const t=$('manualFinish').value.trim();if(!t){showStatus('kitchenStatus','Enter a d6 number from 1 to 6.');return;}putRoll('finish',Number(t));});
+$('rollAll').addEventListener('click',()=>{if(!state){showStatus('kitchenStatus','Create the recipe first.');return;}if($('physicalDice').checked){showStatus('kitchenStatus','Physical dice mode is on. Enter each roll manually.');return;}for(const kind of ['prep','cook','serve','finish']){const count=kind==='finish'?1:(stageAdvantage(kind)?2:1);saveRoll(kind,Array.from({length:count},()=>rand(kind==='finish'?6:20)));}renderRolls();renderVerdict();showStatus('kitchenStatus','Full cooking session complete. Relevant proficiency grants higher-of-two; no numeric modifiers.');});
+$('resetDice').addEventListener('click',resetRolls);$('copyReport').addEventListener('click',copyReport);
+$('downloadReport').addEventListener('click',()=>download('cosmic-kitchen-'+slug(state?.dish?.name)+'.txt',report(),'text/plain;charset=utf-8'));
+$('printReport').addEventListener('click',()=>window.print());
+$('saveDish').addEventListener('click',saveDish);$('exportNotebook').addEventListener('click',exportNotebook);
+$('importNotebookBtn').addEventListener('click',()=>$('importNotebook').click());
+$('importNotebook').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;try{const found=validateImport(JSON.parse(await file.text()));if(saves.length&&found.length&&!window.confirm('Merge '+found.length+' imported dishes into this notebook?'))return;const ids=new Set(saves.map(x=>x.id));for(const dish of found){if(!ids.has(dish.id)){saves.push(dish);ids.add(dish.id);}}saves=saves.slice(0,100);persist();renderSaves();showStatus('notebookStatus','Imported '+found.length+' compatible dish records.');}catch(err){showStatus('notebookStatus','Import failed: '+err.message);}finally{e.target.value='';}});
+STARTERS.forEach((s,i)=>{const option=element('option','',s.name);option.value=String(i);$('starter').appendChild(option)});
+loadSaves();renderSaves();pickStarter(0);showStatus('formStatus','Start with a recipe or customize one. This beta is separate from the live Commissary.');
+window.KitchenBeta={getCurrent:()=>structuredClone(state),getReport:report,getSavedCount:()=>saves.length,roll:putRoll,create:createRecipe,version:'0.2'};
+})();
+</script>
+</body>
+</html>
