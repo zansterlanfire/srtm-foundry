@@ -319,9 +319,23 @@ const STARTERS=[
  {name:'Synth-Chow Deluxe',category:'Custom Ration',servings:1,base:'fabricator nutrient base',extras:'flavor cartridge, crunchy topping, aromatic herbs',method:'fabricate',equipment:'Food fabricator',cook:'',mood:'Ordinary day',memory:''},
  {name:'Citrus Garden Cooler',category:'Drink',servings:2,base:'chilled citrus infusion',extras:'crushed ice, mint leaves, sparkling water',method:'cold',equipment:'Home kitchen',cook:'',mood:'Celebration',memory:''}
 ];
+function cookingPlace(d){
+ const places={
+  'Home kitchen':'in the home kitchen',
+  'Inn or restaurant kitchen':'in the inn or restaurant kitchen',
+  'Tavern hearth':'at the tavern hearth',
+  'Outdoor campfire':'beside the outdoor campfire',
+  'Portable field stove':'at the portable field stove',
+  'Ship galley':'in the ship galley',
+  'Station commissary':'in the station commissary',
+  'Field ration heater':'beside the field ration heater',
+  'Food fabricator':'at the food fabricator'
+ };
+ return places[d.equipment]||'at the cooking station';
+}
 function prepPlan(d){
  const sides=d.extrasText||'whatever seasonings are on hand';
- return 'At '+d.equipment+', set out '+d.base+' and '+sides+'. Wash up, arrange your tools, and portion the ingredients for '+d.servings+' '+(d.servings===1?'person':'people')+'.';
+ return 'Working '+cookingPlace(d)+', set out '+d.base+' and '+sides+'. Wash up, arrange your tools, and portion the ingredients for '+d.servings+' '+(d.servings===1?'person':'people')+'.';
 }
 function servePlan(d){
  return 'Divide '+(d.name||'the finished dish')+' into '+d.servings+' '+(d.servings===1?'portion':'portions')+'. Put each one onto a plate, bowl, tray, or ration wrapper that fits your setting.';
@@ -332,19 +346,19 @@ function finishPlan(d){
 // These are four roleplay prompts that match the dice, not real food-safety instructions.
 const METHODS={
  simmer:{label:'Simmer / steep',steps:d=>[prepPlan(d),
-  'In '+d.equipment+', warm '+d.base+' with a suitable liquid or sauce. Stir in the other flavors and let the food simmer or steep until it is ready for your story.',servePlan(d),finishPlan(d)]},
+  'Working '+cookingPlace(d)+', warm '+d.base+' with a suitable liquid or sauce. Stir in the other flavors and let the food simmer or steep until it is ready for your story.',servePlan(d),finishPlan(d)]},
  pan:{label:'Sear / pan-fry',steps:d=>[prepPlan(d),
-  'Heat a pan in '+d.equipment+'. Sear or toss '+d.base+' in manageable batches, then add the other ingredients. Watch how the color, texture, and aroma change.',servePlan(d),finishPlan(d)]},
+  'Heat a pan '+cookingPlace(d)+'. Sear or toss '+d.base+' in manageable batches, then add the other ingredients. Watch how the color, texture, and aroma change.',servePlan(d),finishPlan(d)]},
  bake:{label:'Bake',steps:d=>[prepPlan(d),
-  'Combine '+d.base+' with the supporting ingredients in a tray or cooking vessel. Bake in the '+d.equipment+' oven or heater until the dish has the texture your character wants.',servePlan(d),finishPlan(d)]},
+  'Combine '+d.base+' with the supporting ingredients in a tray or cooking vessel. Use a suitable oven or enclosed heater '+cookingPlace(d)+' and watch the texture develop.',servePlan(d),finishPlan(d)]},
  steam:{label:'Steam / rehydrate',steps:d=>[prepPlan(d),
-  'At '+d.equipment+', use a steamer or suitable hot water to soften and warm '+d.base+'. Mix in the extras, then check the texture and aroma as the meal comes together.',servePlan(d),finishPlan(d)]},
+  'Working '+cookingPlace(d)+', use a steamer or suitable hot water to soften and warm '+d.base+'. Mix in the extras, then check the texture and aroma as the meal comes together.',servePlan(d),finishPlan(d)]},
  grill:{label:'Grill / roast',steps:d=>[prepPlan(d),
-  'Prepare a grill, hearth, or roaster at '+d.equipment+'. Turn '+d.base+' over the heat until its surface browns and the supporting flavors become fragrant.',servePlan(d),finishPlan(d)]},
+  'Prepare a grill, hearth, or roaster '+cookingPlace(d)+'. Turn '+d.base+' over the heat until its surface browns and the supporting flavors become fragrant.',servePlan(d),finishPlan(d)]},
  cold:{label:'Cold assemble',steps:d=>[prepPlan(d),
-  'Layer, fold, press, or mix '+d.base+' with the other ingredients at '+d.equipment+'. Build texture and flavor without needing the cooking fire.',servePlan(d),finishPlan(d)]},
+  'Working '+cookingPlace(d)+', layer, fold, press, or mix '+d.base+' with the other ingredients. Build texture and flavor without needing the cooking fire.',servePlan(d),finishPlan(d)]},
  fabricate:{label:'Fabricator / synth-cook',steps:d=>[prepPlan(d),
-  'At '+d.equipment+', load '+d.base+' and the supporting flavors into the fictional food device. Choose a texture program and inspect the synthesized or heated result.',servePlan(d),finishPlan(d)]}
+  'Working '+cookingPlace(d)+', load '+d.base+' and the supporting flavors into the fictional food device. Choose a texture program and inspect the synthesized or heated result.',servePlan(d),finishPlan(d)]}
 };
 const LABELS={prep:'Prep & Ingredients',cook:'Cook or Combine',serve:'Serve or Package'};
 const FINISHES={
