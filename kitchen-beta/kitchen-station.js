@@ -1,0 +1,125 @@
+/* Cosmic Commissary Kitchen: independent cooking-station logic, v0.6.
+   Narrative prompts for TTRPG roleplay only, not food-safety recipes. */
+(function(){
+"use strict";
+const METHODS={
+ simmer:"Simmer / steep",boil:"Boil",pan:"Fry / pan-fry",bake:"Bake",
+ steam:"Steam / rehydrate",grill:"Grill / open flame",roast:"Roast",
+ smoke:"Smoke / slow-smoke",cold:"Cold assemble",fabricate:"Fabricator / synth-cook"
+};
+const STATIONS={
+ "Home kitchen":["simmer","boil","pan","bake","steam","grill","roast","cold"],
+ "Inn or restaurant kitchen":["simmer","boil","pan","bake","steam","grill","roast","smoke","cold"],
+ "Tavern hearth":["simmer","boil","pan","grill","roast","smoke","cold"],
+ "Outdoor campfire":["simmer","boil","pan","grill","roast","smoke","cold"],
+ "Portable field stove":["simmer","boil","pan","steam","cold"],
+ "Ship galley":["simmer","boil","pan","bake","steam","roast","cold"],
+ "Station commissary":["simmer","boil","pan","bake","steam","grill","roast","smoke","cold"],
+ "Field ration heater":["simmer","steam","cold"],
+ "Food fabricator":["fabricate","cold"]
+};
+const PLACES={
+ "Home kitchen":"in the home kitchen","Inn or restaurant kitchen":"in the restaurant kitchen",
+ "Tavern hearth":"at the tavern hearth","Outdoor campfire":"beside the campfire",
+ "Portable field stove":"at the field stove","Ship galley":"in the ship galley",
+ "Station commissary":"in the station commissary","Field ration heater":"beside the ration heater",
+ "Food fabricator":"at the food fabricator"
+};
+function profile(d){
+ const base=String(d.base||"").toLowerCase();
+ const context=base+" "+String(d.name||"").toLowerCase()+" "+String(d.category||"").toLowerCase();
+ if(/\b(soup|stew|broth|chowder|tea|coffee|juice|smoothie|drink|infusion|syrup|cocoa|lemonade|punch)\b/.test(context))return "liquid";
+ if(/\b(dough|batter|bread|bun|buns|muffin|cake|pastry|biscuit|cookie|flatbread|crust|pancake|brownie|rolls)\b/.test(context))return "dough";
+ if(/\b(salad|sandwich|wrap|charcuterie)\b/.test(context))return "assemble";
+ if(/\b(rice|noodle|noodles|pasta|grain|grains|lentil|lentils|oats|couscous|rehydration|dehydrated)\b/.test(context))return "grain";
+ if(/\b(steak|chicken|beef|pork|fish|shrimp|meat|protein|skewer|skewers|sausage|tofu|egg|eggs)\b/.test(context))return "protein";
+ if(/\b(potato|potatoes|vegetable|vegetables|carrot|carrots|pepper|peppers|mushroom|mushrooms|onion|tomato|greens|squash|broccoli|beans|herbs)\b/.test(context))return "vegetable";
+ if(/\b(fruit|berries|berry|apple|citrus|orange|peach|strawberry|melon|mango)\b/.test(context))return "fruit";
+ return "general";
+}
+function plan(d){
+ const p=profile(d),b=d.base||"the main ingredient",name=d.name||"the meal";
+ const method=d.method||"simmer",at=PLACES[d.equipment]||"at the cooking station";
+ const sides=Array.isArray(d.extras)&&d.extras.length?d.extras.join(", "):"available seasonings";
+ const qty=Math.max(1,Math.min(20,Number(d.servings)||1));
+ const notes=[];
+ if(p==="liquid"&&["pan","grill","roast","smoke"].includes(method)){
+  const advice={pan:"Use a deep pan to warm or reduce a liquid rather than attempting to fry a bowl of soup.",
+   grill:"Grill suitable solid ingredients separately, then add them to the liquid.",
+   roast:"Roast the solid components before combining them with the liquid.",
+   smoke:"Smoke the solid aromatics or other ingredients before adding them to the liquid."};
+  notes.push("Ingredient note: this is a liquid-based dish. "+advice[method]);
+ }
+ if(p==="dough"&&method==="boil")notes.push("Ingredient note: boil small formed dough portions, such as dumplings, not an entire bowl of batter.");
+ if(p==="dough"&&method==="smoke")notes.push("Ingredient note: a dough mixture needs a heated covered smoker or baking chamber, not just cold smoke.");
+ if(p==="protein"&&method==="cold")notes.push("Ingredient note: for cold assembly, use protein that is already prepared and ready to eat.");
+ if(STATIONS[d.equipment]&&!STATIONS[d.equipment].includes(method)){
+  const advice=d.equipment==="Field ration heater"?"This works best for warming and rehydrating; another appliance is needed.":
+   d.equipment==="Food fabricator"?"Use its fabricator program or choose an equipped kitchen.":
+   method==="smoke"?"A suitable closed smoking setup is needed.":
+   ["bake","roast"].includes(method)?"Use an oven or enclosed heating vessel.":
+   method==="grill"?"A grill or suitable grate is needed.":"Additional cooking equipment is needed.";
+  notes.push("Equipment note: "+d.equipment+" is not normally equipped to "+(METHODS[method]||method).toLowerCase()+". "+advice);
+ }
+ const prep={
+  liquid:"Measure the liquid ingredients; keep any garnish separate.",
+  dough:"Measure and shape the mixture into portions that suit the method.",
+  assemble:"Lay out the ready-to-eat components without mixing them yet.",
+  grain:"Measure the grains and prepare a suitable liquid if needed.",
+  protein:"Prepare the main ingredient and its aromatics separately.",
+  vegetable:"Clean, trim, and cut the produce for even handling.",
+  fruit:"Clean and prepare the fruit; save delicate pieces for garnish.",
+  general:"Arrange ingredients so each can be handled in turn."
+ }[p];
+ const step1="Set out "+b+" and "+sides+" "+at+". "+prep+" Plan enough for "+qty+" "+(qty===1?"person":"people")+".";
+ let action;
+ switch(method){
+  case "simmer":
+   action=p==="liquid"?"Warm "+b+" gently in a pot "+at+"; let "+sides+" steep or simmer into the flavor.":
+    p==="dough"?"If "+b+" can hold a shape, simmer small portions of it in a pot "+at+"; otherwise consider steaming or baking.":
+    "Add "+b+" to a pot with liquid "+at+". Simmer and stir in "+sides+" as the aroma develops.";break;
+  case "boil":
+   action=p==="liquid"?"Bring "+b+" to a controlled boil in a pot "+at+", adjust the heat, and add "+sides+".":
+    p==="dough"?"Shape "+b+" into little dumplings and boil them in a pot "+at+"; finish with "+sides+".":
+    "Bring a pot of liquid to a boil "+at+". Cook "+b+" in portions, then drain or save the cooking liquid and add "+sides+".";break;
+  case "pan":
+   action=p==="liquid"?"Use a deep pan "+at+" to warm and reduce "+b+" with "+sides+"; this is reduction, not frying soup.":
+    p==="dough"?"Shape "+b+" into small flat cakes and pan-fry them "+at+"; turn carefully and add "+sides+".":
+    "Heat a pan "+at+", fry "+b+" in manageable batches, turn or stir while browning, and add "+sides+".";break;
+  case "bake":
+   action=p==="liquid"?"Put "+b+" in a suitable covered oven-safe vessel "+at+" and bake it as a contained dish with "+sides+".":
+    p==="dough"?"Spread or shape "+b+" in a baking pan "+at+". Bake until a crust develops, then finish with "+sides+".":
+    "Arrange "+b+" with "+sides+" in a baking dish "+at+". Use enclosed heat to develop the texture.";break;
+  case "steam":
+   action=p==="liquid"?"Warm the container of "+b+" with steam "+at+" without diluting it; add "+sides+" afterward.":
+    p==="dough"?"Shape "+b+" into buns or portions, steam them above hot water "+at+", and let them puff before adding "+sides+".":
+    "Place "+b+" above steaming liquid "+at+". Steam or rehydrate it, then fold in "+sides+".";break;
+  case "grill":
+   action=p==="liquid"?"Grill suitable solid ingredients from "+sides+" separately "+at+", then add them to "+b+" in its vessel.":
+    p==="dough"?"Shape "+b+" into sturdy flatbreads, grill them "+at+", then finish with "+sides+".":
+    "Lay "+b+" on a grate "+at+". Turn it for grill marks and aroma, then finish with "+sides+".";break;
+  case "roast":
+   action=p==="liquid"?"Roast solid ingredients from "+sides+" "+at+", then fold them into "+b+" in a separate vessel.":
+    "Spread "+b+" in a roasting vessel "+at+". Use surrounding dry heat for browning and add "+sides+" as appropriate.";break;
+  case "smoke":
+   action=p==="liquid"?"Smoke solid aromatics from "+sides+" in a covered smoker "+at+", then infuse "+b+" with them.":
+    p==="dough"?"Place shaped "+b+" in a heated smoking/baking chamber "+at+"; the heat sets the dough and the smoke adds aroma.":
+    "Arrange "+b+" on a covered rack "+at+". Let smoke scent the ingredients, then finish with "+sides+".";break;
+  case "cold":
+   action=p==="liquid"?"Chill or combine "+b+" with "+sides+" in cups or a bowl "+at+". No heat is needed.":
+    p==="protein"?"Assemble already prepared, ready-to-eat "+b+" with "+sides+" "+at+"; focus on texture and presentation.":
+    "Layer, fold, mix, or press "+b+" together with "+sides+" "+at+" without using heat.";break;
+  case "fabricate":
+   action="Load "+b+" and "+sides+" into the fictional food device "+at+". Choose the texture program and inspect the result.";break;
+  default:action="Prepare "+b+" with "+sides+" "+at+" using the chosen equipment.";
+ }
+ const vessel=p==="liquid"?(d.category==="Drink"?"cups or bottles":"bowls or sealed containers"):
+  p==="dough"?"plates, baskets, or travel wrappers":"plates, bowls, or ration packs";
+ const step3="Divide "+name+" into "+qty+" "+(qty===1?"portion":"portions")+". Arrange "+(qty===1?"it":"them")+" in "+vessel+" and decide who gets served first.";
+ const touch=p==="liquid"?"an aromatic garnish or a careful pour":p==="dough"?"a glaze, dusting, or crust detail":
+  p==="fruit"?"a glossy finish or fresh garnish":p==="vegetable"?"a herb sprinkle or drizzle":"a last pinch, garnish, or personal flourish";
+ const step4=(d.cook||"The cook")+" chooses "+touch+" for "+name+". Roll the d6 to see how that final touch goes.";
+ return {profile:p,label:METHODS[method]||METHODS.simmer,notes,steps:[step1,action,step3,step4]};
+}
+window.KitchenStation={version:"0.6",METHODS,STATIONS,profile,plan};
+})();
