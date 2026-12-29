@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#382719">
-<title>The Kitchen | Cosmic Commissary Beta 0.4</title>
+<title>The Kitchen | Cosmic Commissary Beta 0.6 · Cooking Station</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="description" content="An independent tabletop cooking workshop with warm kitchen visuals, self-declared proficiency and narrative dice checks.">
 <style>
@@ -154,6 +154,10 @@ body.beta-open #kitchenPreviewGate{display:none!important}
 .preview-update-status{font-size:.77rem;color:#f4d0a0;background:#4c3020ab;border-radius:9px;padding:9px 12px;margin:0 0 13px;line-height:1.55}
 .recipe-action-help{font-size:.81rem;color:#ead6b7;background:#4b3523a8;border-left:3px solid #e5ba78;padding:11px;border-radius:7px;line-height:1.55}
 @media(max-width:580px){.portion-control button{width:48px;min-width:48px}}
+
+.cooking-guidance{margin:12px 0 14px;padding:13px;border:1px solid #b38b54;border-radius:12px;background:linear-gradient(145deg,#513623,#3e2b20);font-size:.79rem;color:#ffebce}
+.cooking-guidance strong{color:#ffe1a2;display:block;margin-bottom:7px}
+.cooking-guidance p{margin:6px 0;line-height:1.5}
 </style>
 </head>
 <body>
@@ -214,7 +218,7 @@ form.addEventListener('submit',async e=>{
         <path d="M19 163h322" stroke="#d8af78" stroke-width="8" stroke-linecap="round"/>
         <path d="M45 37l6-12 6 12 12 6-12 6-6 12-6-12-12-6zM300 20l4-8 4 8 9 4-9 4-4 9-4-9-9-4z" fill="#efc587" opacity=".65"/>
       </svg>
-    </div><div class="beta-pill"><span class="beta-dot"></span> PERSONAL KITCHEN BETA 0.2</div>
+    </div><div class="beta-pill"><span class="beta-dot"></span> PERSONAL KITCHEN BETA 0.6</div>
   </div>
   <div class="strip">
     <p><strong>Independent kitchen preview.</strong> This beta does not change the live Commissary. Your recipes stay in this browser, and cooking outcomes are storytelling suggestions.</p>
@@ -241,7 +245,7 @@ form.addEventListener('submit',async e=>{
  <div class="tip" id="portionHelp">1–20 portions. The number in the preview changes as you edit it.</div></div>
           <div class="field full"><label for="mainIngredient">Main ingredient</label><input id="mainIngredient" maxlength="100" placeholder="e.g. shelf-stable noodles" required></div>
           <div class="field full"><label for="extras">Additional ingredients (separate with commas)</label><textarea id="extras" maxlength="500" rows="2" placeholder="e.g. nebula peppers, broth paste, crunchy fungus"></textarea></div>
-          <div class="field"><label for="method">Preparation method</label><select id="method"><option value="simmer">Simmer / steep</option><option value="pan">Sear / pan-fry</option><option value="bake">Bake</option><option value="steam">Steam / rehydrate</option><option value="grill">Grill / roast</option><option value="cold">Cold assemble</option><option value="fabricate">Fabricator / synth-cook</option></select></div>
+          <div class="field"><label for="method">Preparation method</label><select id="method"><option value="simmer">Simmer / steep</option><option value="boil">Boil</option><option value="pan">Fry / pan-fry</option><option value="bake">Bake</option><option value="steam">Steam / rehydrate</option><option value="grill">Grill / open flame</option><option value="roast">Roast</option><option value="smoke">Smoke / slow-smoke</option><option value="cold">Cold assemble</option><option value="fabricate">Fabricator / synth-cook</option></select></div>
           <div class="field"><label for="equipment">Cooking location</label><select id="equipment"><option>Home kitchen</option><option>Inn or restaurant kitchen</option><option>Tavern hearth</option><option>Outdoor campfire</option><option>Portable field stove</option><option>Ship galley</option><option>Station commissary</option><option>Field ration heater</option><option>Food fabricator</option></select></div>
           <div class="field"><label for="cookName">Who's cooking?</label><input id="cookName" maxlength="60" placeholder="Character name (optional)"></div>
           <div class="field"><label for="mood">The occasion</label><select id="mood"><option>Ordinary day</option><option>Homesick</option><option>Celebration</option><option>After a hard mission</option><option>Feeding the crew</option><option>First attempt</option><option>Cooking for someone special</option></select></div>
@@ -304,6 +308,7 @@ form.addEventListener('submit',async e=>{
   </div>
 </main>
 <footer><strong class="privacy">Personal Kitchen Beta.</strong> Not connected to Hellborn Studio, Nexus Portals, or the live Cosmic Commissary. Proficiency is self-reported; dice outcomes are narrative prompts only. Your GM decides what becomes campaign canon.</footer>
+<script src="kitchen-station.js?v=0.6"></script>
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
@@ -314,7 +319,7 @@ const STARTERS=[
  {name:'Copper Skillet Hash',category:'Field Meal',servings:3,base:'root-vegetable cubes',extras:'smoked protein strips, galley herbs, red peppers',method:'pan',equipment:'Portable field stove',cook:'',mood:'Feeding the crew',memory:''},
  {name:'Market Day Steam Buns',category:'Street Food',servings:4,base:'fermented dough',extras:'savory mushroom filling, crunchy greens, spice glaze',method:'steam',equipment:'Inn or restaurant kitchen',cook:'',mood:'Celebration',memory:''},
  {name:'Golden-Crust Cocoa Squares',category:'Dessert',servings:6,base:'cocoa batter',extras:'crushed sweet ration biscuits, berry syrup, salt flakes',method:'bake',equipment:'Home kitchen',cook:'',mood:'Cooking for someone special',memory:''},
- {name:'Campfire Herb Skewers',category:'Field Meal',servings:2,base:'vegetable-and-protein skewers',extras:'smoky marinade, crisp root wedges, herb oil',method:'grill',equipment:'Campfire',cook:'',mood:'First attempt',memory:''},
+ {name:'Campfire Herb Skewers',category:'Field Meal',servings:2,base:'vegetable-and-protein skewers',extras:'smoky marinade, crisp root wedges, herb oil',method:'grill',equipment:'Outdoor campfire',cook:'',mood:'First attempt',memory:''},
  {name:'Traveler’s Rehydration Stew',category:'Custom Ration',servings:2,base:'dehydrated stew base',extras:'hot water, dried greens, seasoning paste',method:'steam',equipment:'Field ration heater',cook:'',mood:'Homesick',memory:''},
  {name:'Synth-Chow Deluxe',category:'Custom Ration',servings:1,base:'fabricator nutrient base',extras:'flavor cartridge, crunchy topping, aromatic herbs',method:'fabricate',equipment:'Food fabricator',cook:'',mood:'Ordinary day',memory:''},
  {name:'Citrus Garden Cooler',category:'Drink',servings:2,base:'chilled citrus infusion',extras:'crushed ice, mint leaves, sparkling water',method:'cold',equipment:'Home kitchen',cook:'',mood:'Celebration',memory:''}
@@ -360,6 +365,12 @@ const METHODS={
  fabricate:{label:'Fabricator / synth-cook',steps:d=>[prepPlan(d),
   'Working '+cookingPlace(d)+', load '+d.base+' and the supporting flavors into the fictional food device. Choose a texture program and inspect the synthesized or heated result.',servePlan(d),finishPlan(d)]}
 };
+// Preserve the previous generator as a fallback if the station asset fails to load.
+if(window.KitchenStation?.METHODS){
+ for(const [id,label] of Object.entries(window.KitchenStation.METHODS)){
+  METHODS[id]={label,steps:d=>window.KitchenStation.plan(d).steps};
+ }
+}
 const LABELS={prep:'Prep & Ingredients',cook:'Cook or Combine',serve:'Serve or Package'};
 const FINISHES={
  1:['Imperfect finish','The last touch goes sideways. A rough edge, uneven seasoning, or stray scorch mark makes the meal unmistakably homemade.'],
@@ -514,6 +525,13 @@ function renderRecipe(){
  const ingredients=element('div','ingredients');
  for(const v of [d.base,...d.extras])ingredients.appendChild(element('span','ingredient',v));
  box.appendChild(ingredients);
+ const kitchenNotes=window.KitchenStation?.plan(d).notes||[];
+ if(kitchenNotes.length){
+  const notice=element('div','cooking-guidance');
+  notice.appendChild(element('strong','','Kitchen guidance'));
+  kitchenNotes.forEach(msg=>notice.appendChild(element('p','',msg)));
+  box.appendChild(notice);
+ }
  const list=element('ol','directions');
  const stageNames=['PREP · d20','COOK · d20','SERVE · d20','FINISH · d6'];
  state.steps.forEach((step,i)=>{
@@ -597,7 +615,7 @@ function renderVerdict(){
  if(d.memory)memory.appendChild(element('div','memory-card','“'+d.memory+'”'));
 }
 function renderAll(){renderRecipe();renderRolls();renderVerdict();}
-function report(){if(!state)return 'No dish generated yet.';const d=state.dish,r=state.rolls;let s=['THE COSMIC COMMISSARY / KITCHEN REPORT','Preview-only beta • Suggested roleplay flavor, no gameplay modifiers','',d.name.toUpperCase(),'Category: '+d.category,'Cook: '+(d.cook||'Unnamed cook'),'Training: '+skillLabel()+(d.skillName?' ('+d.skillName+')':''),'Occasion: '+d.mood,'Preparation: '+(METHODS[d.method]?.label||d.method),'Location: '+d.equipment,'Servings: '+d.servings,'Ingredients: '+[d.base,...d.extras].join(', '),'','PREPARATION'];state.steps.forEach((step,i)=>s.push((i+1)+'. '+step));s.push('','DICE RESULTS / NO NUMERIC BONUSES');for(const kind of ['prep','cook','serve']){const n=r[kind];s.push(LABELS[kind]+': '+(n??'Not rolled')+(Number.isInteger(n)?' / 20'+((state.diceDetails?.[kind]||[]).length===2?' (advantage: '+state.diceDetails[kind].join(' and ')+', kept '+n+')':'')+' · '+QUALITY[rating(n)][0]+'. '+stageStory(kind,n,d) :''));}const values=[r.prep,r.cook,r.serve];if(values.every(Number.isInteger)){const mid=values.slice().sort((a,b)=>a-b)[1];s.push('Overall quality (middle of the three d20 rolls): '+mid+' / 20, '+QUALITY[rating(mid)][0]+'. '+QUALITY[rating(mid)][1]);}s.push('Finishing d6: '+(r.finish??'Not rolled')+(Number.isInteger(r.finish)?' / 6 · '+FINISHES[r.finish][0]+'. '+finishStory(r.finish,d):''));if(d.memory)s.push('','PERSONAL MEMORY',d.memory);s.push('','GM approval required for campaign canon. No gameplay bonuses or penalties are assumed.');return s.join('\n');}
+function report(){if(!state)return 'No dish generated yet.';const d=state.dish,r=state.rolls;let s=['THE COSMIC COMMISSARY / KITCHEN REPORT','Preview-only beta • Suggested roleplay flavor, no gameplay modifiers','',d.name.toUpperCase(),'Category: '+d.category,'Cook: '+(d.cook||'Unnamed cook'),'Training: '+skillLabel()+(d.skillName?' ('+d.skillName+')':''),'Occasion: '+d.mood,'Preparation: '+(METHODS[d.method]?.label||d.method),'Location: '+d.equipment,'Servings: '+d.servings,'Ingredients: '+[d.base,...d.extras].join(', '),'','PREPARATION'];state.steps.forEach((step,i)=>s.push((i+1)+'. '+step));const kitchenNotes=window.KitchenStation?.plan(d).notes||[];if(kitchenNotes.length)s.push('','KITCHEN GUIDANCE',...kitchenNotes);s.push('','DICE RESULTS / NO NUMERIC BONUSES');for(const kind of ['prep','cook','serve']){const n=r[kind];s.push(LABELS[kind]+': '+(n??'Not rolled')+(Number.isInteger(n)?' / 20'+((state.diceDetails?.[kind]||[]).length===2?' (advantage: '+state.diceDetails[kind].join(' and ')+', kept '+n+')':'')+' · '+QUALITY[rating(n)][0]+'. '+stageStory(kind,n,d) :''));}const values=[r.prep,r.cook,r.serve];if(values.every(Number.isInteger)){const mid=values.slice().sort((a,b)=>a-b)[1];s.push('Overall quality (middle of the three d20 rolls): '+mid+' / 20, '+QUALITY[rating(mid)][0]+'. '+QUALITY[rating(mid)][1]);}s.push('Finishing d6: '+(r.finish??'Not rolled')+(Number.isInteger(r.finish)?' / 6 · '+FINISHES[r.finish][0]+'. '+finishStory(r.finish,d):''));if(d.memory)s.push('','PERSONAL MEMORY',d.memory);s.push('','GM approval required for campaign canon. No gameplay bonuses or penalties are assumed.');return s.join('\n');}
 function download(name,content,type){const file=new Blob([content],{type});const url=URL.createObjectURL(file),link=document.createElement('a');link.href=url;link.download=name;document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);}
 function slug(str){return String(str||'meal').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,45)||'meal';}
 async function copyReport(){const s=report();try{await navigator.clipboard.writeText(s);showStatus('kitchenStatus','Kitchen report copied.');}catch(e){const t=document.createElement('textarea');t.value=s;t.style.position='fixed';t.style.left='-9999px';document.body.appendChild(t);t.select();let ok=false;try{ok=document.execCommand('copy');}catch(e){}t.remove();showStatus('kitchenStatus',ok?'Kitchen report copied.':'Clipboard blocked; use Download .txt instead.');}}
@@ -648,7 +666,7 @@ $('importNotebookBtn').addEventListener('click',()=>$('importNotebook').click())
 $('importNotebook').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;try{const found=validateImport(JSON.parse(await file.text()));if(saves.length&&found.length&&!window.confirm('Merge '+found.length+' imported dishes into this notebook?'))return;const ids=new Set(saves.map(x=>x.id));for(const dish of found){if(!ids.has(dish.id)){saves.push(dish);ids.add(dish.id);}}saves=saves.slice(0,100);persist();renderSaves();showStatus('notebookStatus','Imported '+found.length+' compatible dish records.');}catch(err){showStatus('notebookStatus','Import failed: '+err.message);}finally{e.target.value='';}});
 STARTERS.forEach((s,i)=>{const option=element('option','',s.name);option.value=String(i);$('starter').appendChild(option)});
 loadSaves();renderSaves();pickStarter(0);showStatus('formStatus','Start with a recipe or customize one. This beta is separate from the live Commissary.');
-window.KitchenBeta={getCurrent:()=>structuredClone(state),getReport:report,getSavedCount:()=>saves.length,roll:putRoll,create:createRecipe,version:'0.4'};
+window.KitchenBeta={getCurrent:()=>structuredClone(state),getReport:report,getSavedCount:()=>saves.length,roll:putRoll,create:createRecipe,version:'0.6'};
 })();
 </script>
 </body>
