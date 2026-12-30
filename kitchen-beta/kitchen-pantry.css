@@ -1,0 +1,45 @@
+/* Cosmic Commissary Kitchen Pantry v0.7 · warm hearth, mobile-first */
+#pantry{margin-top:18px}
+#pantry .pantry-intro{font-size:.83rem;line-height:1.58;color:var(--muted);margin:0 0 13px}
+#pantry .pantry-search{margin-bottom:12px}
+#pantry .pantry-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:11px}
+#pantry .pantry-filters .pantry-filter-wide{grid-column:1/-1}
+#pantry .pantry-filter label,#pantry .pantry-custom-grid label{display:block;margin:0 0 5px;color:#f2d3a5;font-size:.77rem;font-weight:750}
+#pantry input,#pantry select,#pantry textarea{background:#2a1b13;border-color:#a47c53;color:#fff0d4}
+#pantry input::placeholder,#pantry textarea::placeholder{color:#c3a98a;opacity:1}
+#pantry input:focus-visible,#pantry select:focus-visible,#pantry textarea:focus-visible,#pantry button:focus-visible,#pantry summary:focus-visible{outline:3px solid #ffd086;outline-offset:3px}
+#pantry .pantry-tool-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:10px 0}
+#pantry .pantry-own-label{display:flex;align-items:center;gap:7px;margin:0;cursor:pointer;color:#f6dcb2;font-size:.81rem}
+#pantry .pantry-own-label input{width:18px;height:18px;min-height:18px;accent-color:#e6ae6f}
+#pantry .pantry-tool-row button{padding:8px 11px;font-size:.8rem}
+#pantry .pantry-count{margin:14px 0 10px;font-size:.81rem;color:#ffdfb5}
+#pantry .pantry-list{display:grid;grid-template-columns:1fr;gap:10px}
+#pantry .pantry-ingredient{padding:12px;border-radius:13px;background:linear-gradient(130deg,#503625,#3b281d);border:1px solid #9c7654}
+#pantry .pantry-item-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap}
+#pantry .pantry-item-name{font:700 1rem Georgia,serif;color:#ffe3b4;overflow-wrap:anywhere}
+#pantry .pantry-mine{font-weight:850;font-size:.61rem;letter-spacing:.07em;background:#5b4432;border:1px solid #c89b64;border-radius:999px;padding:4px 7px;color:#ffebc6}
+#pantry .pantry-item-desc{font-size:.82rem;margin:6px 0 9px;color:#f0dbc0;line-height:1.5}
+#pantry .pantry-chips{display:flex;flex-wrap:wrap;gap:5px}
+#pantry .pantry-chip{font-size:.69rem;color:#ffdfaf;padding:4px 7px;background:#332216;border:1px solid #836143;border-radius:7px}
+#pantry .pantry-origin{font-size:.74rem;color:#e4c9a5;margin:8px 0 0}
+#pantry .pantry-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px}
+#pantry .pantry-actions button{padding:8px 10px;font-size:.76rem;border-radius:9px;min-height:39px}
+#pantry .pantry-empty{padding:20px 10px;text-align:center;color:var(--muted);font-size:.82rem}
+#pantry #pantryMore{width:100%;margin-top:10px}
+#pantry .pantry-custom{margin:15px 0 0;border:1px solid #ae8153;border-radius:13px;background:rgba(54,33,20,.6);padding:10px 12px}
+#pantry .pantry-custom summary{cursor:pointer;font-weight:850;color:#ffe2ad;padding:5px 0}
+#pantry .pantry-custom p{font-size:.79rem;color:#edd2b0;line-height:1.55}
+#pantry .pantry-custom-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin:12px 0}
+#pantry .pantry-field-full{grid-column:1/-1}
+#pantry .pantry-custom button{width:100%;margin-top:5px}
+#pantry .pantry-backups{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 8px}
+#pantry .pantry-backups button{padding:9px 11px;font-size:.78rem;flex:1}
+#pantry .pantry-status{font-size:.79rem;line-height:1.54;padding:10px;border:1px solid #8d6b47;border-radius:9px;background:#36251a;color:#ffdfb8;margin:11px 0 0;overflow-wrap:anywhere}
+#pantry .pantry-footnote{font-size:.72rem;color:#d8ba94;line-height:1.48;margin:6px 0 0}
+.pantry-recipe-profile{margin:12px 0;padding:9px 12px;border:1px solid #a97c52;border-radius:10px;background:#483020}
+.pantry-recipe-profile summary{cursor:pointer;color:#ffe2ae;font-weight:750;font-size:.82rem}
+.pantry-recipe-profile ul{padding-left:18px;margin:8px 0 3px;color:#f4d6b2;font-size:.79rem;line-height:1.6}
+.pantry-recipe-profile li{margin-bottom:3px}
+@media(min-width:1140px){#pantry .pantry-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:500px){#pantry .pantry-filters,#pantry .pantry-custom-grid{grid-template-columns:1fr}#pantry .pantry-filter-wide,#pantry .pantry-field-full{grid-column:auto}#pantry .pantry-actions{flex-direction:column}#pantry .pantry-actions button{width:100%}#pantry .pantry-backups{flex-direction:column}#pantry .pantry-backups button{width:100%}}
+@media print{#pantry{display:none!important}}
