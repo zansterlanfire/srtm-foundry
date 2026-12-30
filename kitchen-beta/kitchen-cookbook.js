@@ -1,0 +1,78 @@
+/* The Cosmic Commissary Kitchen · Character Cookbook utilities v0.9.
+   Local-only records, compatible with original v1 saved meals. */
+(()=>{
+'use strict';
+const LIMIT=250;
+const tidy=s=>String(s||'').toLocaleLowerCase().trim().replace(/\s+/g,' ');
+const recipeKey=d=>tidy(d?.cook||'')+'\u241e'+tidy(d?.name||'');
+const validRoll=(n,max)=>Number.isInteger(n)&&n>=1&&n<=max?n:null;
+function normalize(item){
+ if(!item||typeof item!=='object'||typeof item.id!=='string'||!item.id||item.id.length>100||!item.dish||typeof item.dish!=='object'||typeof item.dish.name!=='string'||typeof item.dish.base!=='string'||!Array.isArray(item.steps)||item.steps.length!==4||!item.rolls||typeof item.rolls!=='object')return null;
+ const d=item.dish;
+ if(!d.name.trim()||!d.base.trim())return null;
+ const dish={...d,
+  name:d.name.slice(0,90),base:d.base.slice(0,100),
+  cook:String(d.cook||'').slice(0,60),
+  category:String(d.category||'Field Meal').slice(0,70),
+  mood:String(d.mood||'Ordinary day').slice(0,80),
+  memory:String(d.memory||'').slice(0,400),
+  method:String(d.method||'simmer').slice(0,50),
+  equipment:String(d.equipment||'Home kitchen').slice(0,80),
+  servings:Math.max(1,Math.min(20,Math.floor(Number(d.servings)||1))),
+  extras:Array.isArray(d.extras)?d.extras.slice(0,12).map(v=>String(v).slice(0,95)):String(d.extras||'').split(',').map(x=>x.trim()).filter(Boolean).slice(0,12),
+  training:['none','proficient','expert'].includes(d.training)?d.training:'none',
+  skillName:String(d.skillName||'').slice(0,80)
+ };
+ const rolls={prep:validRoll(item.rolls.prep,20),cook:validRoll(item.rolls.cook,20),serve:validRoll(item.rolls.serve,20),finish:validRoll(item.rolls.finish,6)};
+ const attempts={},diceDetails={};
+ for(const kind of ['prep','cook','serve','finish']){
+  attempts[kind]=Math.max(0,Math.min(500,Number.isInteger(item.attempts?.[kind])?item.attempts[kind]:0));
+  const max=kind==='finish'?6:20;
+  diceDetails[kind]=Array.isArray(item.diceDetails?.[kind])?item.diceDetails[kind].slice(0,2).map(v=>validRoll(v,max)).filter(Number.isInteger):[];
+ }
+ const stamp=new Date(item.created);
+ return {id:item.id,created:Number.isFinite(stamp.valueOf())?stamp.toISOString():new Date().toISOString(),dish,steps:item.steps.map(v=>String(v).slice(0,800)),rolls,diceDetails,attempts,favorite:item.favorite===true};
+}
+function hasRolled(item){return ['prep','cook','serve','finish'].some(k=>Number.isInteger(item?.rolls?.[k]))}
+function quality(item){
+ const r=item?.rolls||{};
+ const values=[r.prep,r.cook,r.serve].filter(Number.isInteger);
+ if(values.length<3)return hasRolled(item)?'In progress':'Recipe only';
+ const median=values.sort((a,b)=>a-b)[1];
+ return median===20?'Exceptional':median>=16?'Excellent':median>=11?'Tasty':median>=6?'Edible':median>=2?'Rough':'Catastrophic';
+}
+function group(records,filters={}){
+ const index=new Map();
+ for(const entry of records){
+  if(!entry?.dish?.name)continue;
+  const key=recipeKey(entry.dish);
+  if(!index.has(key))index.set(key,{key,name:entry.dish.name,cook:entry.dish.cook||'Unnamed cook',category:entry.dish.category,entries:[],favorite:false,attemptCount:0,memoryCount:0,lastSaved:entry.created});
+  const g=index.get(key);g.entries.push(entry);g.favorite ||=entry.favorite===true;
+  if(hasRolled(entry))g.attemptCount++;
+  if(entry.dish.memory?.trim())g.memoryCount++;
+  if(String(entry.created)>String(g.lastSaved))g.lastSaved=entry.created;
+ }
+ const search=tidy(filters.search),cook=tidy(filters.cook);
+ return [...index.values()].filter(g=>{
+  if(filters.favoritesOnly&&!g.favorite)return false;
+  if(cook&&tidy(g.cook)!==cook)return false;
+  if(search){
+   const content=[g.name,g.cook,g.category,...g.entries.flatMap(e=>[e.dish.base,e.dish.memory,e.dish.mood,...(e.dish.extras||[])])].join(' ');
+   if(!tidy(content).includes(search))return false;
+  }
+  return true;
+ }).map(g=>({...g,entries:g.entries.slice().sort((a,b)=>String(b.created).localeCompare(String(a.created)))}))
+ .sort((a,b)=>Number(b.favorite)-Number(a.favorite)||String(b.lastSaved).localeCompare(String(a.lastSaved))||a.name.localeCompare(b.name));
+}
+function getCooks(records){return [...new Set(records.map(r=>r?.dish?.cook?.trim()||'Unnamed cook'))].sort((a,b)=>a.localeCompare(b));}
+function validateBackup(payload){
+ if(!payload||payload.app!=='cosmic-commissary-kitchen'||![1,2].includes(payload.version)||!Array.isArray(payload.dishes))throw Error('This is not a compatible Kitchen notebook backup.');
+ const found=[],seen=new Set();
+ for(const entry of payload.dishes.slice(0,LIMIT)){
+  const safe=normalize(entry);
+  if(!safe||seen.has(safe.id))continue;seen.add(safe.id);found.push(safe);
+ }
+ return found;
+}
+window.KitchenCookbook={version:'0.9',LIMIT,normalize,recipeKey,hasRolled,quality,group,getCooks,validateBackup};
+})();
