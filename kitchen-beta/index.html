@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#382719">
-<title>The Kitchen | Cosmic Commissary Beta 0.7 · Ingredient Pantry</title>
+<title>The Kitchen | Cosmic Commissary Beta 0.8 · Cooking Stories</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="description" content="An independent tabletop cooking workshop with warm kitchen visuals, self-declared proficiency and narrative dice checks.">
 <style>
@@ -160,6 +160,7 @@ body.beta-open #kitchenPreviewGate{display:none!important}
 .cooking-guidance p{margin:6px 0;line-height:1.5}
 </style>
 <link rel="stylesheet" href="kitchen-pantry.css?v=0.7">
+<link rel="stylesheet" href="kitchen-descriptions.css?v=0.8">
 </head>
 <body>
 <section id="kitchenPreviewGate" aria-labelledby="kitchenGateTitle">
@@ -219,11 +220,11 @@ form.addEventListener('submit',async e=>{
         <path d="M19 163h322" stroke="#d8af78" stroke-width="8" stroke-linecap="round"/>
         <path d="M45 37l6-12 6 12 12 6-12 6-6 12-6-12-12-6zM300 20l4-8 4 8 9 4-9 4-4 9-4-9-9-4z" fill="#efc587" opacity=".65"/>
       </svg>
-    </div><div class="beta-pill"><span class="beta-dot"></span> PERSONAL KITCHEN BETA 0.7</div>
+    </div><div class="beta-pill"><span class="beta-dot"></span> PERSONAL KITCHEN BETA 0.8</div>
   </div>
   <div class="strip">
     <p><strong>Independent kitchen preview.</strong> This beta does not change the live Commissary. Your recipes stay in this browser, and cooking outcomes are storytelling suggestions.</p>
-    <nav class="subnav" aria-label="Kitchen sections"><a href="#recipeForm">Create</a><a href="#pantry">Pantry</a><a href="#recipePreview">Prepare</a><a href="#cookStation">Cook & Roll</a><a href="#notebook">Notebook</a></nav>
+    <nav class="subnav" aria-label="Kitchen sections"><a href="#recipeForm">Create</a><a href="#pantry">Pantry</a><a href="#recipePreview">Prepare</a><a href="#cookStation">Cook & Roll</a><a href="#descriptionWorkshop">Stories</a><a href="#notebook">Notebook</a></nav>
   </div>
 </header>
 <main class="layout">
@@ -391,9 +392,46 @@ form.addEventListener('submit',async e=>{
       <p class="stage-story finish-story" id="storyFinish" hidden aria-live="polite"></p>
       <div class="button-row"><button type="button" id="rollAll" class="primary">Roll entire cooking session</button><button type="button" id="resetDice" class="quiet">Clear rolls</button></div>
       <div class="results" id="resultCard" aria-live="polite"><div class="result-header"><h3>Kitchen Verdict</h3><span class="pill" id="resultBadge">AWAITING THE CHEF</span></div><div id="verdictText" class="result-desc">Generate a dish, then roll the dice. The result will describe the meal and any memorable mishaps.</div><div id="resultExtra" class="result-details"></div><div id="memoryOutput"></div></div>
+      <details id="sensoryPanel" class="sensory-panel" hidden>
+        <summary>Explore aromas, flavors, textures, mishaps &amp; reactions</summary>
+        <p class="sensory-intro">Each description follows a cooking roll. Expand this panel for the individual sensory details. Descriptions are narrative only.</p>
+        <div id="sensoryNotes" class="sensory-summary"></div>
+      </details>
       <details class="dice-key"><summary>What do the dice mean?</summary><p><code>d20</code>: 1 = spectacular mishap, 2–5 = rough, 6–10 = edible, 11–15 = tasty, 16–19 = excellent, 20 = exceptional. Each step has its own outcome.</p><p>The median (the middle raw d20 value) determines the meal's overall quality, so <strong>no numbers are added together</strong>.</p><p><code>d6</code>: 1 = imperfect finish, 2 = unexpected texture, 3 = rustic charm, 4 = nicely balanced, 5 = beautiful presentation, 6 = signature flourish. No mechanical buffs, penalties, or skill checks required.</p><p>Any effect beyond the story is the GM's decision.</p></details>
       <div class="button-row"><button type="button" id="copyReport" class="secondary">Copy full kitchen report</button><button type="button" id="downloadReport" class="quiet">Download .txt</button><button type="button" id="printReport" class="quiet">Print / Save PDF</button></div>
       <p id="kitchenStatus" class="status" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="card" id="descriptionWorkshop" aria-labelledby="descriptionWorkshopTitle">
+      <div class="section-head">
+        <div><h2 id="descriptionWorkshopTitle">Custom Description Workshop</h2>
+          <p class="hint">Write your own smells, tastes, textures, appearances, cooking mishaps, and character reactions.</p>
+        </div>
+        <span class="stage-number">05 / STORIES</span>
+      </div>
+      <p class="description-help">Custom descriptions take priority whenever their stage, type and dice outcome match. Select <strong>Any stage</strong> or <strong>Any result</strong> to reuse a description more broadly. The roll results never change.</p>
+      <form id="descriptionForm" autocomplete="off">
+        <div class="description-grid">
+          <div><label for="descriptionFacet">What does it describe?</label><select id="descriptionFacet" required><option value="">Choose description type</option></select></div>
+          <div><label for="descriptionStage">Cooking stage</label><select id="descriptionStage" required><option value="">Choose stage</option></select></div>
+          <div class="wide"><label for="descriptionOutcome">When should it happen?</label><select id="descriptionOutcome" required><option value="">Choose dice outcome</option></select></div>
+          <div class="wide"><label for="descriptionText">Your description</label>
+            <textarea id="descriptionText" minlength="8" maxlength="280" rows="3" required placeholder="The scent of {ingredient} fills the room as {cook} smiles."></textarea>
+          </div>
+        </div>
+        <p class="description-key">Optional placeholders: <code>{dish}</code>, <code>{cook}</code>, <code>{ingredient}</code>, <code>{extra}</code>, <code>{method}</code>, <code>{equipment}</code>.</p>
+        <div id="descriptionPreview" class="description-preview">Example: {cook} notices a spicy aroma rising from {ingredient}.</div>
+        <button type="submit" class="primary">Add custom description</button>
+      </form>
+      <div class="description-controls">
+        <button id="descriptionExport" type="button" class="secondary">Export descriptions</button>
+        <button id="descriptionImportBtn" type="button" class="quiet">Import descriptions</button>
+        <input id="descriptionImportFile" type="file" accept=".json,application/json" hidden aria-label="Choose custom description backup">
+      </div>
+      <p id="descriptionCount" class="description-counter"></p>
+      <div id="descriptionList" class="description-list"></div>
+      <p id="descriptionStatus" role="status" aria-live="polite" class="description-status"></p>
+      <p class="description-help">Saved in this browser only. Export a JSON backup before switching devices or clearing browser data. Your recipe notebook remains separate.</p>
     </section>
     <section class="card notebook" id="notebook" aria-labelledby="notebookTitle">
       <div class="section-head"><div><h2 id="notebookTitle">My Kitchen Notebook</h2><p class="hint">Save the dish, rolls, and character memory on this device. No campaign is changed.</p></div><span class="stage-number">04 / KEEP</span></div>
@@ -406,6 +444,7 @@ form.addEventListener('submit',async e=>{
 <footer><strong class="privacy">Personal Kitchen Beta.</strong> Not connected to Hellborn Studio, Nexus Portals, or the live Cosmic Commissary. Proficiency is self-reported; dice outcomes are narrative prompts only. Your GM decides what becomes campaign canon.</footer>
 <script src="kitchen-station.js?v=0.7"></script>
 <script src="kitchen-pantry.js?v=0.7"></script>
+<script src="kitchen-descriptions.js?v=0.8"></script>
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
@@ -652,6 +691,32 @@ function renderRecipe(){
  box.appendChild(element('p','description-note','These are roleplay cues for your character, not ingredient measurements or a real-life recipe. The dice decide how well each stage goes. For real cooking, follow appropriate food-safety directions.'));
 }
 
+function richStageStory(kind,n,d){
+ const story=kind==='finish'?finishStory(n,d):stageStory(kind,n,d);
+ const sensory=window.KitchenDescriptions?.stageText?.(kind,n,d)||'';
+ return (story+' '+sensory).trim();
+}
+function renderSensoryNotes(rolls,d){
+ const area=$('sensoryNotes'),panel=$('sensoryPanel');area.replaceChildren();
+ let count=0;
+ const labels={prep:'Preparation · d20',cook:'Cooking · d20',serve:'Serving · d20',finish:'Finishing · d6'};
+ for(const kind of ['prep','cook','serve','finish']){
+  const n=rolls?.[kind];
+  if(!Number.isInteger(n))continue;
+  const details=window.KitchenDescriptions?.detailsFor?.(kind,n,d)||[];
+  if(!details.length)continue;
+  const card=element('div','sensory-stage');
+  card.appendChild(element('strong','',labels[kind]+' · '+n));
+  for(const detail of details){
+   const line=element('div','sensory-detail'+(detail.custom?' custom':''));
+   line.appendChild(element('span','sensory-facet',detail.facet));
+   line.appendChild(element('span','sensory-copy',detail.text));
+   card.appendChild(line);
+  }
+  area.appendChild(card);count++;
+ }
+ panel.hidden=count===0;
+}
 function renderRolls(){
  const manual=diceChoice==='real',digital=diceChoice==='digital';
  for(const kind of ['prep','cook','serve','finish']){
@@ -659,7 +724,7 @@ function renderRolls(){
   const id=kind[0].toUpperCase()+kind.slice(1),dice=state?.diceDetails?.[kind]||[];
   text($('value'+id),n??'?');
   const story=$('story'+id);
-  if(story){story.hidden=!Number.isInteger(n);text(story,Number.isInteger(n)?(kind==='finish'?finishStory(n,state.dish):stageStory(kind,n,state.dish)):'');}
+  if(story){story.hidden=!Number.isInteger(n); text(story,Number.isInteger(n)?richStageStory(kind,n,state.dish):'');}
   if(kind!=='finish'){
    const rolling=n===null||n===undefined?'Not rolled':QUALITY[rating(n)][0]+(dice.length===2?' · 2d20: '+dice.join(', ')+' → '+n:'')+(state.attempts?.[kind]>1?' · attempt '+state.attempts[kind]:'');
    text($('quality'+id),rolling);
@@ -687,6 +752,7 @@ function renderRolls(){
 function renderVerdict(){
  const badge=$('resultBadge'),verdict=$('verdictText'),extra=$('resultExtra'),memory=$('memoryOutput');
  extra.replaceChildren();memory.replaceChildren();
+ if(!state){$('sensoryPanel').hidden=true;$('sensoryNotes').replaceChildren();}
  if(!state){badge.textContent='AWAITING THE CHEF';verdict.textContent='Create a dish, then choose your dice.';return;}
  const d=state.dish,rolls=state.rolls;
  const completed=['prep','cook','serve'].filter(k=>Number.isInteger(rolls[k]));
@@ -706,7 +772,7 @@ function renderVerdict(){
   const roll=rolls[kind];
   const line=element('div','');
   line.appendChild(element('strong','',LABELS[kind]+' · '+((state.diceDetails?.[kind]||[]).length===2?(state.diceDetails[kind].join(' & ')+' → '):'')+roll+' / 20: '));
-  line.appendChild(document.createTextNode(stageStory(kind,roll,d)));
+  line.appendChild(document.createTextNode(richStageStory(kind,roll,d)));
   extra.appendChild(line);
  }
  if(rolls.finish===null){
@@ -715,13 +781,14 @@ function renderVerdict(){
   const finish=FINISHES[rolls.finish];
   const line=element('div','');
   line.appendChild(element('strong','', 'Finishing touch · '+rolls.finish+' / 6: '+finish[0]+'. '));
-  line.appendChild(document.createTextNode(finishStory(rolls.finish,d)));
+  line.appendChild(document.createTextNode(richStageStory('finish',rolls.finish,d)));
   extra.appendChild(line);
  }
  if(d.memory)memory.appendChild(element('div','memory-card','“'+d.memory+'”'));
+ renderSensoryNotes(rolls,d);
 }
 function renderAll(){renderRecipe();renderRolls();renderVerdict();}
-function report(){if(!state)return 'No dish generated yet.';const d=state.dish,r=state.rolls;let s=['THE COSMIC COMMISSARY / KITCHEN REPORT','Preview-only beta • Suggested roleplay flavor, no gameplay modifiers','',d.name.toUpperCase(),'Category: '+d.category,'Cook: '+(d.cook||'Unnamed cook'),'Training: '+skillLabel()+(d.skillName?' ('+d.skillName+')':''),'Occasion: '+d.mood,'Preparation: '+(METHODS[d.method]?.label||d.method),'Location: '+d.equipment,'Servings: '+d.servings,'Ingredients: '+[d.base,...d.extras].join(', '),'','PREPARATION'];state.steps.forEach((step,i)=>s.push((i+1)+'. '+step));const kitchenNotes=window.KitchenStation?.plan(d).notes||[];if(kitchenNotes.length)s.push('','KITCHEN GUIDANCE',...kitchenNotes);const pantryNotes=window.KitchenPantry?.notesForDish(d)||[];if(pantryNotes.length)s.push('','PANTRY FLAVOR PROFILE',...pantryNotes);s.push('','DICE RESULTS / NO NUMERIC BONUSES');for(const kind of ['prep','cook','serve']){const n=r[kind];s.push(LABELS[kind]+': '+(n??'Not rolled')+(Number.isInteger(n)?' / 20'+((state.diceDetails?.[kind]||[]).length===2?' (advantage: '+state.diceDetails[kind].join(' and ')+', kept '+n+')':'')+' · '+QUALITY[rating(n)][0]+'. '+stageStory(kind,n,d) :''));}const values=[r.prep,r.cook,r.serve];if(values.every(Number.isInteger)){const mid=values.slice().sort((a,b)=>a-b)[1];s.push('Overall quality (middle of the three d20 rolls): '+mid+' / 20, '+QUALITY[rating(mid)][0]+'. '+QUALITY[rating(mid)][1]);}s.push('Finishing d6: '+(r.finish??'Not rolled')+(Number.isInteger(r.finish)?' / 6 · '+FINISHES[r.finish][0]+'. '+finishStory(r.finish,d):''));if(d.memory)s.push('','PERSONAL MEMORY',d.memory);s.push('','GM approval required for campaign canon. No gameplay bonuses or penalties are assumed.');return s.join('\n');}
+function report(){if(!state)return 'No dish generated yet.';const d=state.dish,r=state.rolls;let s=['THE COSMIC COMMISSARY / KITCHEN REPORT','Preview-only beta • Suggested roleplay flavor, no gameplay modifiers','',d.name.toUpperCase(),'Category: '+d.category,'Cook: '+(d.cook||'Unnamed cook'),'Training: '+skillLabel()+(d.skillName?' ('+d.skillName+')':''),'Occasion: '+d.mood,'Preparation: '+(METHODS[d.method]?.label||d.method),'Location: '+d.equipment,'Servings: '+d.servings,'Ingredients: '+[d.base,...d.extras].join(', '),'','PREPARATION'];state.steps.forEach((step,i)=>s.push((i+1)+'. '+step));const kitchenNotes=window.KitchenStation?.plan(d).notes||[];if(kitchenNotes.length)s.push('','KITCHEN GUIDANCE',...kitchenNotes);const pantryNotes=window.KitchenPantry?.notesForDish(d)||[];if(pantryNotes.length)s.push('','PANTRY FLAVOR PROFILE',...pantryNotes);s.push('','DICE RESULTS / NO NUMERIC BONUSES');for(const kind of ['prep','cook','serve']){const n=r[kind];s.push(LABELS[kind]+': '+(n??'Not rolled')+(Number.isInteger(n)?' / 20'+((state.diceDetails?.[kind]||[]).length===2?' (advantage: '+state.diceDetails[kind].join(' and ')+', kept '+n+')':'')+' · '+QUALITY[rating(n)][0]+'. '+richStageStory(kind,n,d) :''));}const values=[r.prep,r.cook,r.serve];if(values.every(Number.isInteger)){const mid=values.slice().sort((a,b)=>a-b)[1];s.push('Overall quality (middle of the three d20 rolls): '+mid+' / 20, '+QUALITY[rating(mid)][0]+'. '+QUALITY[rating(mid)][1]);}s.push('Finishing d6: '+(r.finish??'Not rolled')+(Number.isInteger(r.finish)?' / 6 · '+FINISHES[r.finish][0]+'. '+richStageStory('finish',r.finish,d):''));if(d.memory)s.push('','PERSONAL MEMORY',d.memory);s.push('','GM approval required for campaign canon. No gameplay bonuses or penalties are assumed.');return s.join('\n');}
 function download(name,content,type){const file=new Blob([content],{type});const url=URL.createObjectURL(file),link=document.createElement('a');link.href=url;link.download=name;document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);}
 function slug(str){return String(str||'meal').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,45)||'meal';}
 async function copyReport(){const s=report();try{await navigator.clipboard.writeText(s);showStatus('kitchenStatus','Kitchen report copied.');}catch(e){const t=document.createElement('textarea');t.value=s;t.style.position='fixed';t.style.left='-9999px';document.body.appendChild(t);t.select();let ok=false;try{ok=document.execCommand('copy');}catch(e){}t.remove();showStatus('kitchenStatus',ok?'Kitchen report copied.':'Clipboard blocked; use Download .txt instead.');}}
@@ -772,8 +839,9 @@ $('importNotebookBtn').addEventListener('click',()=>$('importNotebook').click())
 $('importNotebook').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;try{const found=validateImport(JSON.parse(await file.text()));if(saves.length&&found.length&&!window.confirm('Merge '+found.length+' imported dishes into this notebook?'))return;const ids=new Set(saves.map(x=>x.id));for(const dish of found){if(!ids.has(dish.id)){saves.push(dish);ids.add(dish.id);}}saves=saves.slice(0,100);persist();renderSaves();showStatus('notebookStatus','Imported '+found.length+' compatible dish records.');}catch(err){showStatus('notebookStatus','Import failed: '+err.message);}finally{e.target.value='';}});
 STARTERS.forEach((s,i)=>{const option=element('option','',s.name);option.value=String(i);$('starter').appendChild(option)});
 loadSaves();renderSaves();pickStarter(0);showStatus('formStatus','Start with a recipe or customize one. This beta is separate from the live Commissary.');
-window.KitchenBeta={getCurrent:()=>structuredClone(state),getReport:report,getSavedCount:()=>saves.length,roll:putRoll,create:createRecipe,version:'0.7'};
+window.KitchenBeta={getCurrent:()=>structuredClone(state),getReport:report,getSavedCount:()=>saves.length,roll:putRoll,create:createRecipe,version:'0.8',refreshStories:()=>{renderRolls();renderVerdict();}};
 })();
 </script>
+<script src="kitchen-description-ui.js?v=0.8"></script>
 </body>
 </html>
