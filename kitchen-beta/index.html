@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#382719">
-<title>The Kitchen | Cosmic Commissary Beta 0.8 · Cooking Stories</title>
+<title>The Kitchen | Cosmic Commissary Beta 0.9 · Character Cookbook</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="description" content="An independent tabletop cooking workshop with warm kitchen visuals, self-declared proficiency and narrative dice checks.">
 <style>
@@ -161,6 +161,7 @@ body.beta-open #kitchenPreviewGate{display:none!important}
 </style>
 <link rel="stylesheet" href="kitchen-pantry.css?v=0.7">
 <link rel="stylesheet" href="kitchen-descriptions.css?v=0.8">
+<link rel="stylesheet" href="kitchen-cookbook.css?v=0.9">
 </head>
 <body>
 <section id="kitchenPreviewGate" aria-labelledby="kitchenGateTitle">
@@ -220,7 +221,7 @@ form.addEventListener('submit',async e=>{
         <path d="M19 163h322" stroke="#d8af78" stroke-width="8" stroke-linecap="round"/>
         <path d="M45 37l6-12 6 12 12 6-12 6-6 12-6-12-12-6zM300 20l4-8 4 8 9 4-9 4-4 9-4-9-9-4z" fill="#efc587" opacity=".65"/>
       </svg>
-    </div><div class="beta-pill"><span class="beta-dot"></span> PERSONAL KITCHEN BETA 0.8</div>
+    </div><div class="beta-pill"><span class="beta-dot"></span> PERSONAL KITCHEN BETA 0.9</div>
   </div>
   <div class="strip">
     <p><strong>Independent kitchen preview.</strong> This beta does not change the live Commissary. Your recipes stay in this browser, and cooking outcomes are storytelling suggestions.</p>
@@ -304,6 +305,7 @@ form.addEventListener('submit',async e=>{
       <p id="pantryCount" class="pantry-count" role="status" aria-live="polite"></p>
       <div id="pantryList" class="pantry-list" aria-label="Ingredient search results"></div>
       <button type="button" id="pantryMore" class="secondary" hidden>Show more ingredients</button>
+      <button type="button" id="pantryCreateShortcut">+ Add custom pantry item</button>
       <details class="pantry-custom" id="pantryCustomDetails">
         <summary>Create your own ingredient or fictional food</summary>
         <p>Give your ingredient an identity. It can come from an ordinary town, a magical forest, or a distant star system.</p>
@@ -435,21 +437,31 @@ form.addEventListener('submit',async e=>{
       <p class="description-help">Saved in this browser only. Export a JSON backup before switching devices or clearing browser data. Your recipe notebook remains separate.</p>
     </section>
     <section class="card notebook" id="notebook" aria-labelledby="notebookTitle">
-      <div class="section-head"><div><h2 id="notebookTitle">My Kitchen Notebook</h2><p class="hint">Save the dish, rolls, and character memory on this device. No campaign is changed.</p></div><span class="stage-number">04 / KEEP</span></div>
-      <div class="button-row"><button id="saveDish" type="button" class="primary">Save current dish</button><button id="exportNotebook" type="button" class="secondary">Export notebook .json</button><button id="importNotebookBtn" type="button" class="quiet">Import notebook</button><input id="importNotebook" type="file" accept=".json,application/json" hidden></div>
+      <div class="section-head"><div><h2 id="notebookTitle">Character Cookbook</h2><p class="hint">Keep signature recipes, character cooks, repeat cooking attempts, favorite dishes, and the memories attached to them.</p></div><span class="stage-number">04 / KEEP</span></div>
+      <div class="button-row"><button id="saveDish" type="button" class="primary">Save recipe / cooking attempt</button><button id="exportNotebook" type="button" class="secondary">Export cookbook .json</button><button id="importNotebookBtn" type="button" class="quiet">Import cookbook</button><input id="importNotebook" type="file" accept=".json,application/json" hidden></div>
+      <p class="cookbook-note">You can save an unrolled recipe now and cook it later. When you save it after rolling, that becomes a new entry in its cooking history. Backups from older Kitchen Betas remain compatible.</p>
+      <div class="cookbook-tools">
+        <div><label for="cookbookSearch">Search dishes, ingredients, or memories</label><input type="search" id="cookbookSearch" maxlength="120" placeholder="Try noodles, a character, or a memory..."></div>
+        <div><label for="cookbookCookFilter">Character cook</label><select id="cookbookCookFilter"><option value="">All characters</option></select></div>
+      </div>
+      <label class="cookbook-favorite-line"><input type="checkbox" id="cookbookFavoritesOnly"> Show favorite recipes only</label>
+      <p id="cookbookOverview" class="cookbook-overview" role="status" aria-live="polite"></p>
       <p class="status" id="notebookStatus" aria-live="polite"></p>
       <div class="saved-list" id="savedList"></div>
+      <p class="cookbook-note">Saved recipes and memories stay on this device. Export a JSON backup before clearing browser data or switching devices.</p>
     </section>
   </div>
 </main>
 <footer><strong class="privacy">Personal Kitchen Beta.</strong> Not connected to Hellborn Studio, Nexus Portals, or the live Cosmic Commissary. Proficiency is self-reported; dice outcomes are narrative prompts only. Your GM decides what becomes campaign canon.</footer>
 <script src="kitchen-station.js?v=0.7"></script>
-<script src="kitchen-pantry.js?v=0.7"></script>
+<script src="kitchen-pantry.js?v=0.9"></script>
+<script src="kitchen-cookbook.js?v=0.9"></script>
 <script src="kitchen-descriptions.js?v=0.8.1"></script>
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
 const KEY='cosmic_commissary_kitchen_beta_v01';
+const NOTEBOOK_LIMIT=window.KitchenCookbook?.LIMIT||250;
 const STARTERS=[
  {name:'Hearthside Midnight Noodles',category:'Comfort Food',servings:2,base:'shelf-stable noodles',extras:'broth concentrate, sweet peppers, fried onion flakes',method:'simmer',equipment:'Home kitchen',cook:'',mood:'After a hard mission',memory:'The smell of warm broth brings back the quiet after a difficult voyage.'},
  {name:'Harvest Berry Trail Bites',category:'Trail Snack',servings:4,base:'freeze-dried nebula berries',extras:'crushed grain cakes, honey substitute, toasted seeds',method:'cold',equipment:'Inn or restaurant kitchen',cook:'',mood:'Ordinary day',memory:''},
@@ -591,7 +603,7 @@ function chooseDiceMode(choice){
  if(changed)showStatus('kitchenStatus','Dice method switched. Previously recorded results were kept.');
 }
 function showStatus(id,msg){$(id).textContent=msg;}
-function loadSaves(){try{const raw=JSON.parse(localStorage.getItem(KEY)||'[]');saves=Array.isArray(raw)?raw.filter(x=>x&&typeof x==='object'&&x.id&&x.dish).slice(0,100):[];}catch(e){saves=[];storageOK=false;}}
+function loadSaves(){try{const raw=JSON.parse(localStorage.getItem(KEY)||'[]');saves=Array.isArray(raw)?raw.slice(0,NOTEBOOK_LIMIT).map(x=>window.KitchenCookbook?.normalize(x)).filter(Boolean):[];}catch(e){saves=[];storageOK=false;}}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(saves));storageOK=true;return true;}catch(e){storageOK=false;return false;}}
 function text(node,value){node.textContent=String(value??'');return node}
 function element(tag,className,content){const n=document.createElement(tag);if(className)n.className=className;if(content!==undefined)text(n,content);return n}
@@ -793,11 +805,119 @@ function report(){if(!state)return 'No dish generated yet.';const d=state.dish,r
 function download(name,content,type){const file=new Blob([content],{type});const url=URL.createObjectURL(file),link=document.createElement('a');link.href=url;link.download=name;document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);}
 function slug(str){return String(str||'meal').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,45)||'meal';}
 async function copyReport(){const s=report();try{await navigator.clipboard.writeText(s);showStatus('kitchenStatus','Kitchen report copied.');}catch(e){const t=document.createElement('textarea');t.value=s;t.style.position='fixed';t.style.left='-9999px';document.body.appendChild(t);t.select();let ok=false;try{ok=document.execCommand('copy');}catch(e){}t.remove();showStatus('kitchenStatus',ok?'Kitchen report copied.':'Clipboard blocked; use Download .txt instead.');}}
-function saveDish(){if(!state){showStatus('notebookStatus','Create a dish first.');return;}const id='k'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);saves.unshift({id,created:new Date().toISOString(),dish:structuredClone(state.dish),steps:state.steps.slice(),rolls:{...state.rolls},diceDetails:structuredClone(state.diceDetails||{}),attempts:{...state.attempts}});saves=saves.slice(0,100);const ok=persist();renderSaves();showStatus('notebookStatus',ok?'Dish saved to this browser. Export a notebook backup when ready.':'Saved for this session only; browser storage is blocked. Export a notebook JSON backup.');}
-function renderSaves(){const host=$('savedList');host.replaceChildren();if(!saves.length){host.appendChild(element('p','empty-saved','No saved meals yet. The first homemade disaster deserves a place in the notebook.'));return;}for(const item of saves){const box=element('div','save-item'),info=element('div',''),row=element('div','button-row');info.appendChild(element('h3','',item.dish.name));info.appendChild(element('p','',item.dish.category+' · '+(item.dish.cook||'Unnamed cook')+' · '+new Date(item.created).toLocaleDateString()));const load=element('button','small-button','Load');load.type='button';load.addEventListener('click',()=>{if(state&&hasEditedState()&&!window.confirm('Load this saved dish and replace the dish currently on the workbench?'))return;state=structuredClone({dish:item.dish,steps:item.steps,rolls:item.rolls,diceDetails:item.diceDetails||{},attempts:item.attempts,created:item.created});loadForm(item.dish);renderAll();showStatus('notebookStatus','Loaded '+item.dish.name+'.');});const del=element('button','small-button danger','Delete');del.type='button';del.addEventListener('click',()=>{if(!window.confirm('Delete this saved dish from the beta notebook?'))return;saves=saves.filter(x=>x.id!==item.id);persist();renderSaves();showStatus('notebookStatus','Deleted saved dish.');});row.append(load,del);box.append(info,row);host.appendChild(box);}}
+function saveDish(){
+ if(!state){showStatus('notebookStatus','Create a recipe first.');return;}
+ const id='k'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+ const sig=window.KitchenCookbook.recipeKey(state.dish);
+ const liked=saves.some(x=>window.KitchenCookbook.recipeKey(x.dish)===sig&&x.favorite);
+ const snap=window.KitchenCookbook.normalize({
+  id,created:new Date().toISOString(),dish:structuredClone(state.dish),
+  steps:state.steps.slice(),rolls:{...state.rolls},
+  diceDetails:structuredClone(state.diceDetails||{}),
+  attempts:{...state.attempts},favorite:liked
+ });
+ if(!snap){showStatus('notebookStatus','Please give your recipe a name and a main ingredient before saving.');return;}
+ saves.unshift(snap);saves=saves.slice(0,NOTEBOOK_LIMIT);
+ const ok=persist();
+ renderSaves();
+ showStatus('notebookStatus',(window.KitchenCookbook.hasRolled(snap)?'Cooking attempt':'Recipe')+' saved '+(ok?'to this browser.':'for this session only; export a backup to preserve it.'));
+}
+function savedDate(item){
+ const d=new Date(item.created);
+ return Number.isFinite(d.valueOf())?d.toLocaleDateString():'Unknown date';
+}
+function loadSavedAttempt(item){
+ if(state&&hasEditedState()&&!window.confirm('Load this saved cooking attempt? Your current unsaved workbench will be replaced.'))return;
+ state=structuredClone({dish:item.dish,steps:item.steps,rolls:item.rolls,diceDetails:item.diceDetails||{},attempts:item.attempts,created:item.created});
+ loadForm(item.dish);$('starter').value='';renderAll();
+ showStatus('notebookStatus','Loaded '+item.dish.name+' ('+savedDate(item)+').');
+}
+function cookRecipeAgain(item){
+ if(state&&hasEditedState()&&!window.confirm('Start a fresh cooking attempt? Your unsaved workbench and dice results will be replaced.'))return;
+ loadForm(item.dish);$('starter').value='';state=null;
+ createRecipe();
+ showStatus('notebookStatus','Fresh cooking attempt ready for '+item.dish.name+'. Roll the dice, then save your new result.');
+}
+function renderSaves(){
+ const host=$('savedList'),book=window.KitchenCookbook;
+ host.replaceChildren();
+ const cookSelect=$('cookbookCookFilter'),prior=cookSelect.value;
+ const cooks=book.getCooks(saves);
+ cookSelect.replaceChildren();const all=element('option','','All characters');all.value='';cookSelect.appendChild(all);
+ for(const cook of cooks){const opt=element('option','',cook);opt.value=cook;cookSelect.appendChild(opt);}
+ cookSelect.value=cooks.includes(prior)?prior:'';
+ const groups=book.group(saves,{search:$('cookbookSearch').value,cook:cookSelect.value,favoritesOnly:$('cookbookFavoritesOnly').checked});
+ const allRecipes=book.group(saves),allAttempts=saves.filter(book.hasRolled).length;
+ $('cookbookOverview').textContent=groups.length+' of '+allRecipes.length+' recipes shown · '+allAttempts+' recorded cooking '+(allAttempts===1?'attempt':'attempts')+' · '+cooks.length+' character '+(cooks.length===1?'cook':'cooks');
+ if(!saves.length){host.appendChild(element('p','cookbook-empty','No saved recipes yet. Save the current dish, even without rolling, to begin your character cookbook.'));return;}
+ if(!groups.length){host.appendChild(element('p','cookbook-empty','No recipes match those filters. Try another character or turn off favorites-only.'));return;}
+ for(const group of groups){
+  const box=element('article','cookbook-recipe'+(group.favorite?' is-favorite':''));
+  const heading=element('div','cookbook-heading');
+  const title=element('h3','');
+  if(group.favorite)title.appendChild(element('span','cookbook-star','★'));
+  title.appendChild(document.createTextNode(group.name));heading.appendChild(title);
+  const star=element('button','secondary',group.favorite?'★ Favorited':'☆ Add favorite');
+  star.type='button';star.setAttribute('aria-pressed',String(group.favorite));
+  star.addEventListener('click',()=>{
+   const next=!group.favorite;
+   for(const x of saves)if(book.recipeKey(x.dish)===group.key)x.favorite=next;
+   const ok=persist();renderSaves();
+   showStatus('notebookStatus',(next?'Added to':'Removed from')+' favorites: '+group.name+'.'+(ok?'':' Export your cookbook; local storage is unavailable.'));
+  });heading.appendChild(star);box.appendChild(heading);
+  const latest=group.entries[0];
+  box.appendChild(element('p','cookbook-recipe-summary','Cook: '+group.cook+' · '+group.category+' · '+group.entries.length+' saved '+(group.entries.length===1?'entry':'entries')+' · '+group.attemptCount+' cooking '+(group.attemptCount===1?'attempt':'attempts')+' · '+group.memoryCount+' '+(group.memoryCount===1?'memory':'memories')+' · Last saved '+savedDate(latest)));
+  const controls=element('div','cookbook-actions');
+  const again=element('button','primary','Cook again');
+  again.type='button';again.addEventListener('click',()=>cookRecipeAgain(latest));
+  controls.appendChild(again);
+  box.appendChild(controls);
+  const history=element('details','cookbook-history');
+  history.appendChild(element('summary','', 'View saved recipes, dice rolls & memories ('+group.entries.length+')'));
+  for(const item of group.entries){
+   const entry=element('div','cookbook-entry');
+   const rolled=book.hasRolled(item);
+   entry.appendChild(element('div','cookbook-entry-title',savedDate(item)+' · '+(rolled?'Cooking attempt':'Recipe only')+' · '+book.quality(item)));
+   if(rolled){
+    const r=item.rolls,fmt=(key,max)=>Number.isInteger(r?.[key])?r[key]+'/'+max:'–';
+    entry.appendChild(element('p','cookbook-entry-rolls','Prep '+fmt('prep',20)+' · Cook '+fmt('cook',20)+' · Serve '+fmt('serve',20)+' · Finish '+fmt('finish',6)));
+   }
+   if(item.dish.memory?.trim())entry.appendChild(element('p','cookbook-entry-notes','Memory: '+item.dish.memory));
+   const entryButtons=element('div','cookbook-actions');
+   const load=element('button','secondary','Load this entry');
+   load.type='button';load.addEventListener('click',()=>loadSavedAttempt(item));
+   const del=element('button','quiet','Delete entry');
+   del.type='button';del.addEventListener('click',()=>{
+    if(!window.confirm('Delete this saved '+(rolled?'cooking attempt':'recipe entry')+'? This cannot be undone unless you have a backup.'))return;
+    saves=saves.filter(x=>x.id!==item.id);const ok=persist();renderSaves();
+    showStatus('notebookStatus','Saved entry deleted.'+(ok?'':' Changes are not persistent; export a backup.'));
+   });entryButtons.append(load,del);entry.appendChild(entryButtons);
+   const edit=element('details','cookbook-memory-details');
+   edit.appendChild(element('summary','','Add or edit this entry’s personal memory'));
+   const label=element('label','','Memory for '+savedDate(item));
+   const memo=element('textarea','');
+   memo.value=item.dish.memory||'';memo.maxLength=400;memo.rows=3;
+   label.appendChild(memo);edit.appendChild(label);
+   const saveMemory=element('button','secondary','Save memory');
+   saveMemory.type='button';saveMemory.addEventListener('click',()=>{
+    item.dish.memory=memo.value.trim().slice(0,400);
+    const ok=persist();renderSaves();
+    showStatus('notebookStatus','Memory updated for '+item.dish.name+'.'+(ok?'':' Browser storage is blocked; export a backup.'));
+   });
+   edit.appendChild(saveMemory);entry.appendChild(edit);
+   history.appendChild(entry);
+  }
+  box.appendChild(history);host.appendChild(box);
+ }
+}
 function hasEditedState(){return !!(state&&(state.dish?.name||Object.values(state.rolls||{}).some(x=>x!==null)));}
-function exportNotebook(){download('cosmic-commissary-kitchen-notebook.json',JSON.stringify({app:'cosmic-commissary-kitchen',version:1,exported:new Date().toISOString(),dishes:saves},null,2),'application/json');showStatus('notebookStatus','Notebook downloaded. Keep the file as a backup.');}
-function validateImport(payload){if(!payload||payload.app!=='cosmic-commissary-kitchen'||payload.version!==1||!Array.isArray(payload.dishes))throw Error('Not a Kitchen Beta notebook.');return payload.dishes.slice(0,100).filter(x=>x&&typeof x==='object'&&typeof x.id==='string'&&x.dish&&typeof x.dish.name==='string'&&typeof x.dish.base==='string'&&Array.isArray(x.steps)&&x.steps.length===4&&x.rolls&&typeof x.rolls==='object').map(x=>({id:x.id,created:typeof x.created==='string'?x.created:new Date().toISOString(),dish:x.dish,steps:x.steps.map(y=>String(y).slice(0,800)),rolls:{prep:validRoll(x.rolls.prep,20),cook:validRoll(x.rolls.cook,20),serve:validRoll(x.rolls.serve,20),finish:validRoll(x.rolls.finish,6)},diceDetails:normalizeDiceDetails(x.diceDetails),attempts:x.attempts||{prep:0,cook:0,serve:0,finish:0}}));}
+function exportNotebook(){
+ download('cosmic-commissary-character-cookbook.json',JSON.stringify({
+  app:'cosmic-commissary-kitchen',version:2,exported:new Date().toISOString(),dishes:saves
+ },null,2),'application/json');
+ showStatus('notebookStatus','Character cookbook exported. Includes recipes, favorites, cooking attempts and memories.');
+}
+function validateImport(payload){return window.KitchenCookbook.validateBackup(payload);}
 function validRoll(n,max){return Number.isInteger(n)&&n>=1&&n<=max?n:null;}
 function normalizeDiceDetails(d){const o={prep:[],cook:[],serve:[],finish:[]};for(const k of Object.keys(o)){const max=k==='finish'?6:20;o[k]=Array.isArray(d?.[k])?d[k].slice(0,2).map(n=>validRoll(n,max)).filter(x=>x!==null):[];}return o;}
 $('kitchenForm').addEventListener('submit',e=>{e.preventDefault();createRecipe();});
@@ -837,10 +957,13 @@ $('downloadReport').addEventListener('click',()=>download('cosmic-kitchen-'+slug
 $('printReport').addEventListener('click',()=>window.print());
 $('saveDish').addEventListener('click',saveDish);$('exportNotebook').addEventListener('click',exportNotebook);
 $('importNotebookBtn').addEventListener('click',()=>$('importNotebook').click());
-$('importNotebook').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;try{const found=validateImport(JSON.parse(await file.text()));if(saves.length&&found.length&&!window.confirm('Merge '+found.length+' imported dishes into this notebook?'))return;const ids=new Set(saves.map(x=>x.id));for(const dish of found){if(!ids.has(dish.id)){saves.push(dish);ids.add(dish.id);}}saves=saves.slice(0,100);persist();renderSaves();showStatus('notebookStatus','Imported '+found.length+' compatible dish records.');}catch(err){showStatus('notebookStatus','Import failed: '+err.message);}finally{e.target.value='';}});
+$('importNotebook').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;try{const found=validateImport(JSON.parse(await file.text()));if(saves.length&&found.length&&!window.confirm('Merge '+found.length+' imported dishes into this notebook?'))return;const ids=new Set(saves.map(x=>x.id));for(const dish of found){if(!ids.has(dish.id)){saves.push(dish);ids.add(dish.id);}}saves=saves.slice(0,NOTEBOOK_LIMIT);persist();renderSaves();showStatus('notebookStatus','Imported '+found.length+' compatible dish records.');}catch(err){showStatus('notebookStatus','Import failed: '+err.message);}finally{e.target.value='';}});
+$('cookbookSearch').addEventListener('input',renderSaves);
+$('cookbookCookFilter').addEventListener('change',renderSaves);
+$('cookbookFavoritesOnly').addEventListener('change',renderSaves);
 STARTERS.forEach((s,i)=>{const option=element('option','',s.name);option.value=String(i);$('starter').appendChild(option)});
 loadSaves();renderSaves();pickStarter(0);showStatus('formStatus','Start with a recipe or customize one. This beta is separate from the live Commissary.');
-window.KitchenBeta={getCurrent:()=>structuredClone(state),getReport:report,getSavedCount:()=>saves.length,roll:putRoll,create:createRecipe,version:'0.8',refreshStories:()=>{renderRolls();renderVerdict();}};
+window.KitchenBeta={getCurrent:()=>structuredClone(state),getReport:report,getSavedCount:()=>saves.length,roll:putRoll,create:createRecipe,version:'0.9',refreshStories:()=>{renderRolls();renderVerdict();},getCookbookSummary:()=>({recipes:window.KitchenCookbook.group(saves).length,attempts:saves.filter(window.KitchenCookbook.hasRolled).length,favorites:window.KitchenCookbook.group(saves).filter(x=>x.favorite).length,entries:saves.length})};
 })();
 </script>
 <script src="kitchen-description-ui.js?v=0.8"></script>
