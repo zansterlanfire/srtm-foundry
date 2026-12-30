@@ -1,0 +1,35 @@
+/* Character Cookbook v0.9, matches the warm Kitchen beta. */
+#notebook .cookbook-tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(120px,.55fr);gap:10px;margin:16px 0 10px}
+#notebook .cookbook-tools label{font-size:.78rem;color:#f4d6ae;font-weight:750;display:block;margin-bottom:5px}
+#notebook .cookbook-tools input,#notebook .cookbook-tools select{background:#2d1e14;color:#fff0d8;border:1px solid #a57f52}
+#notebook .cookbook-favorite-line{display:flex;align-items:center;gap:7px;color:#ffdfb0;font-size:.82rem;margin:7px 0 10px;cursor:pointer}
+#notebook .cookbook-favorite-line input{width:17px;height:17px;min-height:17px;accent-color:#e4b46f}
+#notebook .cookbook-overview{font-size:.8rem;color:#ffe1b4;line-height:1.5;margin:9px 0}
+#notebook .cookbook-recipe{background:linear-gradient(125deg,#493021,#332319);border:1px solid #9f774e;border-radius:13px;padding:13px;margin:11px 0;min-width:0}
+#notebook .cookbook-recipe.is-favorite{border-color:#ecc38d;box-shadow:inset 0 0 0 1px #d29c5c}
+#notebook .cookbook-recipe h3{font-size:1.02rem;font-family:Georgia,serif;color:#ffe3b4;margin:0;overflow-wrap:anywhere}
+#notebook .cookbook-recipe-summary{font-size:.77rem;color:#e6c6a2;margin:7px 0 10px;line-height:1.6}
+#notebook .cookbook-star{font-size:1.05rem;color:#f7c975;vertical-align:middle;margin-right:5px}
+#notebook .cookbook-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:9px;flex-wrap:wrap}
+#notebook .cookbook-heading button{padding:7px 11px;font-size:.76rem}
+#notebook .cookbook-actions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+#notebook .cookbook-actions button{padding:8px 11px;min-height:38px;font-size:.77rem}
+#notebook .cookbook-history{border-top:1px solid #836244;margin-top:12px;padding-top:10px}
+#notebook .cookbook-history summary{cursor:pointer;font-size:.83rem;color:#ffe0a9;font-weight:770;padding:5px 0}
+#notebook .cookbook-entry{padding:12px 0;border-top:1px solid #73553b;margin-top:6px}
+#notebook .cookbook-entry:first-of-type{border-top:none}
+#notebook .cookbook-entry-title{font-size:.82rem;font-weight:780;color:#ffe2b4;margin-bottom:7px}
+#notebook .cookbook-entry-rolls{font-size:.78rem;color:#f0d6b4;line-height:1.6;margin:5px 0}
+#notebook .cookbook-entry-notes{border-radius:9px;background:#3a271a;color:#ffe6c8;font-size:.78rem;line-height:1.56;padding:9px;margin:9px 0;overflow-wrap:anywhere}
+#notebook .cookbook-memory-details{margin:9px 0}
+#notebook .cookbook-memory-details summary{font-size:.77rem;color:#f9d6a8}
+#notebook .cookbook-memory-details textarea{background:#2e2016;border:1px solid #966d42;color:#fff0d9;min-height:75px;line-height:1.5}
+#notebook .cookbook-memory-details button{margin-top:7px;padding:8px 10px;font-size:.78rem}
+#notebook .cookbook-empty{color:#e8c8a6;font-size:.82rem;padding:14px 3px}
+#notebook .cookbook-note{font-size:.72rem;line-height:1.55;color:#dbb98b;margin:10px 0}
+#notebook input:focus-visible,#notebook textarea:focus-visible,#notebook select:focus-visible,#notebook button:focus-visible,#notebook summary:focus-visible{outline:3px solid #ffce82;outline-offset:3px}
+#pantry #pantryCreateShortcut{width:100%;margin-top:4px;margin-bottom:11px;border:1px solid #e5b678;background:#6b422a;color:#ffecce;font-weight:850;min-height:46px;border-radius:10px;cursor:pointer}
+#pantry #pantryCreateShortcut:hover{background:#795134}
+#pantry #pantryCustomDetails[open]{outline:1px solid #d6a56f;outline-offset:3px}
+@media(max-width:650px){#notebook .cookbook-tools{grid-template-columns:1fr}#notebook .cookbook-actions{flex-direction:column}#notebook .cookbook-actions button{width:100%}}
+@media print{#notebook .cookbook-tools,#notebook .cookbook-actions,#notebook .cookbook-heading button,#notebook .cookbook-memory-details,#notebook .button-row{display:none!important}}
