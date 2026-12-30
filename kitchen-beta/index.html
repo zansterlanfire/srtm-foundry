@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#382719">
-<title>The Kitchen | Cosmic Commissary Beta 0.6 · Cooking Station</title>
+<title>The Kitchen | Cosmic Commissary Beta 0.7 · Ingredient Pantry</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="description" content="An independent tabletop cooking workshop with warm kitchen visuals, self-declared proficiency and narrative dice checks.">
 <style>
@@ -159,6 +159,7 @@ body.beta-open #kitchenPreviewGate{display:none!important}
 .cooking-guidance strong{color:#ffe1a2;display:block;margin-bottom:7px}
 .cooking-guidance p{margin:6px 0;line-height:1.5}
 </style>
+<link rel="stylesheet" href="kitchen-pantry.css?v=0.7">
 </head>
 <body>
 <section id="kitchenPreviewGate" aria-labelledby="kitchenGateTitle">
@@ -218,11 +219,11 @@ form.addEventListener('submit',async e=>{
         <path d="M19 163h322" stroke="#d8af78" stroke-width="8" stroke-linecap="round"/>
         <path d="M45 37l6-12 6 12 12 6-12 6-6 12-6-12-12-6zM300 20l4-8 4 8 9 4-9 4-4 9-4-9-9-4z" fill="#efc587" opacity=".65"/>
       </svg>
-    </div><div class="beta-pill"><span class="beta-dot"></span> PERSONAL KITCHEN BETA 0.6</div>
+    </div><div class="beta-pill"><span class="beta-dot"></span> PERSONAL KITCHEN BETA 0.7</div>
   </div>
   <div class="strip">
     <p><strong>Independent kitchen preview.</strong> This beta does not change the live Commissary. Your recipes stay in this browser, and cooking outcomes are storytelling suggestions.</p>
-    <nav class="subnav" aria-label="Kitchen sections"><a href="#recipeForm">Create</a><a href="#recipePreview">Prepare</a><a href="#cookStation">Cook & Roll</a><a href="#notebook">Notebook</a></nav>
+    <nav class="subnav" aria-label="Kitchen sections"><a href="#recipeForm">Create</a><a href="#pantry">Pantry</a><a href="#recipePreview">Prepare</a><a href="#cookStation">Cook & Roll</a><a href="#notebook">Notebook</a></nav>
   </div>
 </header>
 <main class="layout">
@@ -255,6 +256,101 @@ form.addEventListener('submit',async e=>{
         <div class="button-row"><button class="primary" id="createRecipe" type="submit">Start a new cooking attempt</button><button id="clearForm" class="quiet" type="button">Clear form</button></div>
         <p id="formStatus" class="status" role="status" aria-live="polite"></p>
       </form>
+    </section>
+
+    <section class="card pantry-card" id="pantry" aria-labelledby="pantryTitle">
+      <div class="section-head">
+        <div>
+          <h2 id="pantryTitle">Ingredient Pantry</h2>
+          <p class="hint">Browse everyday, fantasy, and sci-fi ingredients. Add them directly to the recipe above.</p>
+        </div>
+        <span class="stage-number">02 / PANTRY</span>
+      </div>
+      <p class="pantry-intro">Find something familiar or invent something your character's world would serve. Ingredient flavor, texture, rarity, and origin are for storytelling, not mechanical bonuses.</p>
+      <div class="pantry-search">
+        <label for="pantrySearch">Search ingredients, origins, and descriptions</label>
+        <input id="pantrySearch" type="search" maxlength="100" placeholder="Try mushroom, spicy, orbital, honey...">
+      </div>
+      <div class="pantry-filters">
+        <div class="pantry-filter">
+          <label for="pantryCategory">Category</label>
+          <select id="pantryCategory"><option value="">All categories</option></select>
+        </div>
+        <div class="pantry-filter">
+          <label for="pantryFlavor">Flavor</label>
+          <select id="pantryFlavor"><option value="">All flavors</option></select>
+        </div>
+        <div class="pantry-filter">
+          <label for="pantryTexture">Texture</label>
+          <select id="pantryTexture"><option value="">All textures</option></select>
+        </div>
+        <div class="pantry-filter">
+          <label for="pantryRarity">Rarity</label>
+          <select id="pantryRarity"><option value="">All rarities</option></select>
+        </div>
+        <div class="pantry-filter pantry-filter-wide">
+          <label for="pantrySetting">Origin type</label>
+          <select id="pantrySetting"><option value="">Everyday, fantasy &amp; sci-fi</option></select>
+        </div>
+      </div>
+      <div class="pantry-tool-row">
+        <label class="pantry-own-label" for="pantryOnlyMine">
+          <input type="checkbox" id="pantryOnlyMine">
+          Only my creations
+        </label>
+        <button type="button" id="pantryClearFilters" class="quiet">Clear filters</button>
+      </div>
+      <p id="pantryCount" class="pantry-count" role="status" aria-live="polite"></p>
+      <div id="pantryList" class="pantry-list" aria-label="Ingredient search results"></div>
+      <button type="button" id="pantryMore" class="secondary" hidden>Show more ingredients</button>
+      <details class="pantry-custom" id="pantryCustomDetails">
+        <summary>Create your own ingredient or fictional food</summary>
+        <p>Give your ingredient an identity. It can come from an ordinary town, a magical forest, or a distant star system.</p>
+        <form id="pantryCustomForm" autocomplete="off">
+          <div class="pantry-custom-grid">
+            <div class="pantry-field-full">
+              <label for="pantryNewName">Ingredient name</label>
+              <input id="pantryNewName" maxlength="70" required placeholder="e.g. Shimmercap truffles">
+            </div>
+            <div>
+              <label for="pantryNewCategory">Category</label>
+              <select id="pantryNewCategory" required><option value="">Choose category</option></select>
+            </div>
+            <div>
+              <label for="pantryNewFlavor">Flavor</label>
+              <select id="pantryNewFlavor" required><option value="">Choose flavor</option></select>
+            </div>
+            <div>
+              <label for="pantryNewTexture">Texture</label>
+              <select id="pantryNewTexture" required><option value="">Choose texture</option></select>
+            </div>
+            <div>
+              <label for="pantryNewRarity">Rarity</label>
+              <select id="pantryNewRarity" required><option value="">Choose rarity</option></select>
+            </div>
+            <div>
+              <label for="pantryNewSetting">Origin type</label>
+              <select id="pantryNewSetting" required><option value="">Choose setting</option></select>
+            </div>
+            <div>
+              <label for="pantryNewOrigin">Specific origin</label>
+              <input id="pantryNewOrigin" maxlength="70" required placeholder="e.g. Shinkuro market, crater farms">
+            </div>
+            <div class="pantry-field-full">
+              <label for="pantryNewDescription">Description (optional)</label>
+              <textarea id="pantryNewDescription" maxlength="220" rows="3" placeholder="How it smells, tastes, grows, or fits into the world..."></textarea>
+            </div>
+          </div>
+          <button type="submit" class="primary">Save ingredient to my pantry</button>
+        </form>
+      </details>
+      <div class="pantry-backups">
+        <button type="button" id="pantryExport" class="secondary">Export my ingredients</button>
+        <button type="button" id="pantryImportButton" class="quiet">Import ingredients</button>
+        <input type="file" id="pantryImportFile" accept=".json,application/json" hidden aria-label="Choose a pantry backup JSON file">
+      </div>
+      <p class="pantry-footnote">Personal ingredients are stored in this browser. Export a JSON backup before changing devices or clearing browser data. No account or character-sheet connection is required.</p>
+      <p class="pantry-status" id="pantryStatus" role="status" aria-live="polite"></p>
     </section>
   </div>
   <div>
@@ -309,6 +405,7 @@ form.addEventListener('submit',async e=>{
 </main>
 <footer><strong class="privacy">Personal Kitchen Beta.</strong> Not connected to Hellborn Studio, Nexus Portals, or the live Cosmic Commissary. Proficiency is self-reported; dice outcomes are narrative prompts only. Your GM decides what becomes campaign canon.</footer>
 <script src="kitchen-station.js?v=0.6"></script>
+<script src="kitchen-pantry.js?v=0.7"></script>
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
@@ -525,6 +622,15 @@ function renderRecipe(){
  const ingredients=element('div','ingredients');
  for(const v of [d.base,...d.extras])ingredients.appendChild(element('span','ingredient',v));
  box.appendChild(ingredients);
+ const pantryNotes=window.KitchenPantry?.notesForDish(d)||[];
+ if(pantryNotes.length){
+  const details=element('details','pantry-recipe-profile');
+  details.appendChild(element('summary','','Ingredient flavor profile ('+pantryNotes.length+')'));
+  const noteList=element('ul','');
+  pantryNotes.forEach(note=>noteList.appendChild(element('li','',note)));
+  details.appendChild(noteList);
+  box.appendChild(details);
+ }
  const kitchenNotes=window.KitchenStation?.plan(d).notes||[];
  if(kitchenNotes.length){
   const notice=element('div','cooking-guidance');
@@ -615,7 +721,7 @@ function renderVerdict(){
  if(d.memory)memory.appendChild(element('div','memory-card','“'+d.memory+'”'));
 }
 function renderAll(){renderRecipe();renderRolls();renderVerdict();}
-function report(){if(!state)return 'No dish generated yet.';const d=state.dish,r=state.rolls;let s=['THE COSMIC COMMISSARY / KITCHEN REPORT','Preview-only beta • Suggested roleplay flavor, no gameplay modifiers','',d.name.toUpperCase(),'Category: '+d.category,'Cook: '+(d.cook||'Unnamed cook'),'Training: '+skillLabel()+(d.skillName?' ('+d.skillName+')':''),'Occasion: '+d.mood,'Preparation: '+(METHODS[d.method]?.label||d.method),'Location: '+d.equipment,'Servings: '+d.servings,'Ingredients: '+[d.base,...d.extras].join(', '),'','PREPARATION'];state.steps.forEach((step,i)=>s.push((i+1)+'. '+step));const kitchenNotes=window.KitchenStation?.plan(d).notes||[];if(kitchenNotes.length)s.push('','KITCHEN GUIDANCE',...kitchenNotes);s.push('','DICE RESULTS / NO NUMERIC BONUSES');for(const kind of ['prep','cook','serve']){const n=r[kind];s.push(LABELS[kind]+': '+(n??'Not rolled')+(Number.isInteger(n)?' / 20'+((state.diceDetails?.[kind]||[]).length===2?' (advantage: '+state.diceDetails[kind].join(' and ')+', kept '+n+')':'')+' · '+QUALITY[rating(n)][0]+'. '+stageStory(kind,n,d) :''));}const values=[r.prep,r.cook,r.serve];if(values.every(Number.isInteger)){const mid=values.slice().sort((a,b)=>a-b)[1];s.push('Overall quality (middle of the three d20 rolls): '+mid+' / 20, '+QUALITY[rating(mid)][0]+'. '+QUALITY[rating(mid)][1]);}s.push('Finishing d6: '+(r.finish??'Not rolled')+(Number.isInteger(r.finish)?' / 6 · '+FINISHES[r.finish][0]+'. '+finishStory(r.finish,d):''));if(d.memory)s.push('','PERSONAL MEMORY',d.memory);s.push('','GM approval required for campaign canon. No gameplay bonuses or penalties are assumed.');return s.join('\n');}
+function report(){if(!state)return 'No dish generated yet.';const d=state.dish,r=state.rolls;let s=['THE COSMIC COMMISSARY / KITCHEN REPORT','Preview-only beta • Suggested roleplay flavor, no gameplay modifiers','',d.name.toUpperCase(),'Category: '+d.category,'Cook: '+(d.cook||'Unnamed cook'),'Training: '+skillLabel()+(d.skillName?' ('+d.skillName+')':''),'Occasion: '+d.mood,'Preparation: '+(METHODS[d.method]?.label||d.method),'Location: '+d.equipment,'Servings: '+d.servings,'Ingredients: '+[d.base,...d.extras].join(', '),'','PREPARATION'];state.steps.forEach((step,i)=>s.push((i+1)+'. '+step));const kitchenNotes=window.KitchenStation?.plan(d).notes||[];if(kitchenNotes.length)s.push('','KITCHEN GUIDANCE',...kitchenNotes);const pantryNotes=window.KitchenPantry?.notesForDish(d)||[];if(pantryNotes.length)s.push('','PANTRY FLAVOR PROFILE',...pantryNotes);s.push('','DICE RESULTS / NO NUMERIC BONUSES');for(const kind of ['prep','cook','serve']){const n=r[kind];s.push(LABELS[kind]+': '+(n??'Not rolled')+(Number.isInteger(n)?' / 20'+((state.diceDetails?.[kind]||[]).length===2?' (advantage: '+state.diceDetails[kind].join(' and ')+', kept '+n+')':'')+' · '+QUALITY[rating(n)][0]+'. '+stageStory(kind,n,d) :''));}const values=[r.prep,r.cook,r.serve];if(values.every(Number.isInteger)){const mid=values.slice().sort((a,b)=>a-b)[1];s.push('Overall quality (middle of the three d20 rolls): '+mid+' / 20, '+QUALITY[rating(mid)][0]+'. '+QUALITY[rating(mid)][1]);}s.push('Finishing d6: '+(r.finish??'Not rolled')+(Number.isInteger(r.finish)?' / 6 · '+FINISHES[r.finish][0]+'. '+finishStory(r.finish,d):''));if(d.memory)s.push('','PERSONAL MEMORY',d.memory);s.push('','GM approval required for campaign canon. No gameplay bonuses or penalties are assumed.');return s.join('\n');}
 function download(name,content,type){const file=new Blob([content],{type});const url=URL.createObjectURL(file),link=document.createElement('a');link.href=url;link.download=name;document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);}
 function slug(str){return String(str||'meal').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,45)||'meal';}
 async function copyReport(){const s=report();try{await navigator.clipboard.writeText(s);showStatus('kitchenStatus','Kitchen report copied.');}catch(e){const t=document.createElement('textarea');t.value=s;t.style.position='fixed';t.style.left='-9999px';document.body.appendChild(t);t.select();let ok=false;try{ok=document.execCommand('copy');}catch(e){}t.remove();showStatus('kitchenStatus',ok?'Kitchen report copied.':'Clipboard blocked; use Download .txt instead.');}}
@@ -666,7 +772,7 @@ $('importNotebookBtn').addEventListener('click',()=>$('importNotebook').click())
 $('importNotebook').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;try{const found=validateImport(JSON.parse(await file.text()));if(saves.length&&found.length&&!window.confirm('Merge '+found.length+' imported dishes into this notebook?'))return;const ids=new Set(saves.map(x=>x.id));for(const dish of found){if(!ids.has(dish.id)){saves.push(dish);ids.add(dish.id);}}saves=saves.slice(0,100);persist();renderSaves();showStatus('notebookStatus','Imported '+found.length+' compatible dish records.');}catch(err){showStatus('notebookStatus','Import failed: '+err.message);}finally{e.target.value='';}});
 STARTERS.forEach((s,i)=>{const option=element('option','',s.name);option.value=String(i);$('starter').appendChild(option)});
 loadSaves();renderSaves();pickStarter(0);showStatus('formStatus','Start with a recipe or customize one. This beta is separate from the live Commissary.');
-window.KitchenBeta={getCurrent:()=>structuredClone(state),getReport:report,getSavedCount:()=>saves.length,roll:putRoll,create:createRecipe,version:'0.6'};
+window.KitchenBeta={getCurrent:()=>structuredClone(state),getReport:report,getSavedCount:()=>saves.length,roll:putRoll,create:createRecipe,version:'0.7'};
 })();
 </script>
 </body>
