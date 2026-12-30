@@ -27,15 +27,27 @@ const PLACES={
 };
 function profile(d){
  const base=String(d.base||"").toLowerCase();
- const context=base+" "+String(d.name||"").toLowerCase()+" "+String(d.category||"").toLowerCase();
- if(/\b(soup|stew|broth|chowder|tea|coffee|juice|smoothie|drink|infusion|syrup|cocoa|lemonade|punch)\b/.test(context))return "liquid";
- if(/\b(dough|batter|bread|bun|buns|muffin|cake|pastry|biscuit|cookie|flatbread|crust|pancake|brownie|rolls)\b/.test(context))return "dough";
- if(/\b(salad|sandwich|wrap|charcuterie)\b/.test(context))return "assemble";
- if(/\b(rice|noodle|noodles|pasta|grain|grains|lentil|lentils|oats|couscous|rehydration|dehydrated)\b/.test(context))return "grain";
- if(/\b(steak|chicken|beef|pork|fish|shrimp|meat|protein|skewer|skewers|sausage|tofu|egg|eggs)\b/.test(context))return "protein";
- if(/\b(potato|potatoes|vegetable|vegetables|carrot|carrots|pepper|peppers|mushroom|mushrooms|onion|tomato|greens|squash|broccoli|beans|herbs)\b/.test(context))return "vegetable";
- if(/\b(fruit|berries|berry|apple|citrus|orange|peach|strawberry|melon|mango)\b/.test(context))return "fruit";
- return "general";
+ // Ingredient takes priority; a renamed dish must not retain the old recipe's food type.
+ function recognize(value){
+  if(/\b(soup|stew|broth|chowder|tea|coffee|juice|smoothie|drink|infusion|syrup|cocoa|lemonade|punch)\b/.test(value))return "liquid";
+  if(/\b(dough|batter|bread|bun|buns|muffin|cake|pastry|biscuit|cookie|flatbread|crust|pancake|brownie|rolls)\b/.test(value))return "dough";
+  if(/\b(salad|sandwich|wrap|charcuterie)\b/.test(value))return "assemble";
+  if(/\b(rice|noodle|noodles|pasta|grain|grains|lentil|lentils|oats|couscous|rehydration|dehydrated)\b/.test(value))return "grain";
+  if(/\b(steak|chicken|beef|pork|fish|shrimp|meat|protein|skewer|skewers|sausage|tofu|egg|eggs)\b/.test(value))return "protein";
+  if(/\b(potato|potatoes|vegetable|vegetables|carrot|carrots|pepper|peppers|mushroom|mushrooms|onion|tomato|greens|squash|broccoli|beans|herbs)\b/.test(value))return "vegetable";
+  if(/\b(fruit|berries|berry|apple|citrus|orange|peach|strawberry|melon|mango)\b/.test(value))return "fruit";
+  return null;
+ }
+ const recognized=recognize(base);
+ if(recognized)return recognized;
+ const entry=window.KitchenPantry?.findByName?.(d.base);
+ if(entry){
+  const categoryMap={"Proteins":"protein","Vegetables":"vegetable","Fruits":"fruit","Grains & starches":"grain","Liquids & broths":"liquid"};
+  if(categoryMap[entry.category])return categoryMap[entry.category];
+  if(entry.texture==="Liquid")return "liquid";
+  if(entry.category==="Fantasy & alien"&&entry.texture==="Juicy"&&entry.flavor==="Sweet")return "fruit";
+ }
+ return recognize(String(d.name||"").toLowerCase()+" "+String(d.category||"").toLowerCase())||"general";
 }
 function plan(d){
  const p=profile(d),b=d.base||"the main ingredient",name=d.name||"the meal";
