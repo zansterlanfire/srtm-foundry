@@ -173,6 +173,11 @@ fillOptions('pantryFlavor',FLAVORS);
 fillOptions('pantryTexture',TEXTURES);
 fillOptions('pantryRarity',RARITIES);
 fillOptions('pantrySetting',SETTINGS);
+$('pantryCreateShortcut').addEventListener('click',()=>{
+  $('pantryCustomDetails').open=true;
+  $('pantryNewName').focus();
+  $('pantryStatus').textContent='Create a custom ingredient below. It can be ordinary, magical, or alien.';
+});
 fillOptions('pantryNewCategory',CATEGORIES);
 fillOptions('pantryNewFlavor',FLAVORS);
 fillOptions('pantryNewTexture',TEXTURES);
