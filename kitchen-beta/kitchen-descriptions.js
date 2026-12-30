@@ -14,6 +14,7 @@ function validate(o){
  const facet=String(o.facet||''),stage=String(o.stage||''),outcome=String(o.outcome||''),text=String(o.text||'').trim().slice(0,280);
  if(!FACETS.includes(facet))throw Error('Choose a description type.');
  if(!['Any stage',...STAGES].includes(stage))throw Error('Choose a valid cooking stage.');
+ if(stage!=='Any stage'&&!FIELDS[stage].includes(facet))throw Error(facet+' descriptions are not used during '+stage+'. Choose a different stage or Any stage.');
  if(!OUTCOMES.includes(outcome))throw Error('Choose a valid result.');
  if(text.length<8)throw Error('Description must contain at least eight characters.');
  if(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(text))throw Error('Remove hidden control characters.');
