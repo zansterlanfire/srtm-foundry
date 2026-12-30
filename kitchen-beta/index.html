@@ -419,6 +419,7 @@ form.addEventListener('submit',async e=>{
             <textarea id="descriptionText" minlength="8" maxlength="280" rows="3" required placeholder="The scent of {ingredient} fills the room as {cook} smiles."></textarea>
           </div>
         </div>
+        <p class="description-key"><strong>Which type goes where?</strong> Prep: appearance or mishaps. Cook: aroma, flavor, texture or mishaps. Serve: appearance or reactions. Finish: flavor, texture, appearance, reactions or mishaps.</p>
         <p class="description-key">Optional placeholders: <code>{dish}</code>, <code>{cook}</code>, <code>{ingredient}</code>, <code>{extra}</code>, <code>{method}</code>, <code>{equipment}</code>.</p>
         <div id="descriptionPreview" class="description-preview">Example: {cook} notices a spicy aroma rising from {ingredient}.</div>
         <button type="submit" class="primary">Add custom description</button>
@@ -444,7 +445,7 @@ form.addEventListener('submit',async e=>{
 <footer><strong class="privacy">Personal Kitchen Beta.</strong> Not connected to Hellborn Studio, Nexus Portals, or the live Cosmic Commissary. Proficiency is self-reported; dice outcomes are narrative prompts only. Your GM decides what becomes campaign canon.</footer>
 <script src="kitchen-station.js?v=0.7"></script>
 <script src="kitchen-pantry.js?v=0.7"></script>
-<script src="kitchen-descriptions.js?v=0.8"></script>
+<script src="kitchen-descriptions.js?v=0.8.1"></script>
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
