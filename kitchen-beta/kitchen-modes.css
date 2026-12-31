@@ -177,3 +177,59 @@ section,#modes{scroll-margin-top:16px}
  #quickDetails>summary{display:none}
  #quickResult *{color:#16120e!important;text-shadow:none;background:white!important;box-shadow:none}
 }
+
+/* Shared game preferences and physical roll entry */
+#gameSettings{margin:10px 0 0;background:linear-gradient(115deg,#402c1f,#322319);border:1px solid #94704e;border-radius:13px;scroll-margin-top:12px;color:var(--ink)}
+#gameSettings summary{display:flex;align-items:center;gap:14px;cursor:pointer;list-style:none;padding:12px 18px;border-radius:12px}
+#gameSettings summary::-webkit-details-marker{display:none}
+#gameSettings summary:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+#gameSettings summary:hover{background:#84583430}
+#gameSettings summary:after{content:"";display:block;width:8px;height:8px;border:solid var(--gold);border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 3px 4px 0;flex:none}
+#gameSettings[open] summary:after{transform:rotate(225deg);margin:5px 3px 0 0}
+.settings-label{display:flex;gap:10px;align-items:center;font-weight:750;font-size:.95rem;color:var(--gold)}
+.settings-label svg{width:20px;height:20px;flex:none}
+#settingsSummary{margin-left:auto;text-align:right;color:#f1d5ad;font-size:.84rem}
+.setting-columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.12fr);border-top:1px solid #866244;gap:22px;padding:19px 21px 13px}
+.setting-columns>*{min-width:0}
+.setting-columns label,.setting-title{display:block;font-weight:730;color:#ffe7be;font-size:.85rem;margin-bottom:6px}
+#gameSettings label[for=skillName]{margin-top:10px}
+#gameSettings .dice-choice-actions{margin:0;grid-template-columns:1fr 1fr;gap:7px}
+#gameSettings .dice-choice-actions button{padding:8px 6px;min-height:43px}
+#gameSettings p{font-size:.81rem;margin:7px 0 0;line-height:1.52;color:#ebd5b9}
+#gameSettings .training-switch{display:flex;gap:9px;align-items:center;margin:13px 0 0;cursor:pointer}
+#trainingDice{width:18px;height:18px;min-height:18px;margin:0;accent-color:var(--accent);flex:none}
+#gameSettings .neutral-guide{border-left:3px solid #8ab6a0;border-radius:6px;padding:12px 16px;background:#1c3832aa}
+#gameSettings .neutral-guide h2{font:700 1.17rem Georgia,serif;color:#d2f3db;margin:0}
+#gameSettings .neutral-guide p{color:#e5e7d7}
+.settings-footer,.station-setting{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.settings-footer{margin:0 21px;padding:11px 0 13px;border-top:1px solid #78583c}
+#gameSettings #settingsStatus{font-size:.78rem;margin:0;flex:1 1 260px}
+#gameSettings .small-button{min-height:37px}
+.manual-home{display:contents}
+#quickManual{margin-top:16px;padding:14px 0 4px;border-top:1px solid #956b46}
+#quickManual h3{font-size:1.1rem;margin-bottom:10px}
+.quick-entry-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,118px),1fr));gap:10px}
+.quick-entry-grid>div{min-width:0}
+.quick-entry-grid span{display:block;font-size:.8rem;color:#ffdea7;font-weight:750;margin-bottom:6px}
+#quickManual form{display:flex;gap:5px;margin:0;flex-wrap:nowrap}
+#quickManual form button{display:none}
+#quickManual form input{font-size:1rem;min-width:0;max-width:none;width:100%;flex:1 1 0;min-height:44px;padding:6px;text-align:center;appearance:textfield}
+#quickManual form input::-webkit-inner-spin-button{appearance:none}
+#recordPhysical{width:100%;margin-top:14px;font-size:.9rem;min-height:44px}
+#quickResult #quickManual~#quickActions{margin-top:12px}
+#diceChoiceMessage{overflow-wrap:anywhere}
+@media(max-width:960px){
+ .setting-columns{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+ .neutral-guide{grid-column:1/-1}
+}
+@media(max-width:680px){
+ #gameSettings summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:11px 13px}
+ #gameSettings summary:after{grid-row:1/span 2;grid-column:2}
+ .settings-label{font-size:.86rem;gap:7px}
+ .settings-label svg{width:18px;height:18px}
+ #settingsSummary{margin:0 0 0 25px;text-align:left;font-size:.75rem}
+ .setting-columns{grid-template-columns:minmax(0,1fr);padding:14px}
+ .settings-footer{margin-inline:14px}
+ .quick-entry-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media print{#gameSettings,#quickManual{display:none!important}}

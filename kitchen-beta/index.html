@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#382719">
-<title>The Kitchen | Cosmic Commissary Beta 0.10 · Quick Cook &amp; Full Cooking</title>
+<title>The Kitchen | Cosmic Commissary Beta 0.11 · Game Compatibility Settings</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="description" content="Generate a meal in one tap with Quick Cook, or choose the ingredients, write the recipe and roll each stage in Full Cooking.">
 <style>
@@ -162,7 +162,7 @@ body.beta-open #kitchenPreviewGate{display:none!important}
 <link rel="stylesheet" href="kitchen-pantry.css?v=0.7">
 <link rel="stylesheet" href="kitchen-descriptions.css?v=0.8">
 <link rel="stylesheet" href="kitchen-cookbook.css?v=0.9">
-<link rel="stylesheet" href="kitchen-modes.css?v=0.10">
+<link rel="stylesheet" href="kitchen-modes.css?v=0.11">
 </head>
 <body data-mode="quick">
 <section id="kitchenPreviewGate" aria-labelledby="kitchenGateTitle">
@@ -222,7 +222,7 @@ form.addEventListener('submit',async e=>{
         <path d="M19 163h322" stroke="#d8af78" stroke-width="8" stroke-linecap="round"/>
         <path d="M45 37l6-12 6 12 12 6-12 6-6 12-6-12-12-6zM300 20l4-8 4 8 9 4-9 4-4 9-4-9-9-4z" fill="#efc587" opacity=".65"/>
       </svg>
-    </div><div class="beta-pill"><span class="beta-dot"></span> KITCHEN BETA 0.10</div>
+    </div><div class="beta-pill"><span class="beta-dot"></span> KITCHEN BETA 0.11</div>
   </div>
   <div class="strip" id="modes">
     <div class="mode-switch" role="group" aria-label="Cooking mode">
@@ -239,11 +239,53 @@ form.addEventListener('submit',async e=>{
       <a class="full-only" href="#recipeForm">Create</a><a href="#pantry">Pantry</a><a class="full-only" href="#recipePreview">Prepare</a><a class="full-only" href="#cookStation">Cook &amp; Roll</a><a href="#descriptionWorkshop">Stories</a><a href="#notebook">Cookbook</a>
     </nav>
   </div>
+  <details id="gameSettings">
+    <summary>
+      <span class="settings-label">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 5h3m6 0h9M3 12h10m6 0h2M3 19h4m6 0h8"/><circle cx="9" cy="5" r="2.6"/><circle cx="16" cy="12" r="2.6"/><circle cx="10" cy="19" r="2.6"/></svg>
+        Game Compatibility Settings
+      </span>
+      <span id="settingsSummary"></span>
+    </summary>
+    <div class="setting-columns">
+      <div id="skillSection">
+        <label for="skillLevel">Self-reported proficiency</label>
+        <select id="skillLevel" aria-describedby="skillHint">
+          <option value="none">No relevant proficiency</option>
+          <option value="proficient">Proficient / trained</option>
+          <option value="expert">Expert / master</option>
+        </select>
+        <label for="skillName">Skill, tool or tradition (optional)</label>
+        <input id="skillName" maxlength="80" autocomplete="off" placeholder="e.g. Galley cook, hearthcraft">
+        <p id="skillHint">Use your game’s terms. No character sheet or skill check is required.</p>
+      </div>
+      <div>
+        <div class="setting-title" id="diceSettingLabel">How do you want to roll?</div>
+        <div class="dice-choice-actions" role="group" aria-labelledby="diceSettingLabel">
+          <button type="button" id="settingsDigital" data-dice="digital" aria-pressed="true">Digital dice</button>
+          <button type="button" id="settingsPhysical" data-dice="real" aria-pressed="false">Physical dice</button>
+        </div>
+        <p id="diceSettingHelp"></p>
+        <label for="trainingDice" class="training-switch"><input id="trainingDice" type="checkbox" autocomplete="off" aria-describedby="trainingRule">Use optional training dice</label>
+        <p id="trainingRule">With this house rule, trained cooks roll two d20s for cooking. Experts also roll two for prep. Keep the higher die.</p>
+      </div>
+      <div class="neutral-guide">
+        <h2>System-neutral cooking</h2>
+        <p><strong>Prep, cook, serve.</strong> By default, roll one d20 per stage. Sort the three results from low to high. The middle number sets the meal’s quality.</p>
+        <p><strong>Finish.</strong> One d6 adds a story detail and leaves quality unchanged.</p>
+        <p><strong>No automatic bonuses or penalties.</strong> Your table decides whether a dish has any effect in the game.</p>
+      </div>
+    </div>
+    <div class="settings-footer">
+      <p id="settingsStatus" role="status">Both modes share these settings. This browser remembers your choices.</p>
+      <button type="button" class="quiet small-button" id="resetSettings">Reset settings</button>
+    </div>
+  </details>
 </header>
 <main class="layout">
   <section class="card quick-only" id="quickSetup" aria-labelledby="quickTitle">
     <h2 id="quickTitle">Quick Cook</h2>
-    <p class="hint">Get a surprise dish and all four rolls in one tap. You can also pick a setting or an ingredient from your own pantry.</p>
+    <p class="hint" id="quickIntro">Get a surprise dish and all four rolls in one tap.</p>
     <form id="quickForm" autocomplete="off">
       <div class="field">
         <label for="quickMenu">What’s on the menu?</label>
@@ -261,10 +303,10 @@ form.addEventListener('submit',async e=>{
         <div class="field"><label for="quickCookName">Who’s cooking?</label><input id="quickCookName" maxlength="60" placeholder="Optional name"></div>
         <div class="field"><label for="quickServings">Servings</label><input id="quickServings" type="number" min="1" max="20" required value="2"></div>
       </div>
-      <div class="field"><label for="quickSkill">Cooking proficiency</label><select id="quickSkill" aria-describedby="quickHint"></select></div>
+      <div class="field"><label for="quickSkill">Self-reported proficiency</label><select id="quickSkill" aria-describedby="quickHint"></select></div>
       <button class="primary" type="submit" id="quickCook">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 22 8v9l-10 5-10-5V8zM2 8l10 5 10-5M12 13v9"/><path d="m9 7 1 .5m4 1 1 .5M6 13l1 .5m10 1 1-.5"/></svg>
-        Generate meal &amp; roll
+        <span id="quickCookLabel">Generate meal &amp; roll</span>
       </button>
       <p class="tip" id="quickHint"></p>
     </form>
@@ -306,6 +348,16 @@ form.addEventListener('submit',async e=>{
     <p id="quickIngredients"></p>
     <div id="quickDice" hidden></div>
     <div id="quickStory" hidden></div>
+    <div id="quickManual" hidden>
+      <h3>Enter your physical rolls</h3>
+      <div class="quick-entry-grid">
+        <div id="entryPrep"><span id="entryPrepLabel">Prep · d20</span></div>
+        <div id="entryCook"><span id="entryCookLabel">Cook · d20</span></div>
+        <div id="entryServe"><span>Serve · d20</span></div>
+        <div id="entryFinish"><span>Finish · d6</span></div>
+      </div>
+      <button id="recordPhysical" type="button" class="primary">Record rolls &amp; get verdict</button>
+    </div>
     <div class="button-row" id="quickActions">
       <button type="button" id="quickSave" class="primary" hidden>Save to cookbook</button>
       <button type="submit" form="quickForm" id="quickCurrent" class="secondary">Cook this dish</button>
@@ -465,38 +517,26 @@ form.addEventListener('submit',async e=>{
     </section>
     <section class="card" id="cookStation" aria-labelledby="cookTitle" style="margin-top:18px">
       <div class="section-head"><div><h2 id="cookTitle">The Cooking Check</h2><p class="hint">Three d20 checks tell the story of the meal. The final d6 adds the finishing touch.</p></div><span class="stage-number">03 / COOK</span></div>
-      <div class="skill-panel" id="skillSection">
-        <h3>Who knows their way around a kitchen?</h3>
-        <p class="skill-note">Tell us what your character is trained in. Until character sheets are connected, this is on the honor system.</p>
-        <div class="skill-grid">
-          <div><label for="skillLevel">Cooking proficiency or equivalent</label>
-            <select id="skillLevel"><option value="none">No relevant proficiency</option><option value="proficient">Proficient / trained</option><option value="expert">Expert / master</option></select></div>
-          <div><label for="skillName">Tool, skill, or tradition (optional)</label><input id="skillName" maxlength="80" placeholder="Cook's utensils, Culinary Arts, hearthcraft…"></div>
-        </div>
-        <p class="skill-hint" id="skillHint">Untrained: one d20 for each stage, with no modifiers.</p>
-      </div>
       <div class="dice-choice" id="diceChoice" role="group" aria-labelledby="diceChoiceTitle">
-        <h3 id="diceChoiceTitle">🎲 How would you like to roll?</h3>
-        <p>Have a real set of dice at the table, or should the kitchen roll for you? Choose one before your first cooking check. You can change your mind later.</p>
+        <div class="station-setting"><h3 id="diceChoiceTitle">Choose your dice</h3><button type="button" id="editSettings" class="quiet small-button" aria-controls="gameSettings">Game settings</button></div>
         <div class="dice-choice-actions">
-          <button type="button" id="choosePhysicalDice" class="secondary" aria-pressed="false">🎲 I'll roll real dice</button>
-          <button type="button" id="chooseDigitalDice" class="secondary" aria-pressed="false">✦ Roll digital dice for me</button>
+          <button type="button" id="chooseDigitalDice" data-dice="digital" aria-pressed="true">Digital dice</button>
+          <button type="button" id="choosePhysicalDice" data-dice="real" aria-pressed="false">Physical dice</button>
         </div>
-        <p id="diceChoiceMessage" class="dice-choice-message" role="status" aria-live="polite">Choose how you'll roll. Neither option adds numbers or changes the cooking rules.</p>
-        <input id="physicalDice" type="checkbox" hidden aria-hidden="true" tabindex="-1">
+        <p id="diceChoiceMessage" class="dice-choice-message" role="status"></p>
       </div>
-      <p class="dice-guide"><strong>No numeric bonuses.</strong> Proficient cooks roll <strong>2d20 and keep the higher</strong> for Cook or Combine. Experts also do so for Prep &amp; Ingredients. Serving and the d6 always use one die. The <strong>middle of the three kept d20 results</strong> decides overall quality.</p>
+      <p class="dice-guide">The middle of your three d20 results sets quality. Your table decides any in-game effects.</p>
       <p id="rollStatus" class="status" role="status"></p>
       <div class="roll-grid">
         <div class="roll-card" data-stage="prep" role="group" aria-labelledby="labelPrep">
           <div class="roll-label" id="labelPrep">1. Prep &amp; Ingredients</div>
           <div class="die"><strong id="valuePrep">?</strong><small id="diePrep">d20</small></div>
           <button type="button" data-roll="prep" class="secondary" hidden>Roll Prep</button>
-          <form class="manual-wrap" data-manual="prep" hidden autocomplete="off">
+          <div class="manual-home" id="homePrep"><form class="manual-wrap" data-manual="prep" hidden autocomplete="off">
             <input type="number" inputmode="numeric" min="1" max="20" id="manualPrep" aria-label="Physical prep d20 result" placeholder="1–20" required>
-            <input type="number" inputmode="numeric" min="1" max="20" id="manualPrepExtra" aria-label="Second physical prep d20 for proficiency" placeholder="2nd" hidden>
+            <input type="number" inputmode="numeric" min="1" max="20" id="manualPrepExtra" aria-label="Second physical prep d20 for optional training dice" placeholder="2nd" hidden>
             <button type="submit" data-set="prep" class="small-button" aria-label="Set prep d20">Set d20</button>
-          </form>
+          </form></div>
           <div class="quality" id="qualityPrep">Not rolled</div>
           <p class="stage-story" id="storyPrep" hidden aria-live="polite"></p>
         </div>
@@ -504,11 +544,11 @@ form.addEventListener('submit',async e=>{
           <div class="roll-label" id="labelCook">2. Cook or Combine</div>
           <div class="die"><strong id="valueCook">?</strong><small id="dieCook">d20</small></div>
           <button type="button" data-roll="cook" class="secondary" hidden>Roll Cooking</button>
-          <form class="manual-wrap" data-manual="cook" hidden autocomplete="off">
+          <div class="manual-home" id="homeCook"><form class="manual-wrap" data-manual="cook" hidden autocomplete="off">
             <input type="number" inputmode="numeric" min="1" max="20" id="manualCook" aria-label="Physical cook d20 result" placeholder="1–20" required>
-            <input type="number" inputmode="numeric" min="1" max="20" id="manualCookExtra" aria-label="Second physical cook d20 for proficiency" placeholder="2nd" hidden>
+            <input type="number" inputmode="numeric" min="1" max="20" id="manualCookExtra" aria-label="Second physical cook d20 for optional training dice" placeholder="2nd" hidden>
             <button type="submit" data-set="cook" class="small-button" aria-label="Set cook d20">Set d20</button>
-          </form>
+          </form></div>
           <div class="quality" id="qualityCook">Not rolled</div>
           <p class="stage-story" id="storyCook" hidden aria-live="polite"></p>
         </div>
@@ -516,11 +556,11 @@ form.addEventListener('submit',async e=>{
           <div class="roll-label" id="labelServe">3. Serve or Package</div>
           <div class="die"><strong id="valueServe">?</strong><small id="dieServe">d20</small></div>
           <button type="button" data-roll="serve" class="secondary" hidden>Roll Serving</button>
-          <form class="manual-wrap" data-manual="serve" hidden autocomplete="off">
+          <div class="manual-home" id="homeServe"><form class="manual-wrap" data-manual="serve" hidden autocomplete="off">
             <input type="number" inputmode="numeric" min="1" max="20" id="manualServe" aria-label="Physical serve d20 result" placeholder="1–20" required>
-            <input type="number" inputmode="numeric" min="1" max="20" id="manualServeExtra" aria-label="Second physical serve d20 for proficiency" placeholder="2nd" hidden>
+            <input type="number" inputmode="numeric" min="1" max="20" id="manualServeExtra" aria-label="Second physical serve d20 for optional training dice" placeholder="2nd" hidden>
             <button type="submit" data-set="serve" class="small-button" aria-label="Set serve d20">Set d20</button>
-          </form>
+          </form></div>
           <div class="quality" id="qualityServe">Not rolled</div>
           <p class="stage-story" id="storyServe" hidden aria-live="polite"></p>
         </div>
@@ -528,10 +568,10 @@ form.addEventListener('submit',async e=>{
       <div class="d6-wrap">
         <div class="d6-left"><strong>4. The Finishing Touch · d6</strong><p>Texture, seasoning and presentation. This roll leaves the meal’s quality unchanged.</p></div>
         <div class="d6-right"><strong id="valueFinish" class="d6-value">?</strong><button type="button" id="rollFinish" class="secondary" hidden>Roll Finish</button></div>
-        <form class="d6-manual" id="manualFinishRow" hidden autocomplete="off">
+        <div class="manual-home" id="homeFinish"><form class="d6-manual" id="manualFinishRow" hidden autocomplete="off">
           <input id="manualFinish" type="number" inputmode="numeric" min="1" max="6" aria-label="Physical finishing d6 result" placeholder="1–6" required>
           <button id="setFinish" type="submit" class="small-button">Set d6</button>
-        </form>
+        </form></div>
       </div>
       <p class="stage-story finish-story" id="storyFinish" hidden aria-live="polite"></p>
       <div class="button-row recipe-actions">
@@ -547,7 +587,7 @@ form.addEventListener('submit',async e=>{
         <p class="sensory-intro">Each description follows a cooking roll. Expand this panel for the individual sensory details. Descriptions are narrative only.</p>
         <div id="sensoryNotes" class="sensory-summary"></div>
       </details>
-      <details class="dice-key"><summary>What do the dice mean?</summary><p><code>d20</code>: 1 = spectacular mishap, 2–5 = rough, 6–10 = edible, 11–15 = tasty, 16–19 = excellent, 20 = exceptional. Each step has its own outcome.</p><p>The median (the middle raw d20 value) determines the meal's overall quality, so <strong>no numbers are added together</strong>.</p><p><code>d6</code>: 1 = imperfect finish, 2 = unexpected texture, 3 = rustic charm, 4 = nicely balanced, 5 = beautiful presentation, 6 = signature flourish. No mechanical buffs, penalties, or skill checks required.</p><p>Any effect beyond the story is the GM's decision.</p></details>
+      <details class="dice-key"><summary>What do the dice mean?</summary><p><code>d20</code>: 1 = spectacular mishap, 2–5 = rough, 6–10 = edible, 11–15 = tasty, 16–19 = excellent, 20 = exceptional. Each step has its own outcome.</p><p>The median (the middle of the three stage results) determines the meal's overall quality, so <strong>no numbers are added together</strong>.</p><p><code>d6</code>: 1 = imperfect finish, 2 = unexpected texture, 3 = rustic charm, 4 = nicely balanced, 5 = beautiful presentation, 6 = signature flourish. No mechanical buffs, penalties, or skill checks required.</p><p>Any effect beyond the story is the table’s decision.</p></details>
       <div class="button-row"><button type="button" id="copyReport" class="secondary">Copy full kitchen report</button><button type="button" id="downloadReport" class="quiet">Download .txt</button><button type="button" id="printReport" class="quiet">Print / Save PDF</button></div>
       <p id="kitchenStatus" class="status" role="status" aria-live="polite"></p>
       </div>
@@ -601,10 +641,10 @@ form.addEventListener('submit',async e=>{
       <p class="cookbook-note">Saved recipes and memories stay on this device. Export a JSON backup before clearing browser data or switching devices.</p>
     </section>
 </main>
-<footer><strong class="privacy">Personal Kitchen Beta.</strong> Not connected to Hellborn Studio, Nexus Portals, or the live Cosmic Commissary. Proficiency is self-reported; dice outcomes are narrative prompts only. Your GM decides what becomes campaign canon.</footer>
+<footer><strong class="privacy">Personal Kitchen Beta.</strong> Not connected to Hellborn Studio, Nexus Portals, or the live Cosmic Commissary. Proficiency is self-reported. Dice describe the meal. Your table decides what becomes campaign canon.</footer>
 <script src="kitchen-station.js?v=0.7"></script>
 <script src="kitchen-pantry.js?v=0.9"></script>
-<script src="kitchen-cookbook.js?v=0.10"></script>
+<script src="kitchen-cookbook.js?v=0.11"></script>
 <script src="kitchen-menu.js?v=0.10"></script>
 <script src="kitchen-descriptions.js?v=0.8.1"></script>
 <script>
@@ -685,7 +725,7 @@ const STAGE_LINES={
  serve:['Presentation falls apart at the last moment. There may be a dented tray or a spilled portion.','Packaging or plating is awkward, with a few embarrassing flaws.','The food reaches the table or pack without much fanfare.','The servings look thoughtful and ready to enjoy.','The meal is plated or packaged with a practiced hand.','The presentation is memorable enough to become a dinner-table story.']
 };
 const QUALITY=[['Catastrophic','A spectacular failure becomes the story of the meal.'],['Rough','The meal has obvious flaws but might be rescued or eaten with determination.'],['Edible','Nothing remarkable, but it fills the role of a meal.'],['Tasty','A satisfying result that people could happily eat again.'],['Excellent','The dish is memorable, the kind a friend might request later.'],['Exceptional','A rare kitchen triumph. Someone will still be talking about this dinner.']];
-let state=null;let saves=[];let storageOK=true;let diceChoice=null;
+let state=null;let saves=[];let storageOK=true;
 
 // Both views use the same draft, cooking attempt, report and cookbook.
 const stages=['prep','cook','serve','finish'];
@@ -696,11 +736,171 @@ const validRecipe=()=>Boolean(state?.dish.name&&state?.dish.base);
 const remainingStages=()=>stages.filter(k=>!Number.isInteger(state?.rolls[k]));
 const hasRolls=()=>stages.some(k=>Number.isInteger(state?.rolls[k]));
 const manualInputs=Array.from(document.querySelectorAll('[data-manual] input,#manualFinish'));
-function hasPendingDice(){return manualInputs.some(input=>input.value!=='');}
+function hasNumberDraft(field){return field.value!==''||field.validity.badInput===true;}
+function hasPendingDice(){return manualInputs.some(hasNumberDraft);}
 function clearManualInputs(){
  for(const input of manualInputs)input.value='';
  showStatus('rollStatus','');
 }
+// Device preferences never come from a cookbook import. The recipe carries the
+// cook's own description of their training, not a character-sheet modifier.
+const SETTINGS_KEY='cosmic_commissary_kitchen_settings_v1';
+const defaultSettings={dice:'digital',training:'none',skillName:'',trainingDice:false};
+const trainingNames={none:'No relevant proficiency',proficient:'Proficient / trained',expert:'Expert / master'};
+function readSettings(){
+ try{
+  const raw=JSON.parse(localStorage.getItem(SETTINGS_KEY)||'{}');
+  return {
+   dice:raw.dice==='real'?'real':'digital',
+   training:typeof raw.training==='string'&&Object.hasOwn(trainingNames,raw.training)?raw.training:'none',
+   skillName:typeof raw.skillName==='string'?raw.skillName.slice(0,80):'',
+   trainingDice:raw.trainingDice===true
+  };
+ }catch{return {...defaultSettings};}
+}
+let settings=readSettings();
+function rememberSettings(changes){
+ settings={...settings,...changes};
+ try{
+  localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings));
+  text($('settingsStatus'),'Saved in this browser for both modes. Any recorded rolls stay unchanged.');
+ }catch{
+  text($('settingsStatus'),'Browser storage is unavailable. Your choices apply to both modes for this visit.');
+ }
+}
+function trainingFor(kind,level,enabled){
+ return enabled&&((kind==='cook'&&['proficient','expert'].includes(level))||(kind==='prep'&&level==='expert'));
+}
+function stageAdvantage(kind){
+ return trainingFor(kind,$('skillLevel').value,settings.trainingDice);
+}
+function ruleHint(){
+ if(stageAdvantage('prep'))return 'Roll two d20s for prep and cooking. Keep the higher result for each.';
+ if(stageAdvantage('cook'))return 'Roll two d20s for cooking and keep the higher result.';
+ return 'Use one d20 each for prep, cooking and serving.';
+}
+function skillLabel(dish){
+ const level=trainingNames[dish.training]||trainingNames.none;
+ return level+(dish.skillName?' ('+dish.skillName+')':'');
+}
+function diceSource(attempt,kind){
+ const source=attempt.rollSources?.[kind];
+ return source==='real'?'physical':source==='digital'?'digital':'';
+}
+function sourceNote(attempt,kind){
+ const source=diceSource(attempt,kind);
+ return source?' · '+source:'';
+}
+function renderSettings(){
+ const manual=settings.dice==='real';
+ const level=$('skillLevel').value;
+ const label=level==='expert'?'Expert':level==='proficient'?'Proficient':'Untrained';
+ text($('settingsSummary'),[manual?'Physical dice':'Digital dice',label,settings.trainingDice?'Training dice on':'Standard rolls'].join(' · '));
+ for(const button of document.querySelectorAll('[data-dice]'))
+  button.setAttribute('aria-pressed',String(button.dataset.dice===settings.dice));
+ $('trainingDice').checked=settings.trainingDice;
+ $('quickSkill').value=level;
+ text($('diceSettingHelp'),manual?'Roll at the table and enter the numbers in either mode.':'Quick Cook rolls the whole meal. Full Cooking lets you roll each stage.');
+ text($('skillHint'),settings.trainingDice?'Use your game’s terms. The optional rule only changes cooking dice.':'Use your game’s terms. Proficiency is descriptive and never adds dice or modifiers on its own.');
+ text($('diceChoiceMessage'),[label,$('skillName').value.trim()].filter(Boolean).join(' · ')+'. '+ruleHint());
+ text($('quickIntro'),manual?'Generate a meal, then enter your dice to get the verdict. You can also roll for the dish shown here.':'Get a surprise dish and all four rolls in one tap. Choose a setting or a personal ingredient if you like.');
+ text($('quickCookLabel'),manual?'Generate meal':'Generate meal & roll');
+}
+function applySettings(changes){
+ const level=changes.training??$('skillLevel').value;
+ const enabled=changes.trainingDice??settings.trainingDice;
+ const digital=changes.dice==='digital';
+ // Never discard a typed physical result quietly when a field goes away.
+ const toClear=digital?manualInputs:stages.filter(k=>k!=='finish'&&!trainingFor(k,level,enabled)).map(k=>$('manual'+stageId(k)+'Extra'));
+ if(toClear.some(hasNumberDraft)){
+  if(!window.confirm('This change will clear unrecorded dice that no longer apply. Recorded results will stay. Continue?')){
+   $('skillLevel').value=state?.dish.training??settings.training;
+   renderSettings();
+   return;
+  }
+  for(const input of toClear)input.value='';
+ }
+ if(changes.training!==undefined)$('skillLevel').value=changes.training;
+ if(changes.skillName!==undefined)$('skillName').value=changes.skillName;
+ rememberSettings(changes);
+ if(state&&(changes.training!==undefined||changes.skillName!==undefined)){
+  state.dish.training=$('skillLevel').value;
+  state.dish.skillName=$('skillName').value.trim();
+  // An untouched starter can still generate a new meal with a single click.
+  if(hasRolls()||$('starter').value==='')unsaved=true;
+  showStatus('quickStatus','');showStatus('attemptStatus','');
+ }
+ showStatus('kitchenStatus','');
+ renderRolls();renderQuick();
+}
+function chooseDiceMode(dice){
+ if((dice==='digital'||dice==='real')&&dice!==settings.dice)applySettings({dice});
+}
+
+// Both views use the very same number fields. Moving the forms keeps draft
+// values and browser validation intact, even partway through an attempt.
+function stageId(kind){return kind[0].toUpperCase()+kind.slice(1);}
+const physicalForms=Object.fromEntries(stages.map(kind=>[kind,
+ kind==='finish'?$('manualFinishRow'):document.querySelector('[data-manual="'+kind+'"]')]));
+function movePhysicalForms(quick){
+ for(const kind of stages){
+  const host=$((quick?'entry':'home')+stageId(kind));
+  if(physicalForms[kind].parentNode!==host)host.appendChild(physicalForms[kind]);
+ }
+}
+function physicalFields(kind){
+ const id='manual'+stageId(kind);
+ return stageAdvantage(kind)?[$(id),$(id+'Extra')]:[$(id)];
+}
+function needsEntry(kind){
+ return !Number.isInteger(state?.rolls[kind])||physicalFields(kind).some(hasNumberDraft);
+}
+function renderQuickManual(){
+ let count=0;
+ for(const kind of stages){
+  const show=settings.dice==='real'&&validRecipe()&&needsEntry(kind);
+  $('entry'+stageId(kind)).hidden=!show;
+  if(show)count++;
+ }
+ $('quickManual').hidden=count===0;
+ return count>0;
+}
+function recordPhysical(kinds){
+ if(settings.dice!=='real'||!canRoll()||!kinds.length)return;
+ // Validate all pending stages before committing any, so a bad d6 can't
+ // consume three good d20s or accidentally create a partial result.
+ const batch=[];
+ for(const kind of kinds){
+  const form=physicalForms[kind];
+  if(!form.reportValidity())return;
+  const fields=physicalFields(kind);
+  const values=fields.map(input=>Number(input.value));
+  if(!validValues(kind,values)){
+   showStatus(isQuick()?'quickStatus':'kitchenStatus',kind==='finish'?'Enter a whole number from 1 to 6.':'Enter each d20 as a whole number from 1 to 20.');
+   return;
+  }
+  batch.push({kind,fields,values});
+ }
+ for(const {kind,fields,values} of batch){
+  saveRoll(kind,values,false,'real');
+  for(const field of fields)field.value='';
+ }
+ renderRolls();renderVerdict();
+ if(isQuick()){
+  showStatus('quickStatus','Physical rolls recorded.');
+  showStatus('kitchenStatus','');
+  text($('previewUpdateStatus'),'Physical rolls recorded. Edit your recipe or start a new attempt.');
+  focusQuickResult();
+ }else{
+  const {kind,values}=batch[0];
+  showStatus('kitchenStatus',(LABELS[kind]||'Finishing touch')+' recorded.'+(values.length===2?' Higher die kept.':''));
+ }
+}
+function focusQuickResult(){
+ $('quickResult').focus({preventScroll:true});
+ if(matchMedia('(max-width: 820px)').matches)showWorkbench();
+}
+
 function syncQuickFields(){
  $('quickCookName').value=$('cookName').value;
  $('quickServings').value=$('servings').value||2;
@@ -708,26 +908,17 @@ function syncQuickFields(){
  quickHint();
 }
 function quickHint(){
- const level=$('quickSkill').value;
- const rule=level==='expert'?'Keep the higher of two d20s for prep and cooking.':
-  level==='proficient'?'Keep the higher of two d20s for cooking.':'Roll one d20 each for prep, cooking and serving.';
  const next=hasRolls()&&($('quickCookName').value.trim()!==state.dish.cook||
-  Number($('quickServings').value)!==state.dish.servings||level!==state.dish.training);
- text($('quickHint'),(next?'These changes apply to your next attempt. ':'')+rule+' The middle d20 sets quality. A d6 adds the finishing touch.');
+  Number($('quickServings').value)!==state.dish.servings);
+ text($('quickHint'),(next?'Cook and serving changes apply to the next attempt. ':'')+ruleHint()+' The middle of the three stage results sets quality. A d6 adds the finishing touch.');
 }
-// Unrolled drafts can be personalized in either view. After the first roll,
-// settings on the left apply to the next cook without rewriting the result.
+// Only personalize an unrolled dish. Once rolling starts, these fields are
+// for the next attempt, not a rewrite of the current recipe.
 function updateQuickOptions(){
- if(hasRolls()||hasPendingDice()){
-  quickHint();
-  if(hasRolls()&&remainingStages().length)
-   text($('quickCurrent'),$('quickSkill').value===state.dish.training?'Finish remaining rolls':'Restart with new training');
-  return;
- }
+ if(hasRolls()){quickHint();return;}
  $('cookName').value=$('quickCookName').value;
- $('skillLevel').value=$('quickSkill').value;
  if($('quickServings').validity.valid)$('servings').value=$('quickServings').value;
- if(!validRecipe()){showSkillHint();quickHint();return;}
+ if(!validRecipe()){quickHint();return;}
  const d=formData();
  state.dish=d;
  state.steps=stepsForDish(d);
@@ -735,6 +926,7 @@ function updateQuickOptions(){
  showStatus('attemptStatus','');
  renderAll();
 }
+
 function refreshQuickMenu(){
  const select=$('quickMenu'),group=$('quickPantry'),previous=select.value;
  const items=window.KitchenPantry?.getCustom()||[];
@@ -751,6 +943,7 @@ function refreshQuickMenu(){
 function setMode(mode){
  const quick=mode==='quick';
  document.body.dataset.mode=mode;
+ movePhysicalForms(quick);
  $('modeQuick').setAttribute('aria-pressed',String(quick));
  $('modeFull').setAttribute('aria-pressed',String(!quick));
  const reportHost=quick?$('quickDetails'):$('cookStation');
@@ -777,20 +970,20 @@ function renderQuick(){
  const ready=validRecipe(),rolled=ready&&hasRolls();
  const missing=remainingStages();
  const complete=ready&&!missing.length;
- $('quickResult').classList.toggle('special',!rolled);
- $('specialArt').hidden=rolled;
+ const entering=renderQuickManual();
+ $('quickResult').classList.toggle('special',!rolled&&!entering);
+ $('specialArt').hidden=rolled||entering;
  $('quickDice').hidden=!rolled;
  $('quickStory').hidden=!rolled;
  $('quickDetails').hidden=!rolled;
  if(!rolled)$('quickDetails').open=false;
  $('quickQuality').hidden=true;
- $('quickCurrent').hidden=!ready;
+ $('quickCurrent').hidden=!ready||entering;
  $('quickSave').hidden=!ready;
  text($('quickSave'),rolled?'Save to cookbook':'Save recipe');
- $('quickSave').classList.toggle('primary',rolled);
- $('quickSave').classList.toggle('quiet',!rolled);
- const restart=rolled&&$('quickSkill').value!==state.dish.training;
- text($('quickCurrent'),complete?'Roll again':restart?'Restart with new training':rolled?'Finish remaining rolls':'Cook this dish');
+ $('quickSave').classList.toggle('primary',rolled&&!entering);
+ $('quickSave').classList.toggle('quiet',!rolled||entering);
+ text($('quickCurrent'),settings.dice==='real'?'Enter new rolls':complete?'Roll again':rolled?'Finish remaining rolls':'Cook this dish');
  $('quickCurrent').classList.toggle('primary',!rolled);
  $('quickCurrent').classList.toggle('secondary',rolled);
  text($('quickKicker'),complete?'Kitchen verdict':rolled?'Cooking in progress':$('starter').value!==''?'Today’s special':'Current recipe');
@@ -812,7 +1005,7 @@ function renderQuick(){
  for(const kind of stages){
   const dice=state.diceDetails?.[kind]||[];
   const card=element('div','quick-die');
-  const detail=dice.length===2?dice.join(' & '):kind==='finish'?'d6':stageAdvantage(kind)&&!dice.length?'2d20':'d20';
+  const detail=dice.length===2?dice.join(' & '):kind==='finish'?'d6':stageAdvantage(kind)&&!Number.isInteger(r[kind])?'2d20':'d20';
   card.append(element('span','',labels[kind]),element('strong','',r[kind]??'–'),element('small','',detail));
   if(dice.length===2)card.setAttribute('title','Rolled two d20s and kept the higher result.');
   $('quickDice').appendChild(card);
@@ -834,45 +1027,45 @@ function renderQuick(){
   line.append(element('strong','',FINISHES[r.finish][0]+'. '),document.createTextNode(note?.text||FINISHES[r.finish][1]));
   story.appendChild(line);
  }
- if(!complete)story.appendChild(element('p','','Finish digitally here or roll each remaining stage in Full Cooking.'));
+ if(!complete&&!entering)story.appendChild(element('p','','Finish digitally here or roll each remaining stage in Full Cooking.'));
 }
 function quickCook(useCurrent){
  if(useCurrent&&!validRecipe())return;
- const training=$('quickSkill').value;
+ const manual=settings.dice==='real';
  const remaining=remainingStages();
- const continuing=useCurrent&&hasRolls()&&remaining.length>0&&state.dish.training===training;
+ const continuing=useCurrent&&hasRolls()&&remaining.length>0;
+ if(manual&&continuing){focusQuickResult();return;}
  const pending=hasPendingDice();
- const replacingDraft=unsaved&&(!useCurrent||hasRolls());
- const restartingPartial=useCurrent&&hasRolls()&&remaining.length>0&&!continuing;
- if(pending||restartingPartial||(!continuing&&replacingDraft)){
-  const question=useCurrent&&hasRolls()&&state.dish.training!==training?
-   'Changing proficiency requires fresh rolls. Start over with the new proficiency?':
-   pending?'Quick Cook replaces any dice you have typed but have not recorded. Continue?':
+ if(pending||(!continuing&&unsaved&&(!useCurrent||hasRolls()))){
+  const question=pending?'Replace the numbers you have typed but have not recorded?':
    'Replace your unsaved work with a new cooking attempt? Save to the cookbook first if you want to keep it.';
   if(!window.confirm(question))return;
  }
- if(continuing){
-  // Finish the original dish without consuming options chosen for the next meal.
-  clearManualInputs();
- }else{
+ if(continuing)clearManualInputs();
+ else{
   const setting=$('quickMenu').value;
   const item=window.KitchenPantry?.getCustom().find(x=>x.id===setting);
   const recipe=useCurrent?state.dish:window.KitchenMenu.generate({setting,item,previous:state?.dish.name,rand});
   const d={...recipe,cook:$('quickCookName').value.trim(),servings:Number($('quickServings').value),
-   training,skillName:$('skillName').value.trim(),directions:recipe.directions||[]};
+   training:$('skillLevel').value,skillName:$('skillName').value.trim(),directions:recipe.directions||[]};
   loadForm(d);
   $('starter').value='';
   state=freshAttempt(d);
  }
- if(!diceChoice)diceChoice='digital';
- rollSession(continuing?remaining:stages);
+ if(manual){
+  unsaved=true;
+  showStatus('kitchenStatus','');
+  renderAll();
+  text($('previewUpdateStatus'),'Dish ready. Enter your physical rolls when you’re ready to cook.');
+ }else{
+  rollSession(continuing?remaining:stages);
+  text($('previewUpdateStatus'),'Quick Cook complete. Edit the plan or start a new attempt.');
+ }
  $('quickDetails').open=false;
  $('sensoryPanel').open=false;
- text($('previewUpdateStatus'),'Quick Cook complete. Your dish and rolls are here. Edit the plan or start a new attempt.');
  showStatus('formStatus','');
  showStatus('quickStatus',continuing?'Finished the missing rolls. Earlier results kept.':'');
- $('quickResult').focus({preventScroll:true});
- if(matchMedia('(max-width: 820px)').matches)showWorkbench();
+ focusQuickResult();
 }
 
 function stageStory(kind,n,d){
@@ -929,24 +1122,7 @@ function finishStory(n,d){
  }[n];
  return FINISHES[n][1]+' '+detail;
 }
-function chooseDiceMode(choice){
- if(choice!=='real'&&choice!=='digital')return;
- const changed=diceChoice!==null&&choice!==diceChoice;
- if(changed&&choice==='digital'&&hasPendingDice()){
-  if(!window.confirm('Switch to digital dice and clear the numbers you have typed? Recorded rolls will stay.')){
-   $('physicalDice').checked=true;
-   return;
-  }
-  clearManualInputs();
- }
- diceChoice=choice;
- $('physicalDice').checked=choice==='real';
- renderRolls();
- showStatus('kitchenStatus',choice==='real'
-   ?'Real dice selected. Roll the actual dice and enter each result.'
-   :'Digital dice selected. Use the roll buttons to see the kitchen story unfold.');
- if(changed)showStatus('kitchenStatus','Dice method switched. Previously recorded results were kept.');
-}
+
 function showStatus(id,msg){
  $(id).textContent=msg;
  if(id==='kitchenStatus')$('rollStatus').textContent=msg;
@@ -964,7 +1140,7 @@ function loadForm(d){$('dishName').value=d.name||'';$('category').value=d.catego
  showStatus('attemptStatus','');
  stepInputs.forEach((field,i)=>field.value=d.directions?.[i]||'');
  $('prepEditor').open=stepInputs.some(field=>field.value);
- clearManualInputs();syncQuickFields();showSkillHint();
+ clearManualInputs();syncQuickFields();
 }
 function pickStarter(idx){
  const dish=STARTERS[idx];if(!dish)return;
@@ -972,7 +1148,8 @@ function pickStarter(idx){
   $('starter').value='';return;
  }
  unsaved=false;
- loadForm(dish);$('starter').value=String(idx);state=null;
+ loadForm({...dish,training:$('skillLevel').value,skillName:$('skillName').value});
+ $('starter').value=String(idx);state=null;
  createRecipe();
  showStatus('formStatus','Example loaded. Change the servings, ingredients, or method and watch the preview update.');
 }
@@ -983,7 +1160,7 @@ function stepsForDish(d){
 }
 function freshAttempt(d){
  return {dish:d,steps:stepsForDish(d),rolls:{prep:null,cook:null,serve:null,finish:null},
-  attempts:{prep:0,cook:0,serve:0,finish:0},diceDetails:{prep:[],cook:[],serve:[],finish:[]},created:new Date().toISOString()};
+  attempts:{prep:0,cook:0,serve:0,finish:0},rollSources:{},diceDetails:{prep:[],cook:[],serve:[],finish:[]},created:new Date().toISOString()};
 }
 function syncRecipePreview(){
  const d=formData();
@@ -1027,23 +1204,26 @@ function mealQuality(rolls){
 
 function rating(n){if(n===1)return 0;if(n<=5)return 1;if(n<=10)return 2;if(n<=15)return 3;if(n<=19)return 4;return 5;}
 function rand(n){if(window.crypto?.getRandomValues){const a=new Uint32Array(1);const cap=Math.floor(4294967296/n)*n;do{window.crypto.getRandomValues(a);}while(a[0]>=cap);return 1+a[0]%n;}return 1+Math.floor(Math.random()*n);}
-function stageAdvantage(kind){const training=state?.dish?.training||'none';return (training==='proficient'&&kind==='cook')||(training==='expert'&&(kind==='prep'||kind==='cook'));}
-function skillLabel(){const t=state?.dish?.training||'none';return t==='expert'?'Expert / master':t==='proficient'?'Proficient / trained':'No relevant proficiency';}
-function showSkillHint(){const level=$('skillLevel').value,desc=level==='expert'?'Expert: roll 2d20 and keep the higher on Prep and Cooking.':level==='proficient'?'Proficient: roll 2d20 and keep the higher on Cooking.':'Untrained: one d20 for each stage.';$('skillHint').textContent=desc+' No numeric modifiers. The character’s training is self-reported.';}
+function validValues(kind,values){
+ const max=kind==='finish'?6:20;
+ return Array.isArray(values)&&values.length===(stageAdvantage(kind)?2:1)&&
+  values.every(n=>Number.isInteger(n)&&n>=1&&n<=max);
+}
 function canRoll(){
  if(validRecipe())return true;
  showStatus('kitchenStatus','Enter a dish name and a main ingredient in the Recipe Workshop first.');
  return false;
 }
-function saveRoll(kind,values,render=true){
+function saveRoll(kind,values,render=true,source='digital'){
  if(!stages.includes(kind)||!canRoll())return false;
  const max=kind==='finish'?6:20,required=stageAdvantage(kind)?2:1;
- if(!Array.isArray(values)||values.length!==required||!values.every(n=>Number.isInteger(n)&&n>=1&&n<=max)){
+ if(!validValues(kind,values)){
   showStatus('kitchenStatus','Enter '+required+' valid '+(max===6?'d6':'d20')+' '+(required===1?'result':'results')+' (1–'+max+').');
   return false;
  }
  state.rolls[kind]=Math.max(...values);
  state.diceDetails[kind]=values.slice();
+ state.rollSources[kind]=source;
  state.attempts[kind]=(state.attempts[kind]||0)+1;
  unsaved=true;
  showStatus('attemptStatus','');
@@ -1055,19 +1235,19 @@ function saveRoll(kind,values,render=true){
  return true;
 }
 function putRoll(kind,n){
- const values=Array.isArray(n)?n:stageAdvantage(kind)?[n,n]:[n];
- return saveRoll(kind,values);
+ return saveRoll(kind,Array.isArray(n)?n:[n],true,'real');
 }
 function rollStage(kind,render=true){
+ if(settings.dice!=='digital')return false;
  const count=stageAdvantage(kind)?2:1;
  return saveRoll(kind,Array.from({length:count},()=>rand(kind==='finish'?6:20)),render);
 }
 function useRoll(kind){
- if(diceChoice!=='digital'){showStatus('kitchenStatus','Choose digital dice above before rolling here.');return;}
+ if(settings.dice!=='digital'){showStatus('kitchenStatus','Choose digital dice above before rolling here.');return;}
  rollStage(kind);
 }
 function rollSession(kinds){
- if(!canRoll())return;
+ if(settings.dice!=='digital'||!canRoll())return;
  for(const kind of kinds)rollStage(kind,false);
  renderAll();
  showStatus('kitchenStatus','Cooking complete. Save this attempt in the Character Cookbook.');
@@ -1177,10 +1357,10 @@ function renderSensoryNotes(rolls,d){
  panel.hidden=count===0;
 }
 function renderRolls(){
- const manual=diceChoice==='real',digital=diceChoice==='digital';
+ const manual=settings.dice==='real',digital=!manual;
  for(const kind of ['prep','cook','serve','finish']){
   const n=validRecipe()?state.rolls[kind]:null;
-  const id=kind[0].toUpperCase()+kind.slice(1),dice=state?.diceDetails?.[kind]||[];
+  const id=stageId(kind),dice=state?.diceDetails?.[kind]||[];
   text($('value'+id),n??'?');
   const story=$('story'+id);
   story.hidden=!Number.isInteger(n);
@@ -1191,7 +1371,9 @@ function renderRolls(){
    const second=$('manual'+id+'Extra'),advantage=stageAdvantage(kind);
    second.hidden=!(manual&&advantage);
    second.required=!second.hidden;
+   second.disabled=second.hidden;
    text($('die'+id),advantage?'2d20 ↑':'d20');
+   if(kind==='prep'||kind==='cook')text($('entry'+id+'Label'),id+(advantage?' · 2d20':' · d20'));
    $('manual'+id).placeholder=advantage?'1st':'1–20';
   }
  }
@@ -1205,14 +1387,7 @@ function renderRolls(){
  const missing=remainingStages().length;
  text($('rollAll'),missing===0?'Reroll all stages':missing===4?'Roll all stages':'Roll remaining stages ('+missing+')');
  text($('saveAttempt'),hasRolls()?'Save to cookbook':'Save recipe');
- $('choosePhysicalDice').setAttribute('aria-pressed',String(manual));
- $('chooseDigitalDice').setAttribute('aria-pressed',String(digital));
- $('diceChoiceMessage').textContent=manual
-  ?'Enter your rolls below. For 2d20, record both dice and the kitchen will keep the higher one.'
-  :digital
-   ?'The kitchen rolls for you! Each roll immediately describes what your character does. You can still roll each step separately.'
-   :'Choose a dice method to reveal the cooking controls. Both methods use the same checks.';
- showSkillHint();
+ renderSettings();
 }
 function renderVerdict(){
  renderQuick();
@@ -1237,7 +1412,7 @@ function renderVerdict(){
  for(const kind of completed){
   const roll=rolls[kind];
   const line=element('div','');
-  line.appendChild(element('strong','',LABELS[kind]+' · '+((state.diceDetails?.[kind]||[]).length===2?(state.diceDetails[kind].join(' & ')+' → '):'')+roll+' / 20: '));
+  line.appendChild(element('strong','',LABELS[kind]+sourceNote(state,kind)+' · '+((state.diceDetails?.[kind]||[]).length===2?(state.diceDetails[kind].join(' & ')+' → '):'')+roll+' / 20: '));
   line.appendChild(document.createTextNode(richStageStory(kind,roll,d)));
   extra.appendChild(line);
  }
@@ -1246,7 +1421,7 @@ function renderVerdict(){
  }else{
   const finish=FINISHES[rolls.finish];
   const line=element('div','');
-  line.appendChild(element('strong','', 'Finishing touch · '+rolls.finish+' / 6: '+finish[0]+'. '));
+  line.appendChild(element('strong','', 'Finishing touch'+sourceNote(state,'finish')+' · '+rolls.finish+' / 6: '+finish[0]+'. '));
   line.appendChild(document.createTextNode(richStageStory('finish',rolls.finish,d)));
   extra.appendChild(line);
  }
@@ -1254,7 +1429,41 @@ function renderVerdict(){
  renderSensoryNotes(rolls,d);
 }
 function renderAll(){renderRecipe();renderRolls();renderVerdict();}
-function report(){if(!validRecipe())return 'Enter a dish name and main ingredient first.';const d=state.dish,r=state.rolls;let s=['THE COSMIC COMMISSARY / KITCHEN REPORT','Preview-only beta • Suggested roleplay flavor, no gameplay modifiers','',d.name.toUpperCase(),'Category: '+d.category,'Cook: '+(d.cook||'Unnamed cook'),'Training: '+skillLabel()+(d.skillName?' ('+d.skillName+')':''),'Occasion: '+d.mood,'Preparation: '+(METHODS[d.method]?.label||d.method),'Location: '+d.equipment,'Servings: '+d.servings,'Ingredients: '+[d.base,...d.extras].join(', '),'','PREPARATION'];state.steps.forEach((step,i)=>s.push((i+1)+'. '+step));const kitchenNotes=window.KitchenStation?.plan(d).notes||[];if(kitchenNotes.length)s.push('','KITCHEN GUIDANCE',...kitchenNotes);const pantryNotes=window.KitchenPantry?.notesForDish(d)||[];if(pantryNotes.length)s.push('','PANTRY FLAVOR PROFILE',...pantryNotes);s.push('','DICE RESULTS / NO NUMERIC BONUSES');for(const kind of ['prep','cook','serve']){const n=r[kind];s.push(LABELS[kind]+': '+(n??'Not rolled')+(Number.isInteger(n)?' / 20'+((state.diceDetails?.[kind]||[]).length===2?' (advantage: '+state.diceDetails[kind].join(' and ')+', kept '+n+')':'')+' · '+QUALITY[rating(n)][0]+'. '+richStageStory(kind,n,d) :''));}const quality=mealQuality(r);if(quality)s.push('Overall quality (middle of the three d20 rolls): '+quality.median+' / 20, '+quality.name+'. '+quality.description);s.push('Finishing d6: '+(r.finish??'Not rolled')+(Number.isInteger(r.finish)?' / 6 · '+FINISHES[r.finish][0]+'. '+richStageStory('finish',r.finish,d):''));if(d.memory)s.push('','PERSONAL MEMORY',d.memory);s.push('','GM approval required for campaign canon. No gameplay bonuses or penalties are assumed.');return s.join('\n');}
+function report(){
+ if(!validRecipe())return 'Enter a dish name and main ingredient first.';
+ const d=state.dish,r=state.rolls;
+ const lines=[
+  'THE COSMIC COMMISSARY / KITCHEN REPORT',
+  'System-neutral cooking • No automatic bonuses or penalties','',
+  d.name.toUpperCase(),'Category: '+d.category,'Cook: '+(d.cook||'Unnamed cook'),
+  'Self-reported proficiency: '+skillLabel(d),'Occasion: '+d.mood,
+  'Preparation: '+(METHODS[d.method]?.label||d.method),'Location: '+d.equipment,
+  'Servings: '+d.servings,'Ingredients: '+[d.base,...d.extras].join(', '),'','PREPARATION'
+ ];
+ state.steps.forEach((step,i)=>lines.push((i+1)+'. '+step));
+ const kitchenNotes=window.KitchenStation?.plan(d).notes||[];
+ if(kitchenNotes.length)lines.push('','KITCHEN GUIDANCE',...kitchenNotes);
+ const pantryNotes=window.KitchenPantry?.notesForDish(d)||[];
+ if(pantryNotes.length)lines.push('','PANTRY FLAVOR PROFILE',...pantryNotes);
+ lines.push('','DICE RESULTS / NO NUMERIC BONUSES');
+ for(const kind of stages){
+  const n=r[kind],finish=kind==='finish',label=finish?'Finish':LABELS[kind];
+  if(!Number.isInteger(n)){
+   lines.push(label+': Not rolled');
+   continue;
+  }
+  const raw=state.diceDetails?.[kind]||[];
+  const pair=raw.length===2?' (two dice: '+raw.join(' and ')+', kept '+n+')':'';
+  const result=finish?'d6: '+n+' / 6 · '+FINISHES[n][0]:'d20: '+n+' / 20'+pair+' · '+QUALITY[rating(n)][0];
+  const source=diceSource(state,kind);
+  lines.push(label+' — '+(source?source+' ':'')+result+'. '+richStageStory(kind,n,d));
+ }
+ const quality=mealQuality(r);
+ if(quality)lines.push('Overall quality (middle of the three d20 rolls): '+quality.median+' / 20, '+quality.name+'. '+quality.description);
+ if(d.memory)lines.push('','PERSONAL MEMORY',d.memory);
+ lines.push('','This report describes the meal. Your table decides any in-game effects.');
+ return lines.join('\n');
+}
 function download(name,content,type){const file=new Blob([content],{type});const url=URL.createObjectURL(file),link=document.createElement('a');link.href=url;link.download=name;document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);}
 function slug(str){return String(str||'meal').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,45)||'meal';}
 async function copyReport(){const s=report();try{await navigator.clipboard.writeText(s);showStatus('kitchenStatus','Kitchen report copied.');}catch(e){const t=document.createElement('textarea');t.value=s;t.style.position='fixed';t.style.left='-9999px';document.body.appendChild(t);t.select();let ok=false;try{ok=document.execCommand('copy');}catch(e){}t.remove();showStatus('kitchenStatus',ok?'Kitchen report copied.':'Clipboard blocked; use Download .txt instead.');}}
@@ -1271,7 +1480,7 @@ function saveDish(){
   id,created:new Date().toISOString(),dish:structuredClone(state.dish),
   steps:state.steps.slice(),rolls:{...state.rolls},
   diceDetails:structuredClone(state.diceDetails||{}),
-  attempts:{...state.attempts},favorite:liked
+  attempts:{...state.attempts},rollSources:{...state.rollSources},favorite:liked
  });
  if(!snap){reportSave('Please give your recipe a name and a main ingredient before saving.');return;}
  saves.unshift(snap);unsaved=false;
@@ -1286,7 +1495,7 @@ function savedDate(item){
 }
 function loadSavedAttempt(item){
  if((unsaved||hasPendingDice())&&!window.confirm('Load this saved cooking attempt? Your current unsaved workbench will be replaced.'))return;
- state=structuredClone({dish:item.dish,steps:item.steps,rolls:item.rolls,diceDetails:item.diceDetails||{},attempts:item.attempts,created:item.created});
+ state=structuredClone({dish:item.dish,steps:item.steps,rolls:item.rolls,diceDetails:item.diceDetails||{},rollSources:item.rollSources||{},attempts:item.attempts,created:item.created});
  loadForm(item.dish);$('starter').value='';unsaved=false;
  showStatus('quickStatus','');showStatus('formStatus','');showStatus('kitchenStatus','');
  text($('previewUpdateStatus'),'Loaded a saved cookbook entry. Changes here leave the saved entry intact.');
@@ -1339,8 +1548,12 @@ function renderSaves(){
    const entry=element('div','cookbook-entry');
    const rolled=book.hasRolled(item);
    entry.appendChild(element('div','cookbook-entry-title',savedDate(item)+' · '+(rolled?'Cooking attempt':'Recipe only')+' · '+book.quality(item)));
+   entry.appendChild(element('p','cookbook-entry-notes','Self-reported proficiency · '+skillLabel(item.dish)));
    if(rolled){
-    const r=item.rolls,fmt=(key,max)=>Number.isInteger(r?.[key])?r[key]+'/'+max:'–';
+    const fmt=(key,max)=>{
+     const n=item.rolls[key],source=diceSource(item,key);
+     return Number.isInteger(n)?n+'/'+max+(source?' ('+source+')':''):'–';
+    };
     entry.appendChild(element('p','cookbook-entry-rolls','Prep '+fmt('prep',20)+' · Cook '+fmt('cook',20)+' · Serve '+fmt('serve',20)+' · Finish '+fmt('finish',6)));
    }
    if(item.dish.memory?.trim())entry.appendChild(element('p','cookbook-entry-notes','Memory: '+item.dish.memory));
@@ -1388,12 +1601,10 @@ function stepPortions(amount){
 $('portionMinus').addEventListener('click',()=>stepPortions(-1));
 $('portionPlus').addEventListener('click',()=>stepPortions(1));
 $('kitchenForm').addEventListener('input',e=>{
- if(['skillLevel','skillName'].includes(e.target.id))return;
  if(e.target.id!=='servings'&&$('starter').value!=='')$('starter').value='';
  syncRecipePreview();
 });
 $('kitchenForm').addEventListener('change',e=>{
- if(['skillLevel','skillName'].includes(e.target.id))return;
  if(e.target.id==='servings'&&e.target.value!=='')e.target.value=String(Math.max(1,Math.min(20,Math.floor(Number(e.target.value)||1))));
  if(e.target.id!=='servings'&&$('starter').value!=='')$('starter').value='';
  syncRecipePreview();
@@ -1401,8 +1612,6 @@ $('kitchenForm').addEventListener('change',e=>{
 $('clearForm').addEventListener('click',()=>{
  if((state||unsaved||hasPendingDice())&&!window.confirm('Clear the current dish and cooking results?'))return;
  $('kitchenForm').reset();
- $('skillLevel').value='none';
- $('skillName').value='';
  $('starter').value='';
  $('prepEditor').open=false;
  state=null;unsaved=false;
@@ -1414,42 +1623,27 @@ $('clearForm').addEventListener('click',()=>{
 });
 $('surprise').addEventListener('click',()=>pickStarter(rand(STARTERS.length)-1));
 $('starter').addEventListener('change',e=>{if(e.target.value!=='')pickStarter(Number(e.target.value));});
-$('choosePhysicalDice').addEventListener('click',()=>chooseDiceMode('real'));
-$('chooseDigitalDice').addEventListener('click',()=>chooseDiceMode('digital'));
+document.querySelectorAll('[data-dice]').forEach(button=>button.addEventListener('click',()=>chooseDiceMode(button.dataset.dice)));
+$('editSettings').addEventListener('click',()=>{
+ $('gameSettings').open=true;
+ $('skillLevel').focus({preventScroll:true});
+ $('gameSettings').scrollIntoView({block:'start'});
+});
+$('resetSettings').addEventListener('click',()=>applySettings(defaultSettings));
+$('trainingDice').addEventListener('change',()=>applySettings({trainingDice:$('trainingDice').checked}));
+$('skillLevel').addEventListener('change',()=>applySettings({training:$('skillLevel').value}));
+$('skillName').addEventListener('input',()=>applySettings({skillName:$('skillName').value}));
 document.querySelectorAll('[data-roll]').forEach(b=>b.addEventListener('click',()=>useRoll(b.dataset.roll)));
-document.querySelectorAll('[data-manual]').forEach(form=>form.addEventListener('submit',event=>{
- event.preventDefault();
- const kind=form.dataset.manual;
- const id='manual'+kind[0].toUpperCase()+kind.slice(1);
- const fields=stageAdvantage(kind)?[$(id),$(id+'Extra')]:[$(id)];
- if(saveRoll(kind,fields.map(input=>Number(input.value))))fields.forEach(input=>input.value='');
-}));
-$('skillLevel').addEventListener('change',()=>{
- const next=$('skillLevel').value;
- if(state&&next!==state.dish.training){
-  if((hasRolls()||hasPendingDice())&&!window.confirm('Changing cooking proficiency resets the existing dice results. Continue?')){
-   $('skillLevel').value=state.dish.training;return;
-  }
-  state.dish.training=next;
-  if(hasRolls())resetRolls();
-  else clearManualInputs();
- }
- unsaved=true;
- showStatus('quickStatus','');showStatus('attemptStatus','');
- syncQuickFields();renderRolls();renderVerdict();
-});
-$('skillName').addEventListener('input',()=>{
- if(state)state.dish.skillName=$('skillName').value.trim().slice(0,80);
- unsaved=true;showStatus('quickStatus','');showStatus('attemptStatus','');
-});
-$('physicalDice').addEventListener('change',()=>chooseDiceMode($('physicalDice').checked?'real':'digital'));
 $('rollFinish').addEventListener('click',()=>useRoll('finish'));
-$('manualFinishRow').addEventListener('submit',event=>{
- event.preventDefault();
- if(saveRoll('finish',[Number($('manualFinish').value)]))$('manualFinish').value='';
-});
+for(const kind of stages){
+ physicalForms[kind].addEventListener('submit',event=>{
+  event.preventDefault();
+  recordPhysical(isQuick()?stages.filter(needsEntry):[kind]);
+ });
+}
+$('recordPhysical').addEventListener('click',()=>recordPhysical(stages.filter(needsEntry)));
 $('rollAll').addEventListener('click',()=>{
- if(diceChoice!=='digital')return;
+ if(settings.dice!=='digital')return;
  const missing=remainingStages();
  if(!missing.length&&unsaved&&!window.confirm('Replace all four unsaved rolls with a fresh set?'))return;
  rollSession(missing.length?missing:stages);
@@ -1468,7 +1662,7 @@ $('cookbookSearch').addEventListener('input',renderSaves);
 $('cookbookCookFilter').addEventListener('change',renderSaves);
 $('cookbookFavoritesOnly').addEventListener('change',renderSaves);
 for(const option of $('skillLevel').options)$('quickSkill').appendChild(option.cloneNode(true));
-$('quickSkill').addEventListener('change',updateQuickOptions);
+$('quickSkill').addEventListener('change',()=>applySettings({training:$('quickSkill').value}));
 $('quickCookName').addEventListener('input',updateQuickOptions);
 $('quickServings').addEventListener('input',updateQuickOptions);
 $('quickForm').addEventListener('submit',event=>{
@@ -1487,8 +1681,10 @@ $('quickEdit').addEventListener('click',()=>{
 document.querySelectorAll('.subnav a').forEach(link=>link.addEventListener('click',()=>followSection(link.hash)));
 window.addEventListener('hashchange',()=>followSection(location.hash));
 STARTERS.forEach((s,i)=>{const option=element('option','',s.name);option.value=String(i);$('starter').appendChild(option)});
+$('skillLevel').value=settings.training;
+$('skillName').value=settings.skillName;
 loadSaves();renderSaves();pickStarter(0);setMode('quick');followSection(location.hash);showStatus('formStatus','Start with a recipe or customize one. This beta is separate from the live Commissary.');
-window.KitchenBeta={getCurrent:()=>structuredClone(state),getReport:report,getSavedCount:()=>saves.length,roll:putRoll,create:createRecipe,version:'0.10',getMode:()=>document.body.dataset.mode,refreshStories:()=>{renderRolls();renderVerdict();},getCookbookSummary:()=>({recipes:window.KitchenCookbook.group(saves).length,attempts:saves.filter(window.KitchenCookbook.hasRolled).length,favorites:window.KitchenCookbook.group(saves).filter(x=>x.favorite).length,entries:saves.length})};
+window.KitchenBeta={getCurrent:()=>structuredClone(state),getReport:report,getSavedCount:()=>saves.length,roll:putRoll,create:createRecipe,version:'0.11',getMode:()=>document.body.dataset.mode,getSettings:()=>({...settings,training:$('skillLevel').value,skillName:$('skillName').value}),refreshStories:()=>{renderRolls();renderVerdict();},getCookbookSummary:()=>({recipes:window.KitchenCookbook.group(saves).length,attempts:saves.filter(window.KitchenCookbook.hasRolled).length,favorites:window.KitchenCookbook.group(saves).filter(x=>x.favorite).length,entries:saves.length})};
 })();
 </script>
 <script src="kitchen-description-ui.js?v=0.8"></script>
