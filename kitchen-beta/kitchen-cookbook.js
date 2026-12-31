@@ -1,4 +1,4 @@
-/* The Cosmic Commissary Kitchen · Character Cookbook utilities v0.9.
+/* The Cosmic Commissary Kitchen · Character Cookbook utilities v0.10.
    Local-only records, compatible with original v1 saved meals. */
 (()=>{
 'use strict';
@@ -12,6 +12,7 @@ function normalize(item){
  if(!d.name.trim()||!d.base.trim())return null;
  const dish={...d,
   name:d.name.slice(0,90),base:d.base.slice(0,100),
+  directions:Array.from({length:4},(_,i)=>typeof d.directions?.[i]==='string'&&Array.isArray(d.directions)?d.directions[i].slice(0,800):''),
   cook:String(d.cook||'').slice(0,60),
   category:String(d.category||'Field Meal').slice(0,70),
   mood:String(d.mood||'Ordinary day').slice(0,80),
@@ -74,5 +75,5 @@ function validateBackup(payload){
  }
  return found;
 }
-window.KitchenCookbook={version:'0.9',LIMIT,normalize,recipeKey,hasRolled,quality,group,getCooks,validateBackup};
+window.KitchenCookbook={version:'0.10',LIMIT,normalize,recipeKey,hasRolled,quality,group,getCooks,validateBackup};
 })();
