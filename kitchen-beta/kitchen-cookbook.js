@@ -1,4 +1,4 @@
-/* The Cosmic Commissary Kitchen · Character Cookbook utilities v0.15.
+/* The Cosmic Commissary Kitchen · Character Cookbook utilities v0.16.
    Local-only records, compatible with original v1 saved meals. */
 (()=>{
 'use strict';
@@ -24,6 +24,8 @@ function normalize(item){
   training:['none','proficient','expert'].includes(d.training)?d.training:'none',
   skillName:String(d.skillName||'').slice(0,80)
  };
+ const measurements=window.KitchenMeasurements?.clean(dish);
+ if(measurements)dish.measurements=measurements;else delete dish.measurements;
  const timing=window.KitchenTiming?.clean(dish.timing);
  if(timing)dish.timing=timing;else delete dish.timing;
  const techniques=(window.KitchenTechniques?.clean(dish.techniques)||[]).map(x=>{
@@ -47,7 +49,7 @@ function normalize(item){
    raw.every(n=>validRoll(n,max)!==null)&&Math.max(...raw)===rolls[kind]?raw.slice():[];
  }
  const stamp=new Date(item.created);
- return {id:item.id,created:Number.isFinite(stamp.valueOf())?stamp.toISOString():new Date().toISOString(),dish,steps:item.steps.map((v,i)=>String(v).slice(0,i<=1&&techniques.length?24000:800)),rolls,diceDetails,rollSources,attempts,favorite:item.favorite===true};
+ return {id:item.id,created:Number.isFinite(stamp.valueOf())?stamp.toISOString():new Date().toISOString(),dish,steps:item.steps.map((v,i)=>String(v).slice(0,(i<=1&&techniques.length||i===0&&measurements)?24000:800)),rolls,diceDetails,rollSources,attempts,favorite:item.favorite===true};
 }
 function hasRolled(item){return ['prep','cook','serve','finish'].some(k=>Number.isInteger(item?.rolls?.[k]))}
 function quality(item){
@@ -96,5 +98,5 @@ function planImport(payload,existing=[]){
  return plan;
 }
 function validateBackup(payload){return planImport(payload).entries;}
-window.KitchenCookbook={version:'0.15',LIMIT,normalize,recipeKey,hasRolled,quality,group,getCooks,planImport,validateBackup};
+window.KitchenCookbook={version:'0.16',LIMIT,normalize,recipeKey,hasRolled,quality,group,getCooks,planImport,validateBackup};
 })();
