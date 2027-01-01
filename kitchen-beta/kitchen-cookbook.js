@@ -1,4 +1,4 @@
-/* The Cosmic Commissary Kitchen · Character Cookbook utilities v0.13.
+/* The Cosmic Commissary Kitchen · Character Cookbook utilities v0.14.
    Local-only records, compatible with original v1 saved meals. */
 (()=>{
 'use strict';
@@ -20,10 +20,12 @@ function normalize(item){
   method:String(d.method||'simmer').slice(0,50),
   equipment:String(d.equipment||'Home kitchen').slice(0,80),
   servings:Math.max(1,Math.min(20,Math.floor(Number(d.servings)||1))),
-  extras:Array.isArray(d.extras)?d.extras.slice(0,12).map(v=>String(v).slice(0,95)):String(d.extras||'').split(',').map(x=>x.trim()).filter(Boolean).slice(0,12),
+  extras:Array.isArray(d.extras)?d.extras.slice(0,12).map(v=>String(v).slice(0,500)):String(d.extras||'').split(',').map(x=>x.trim()).filter(Boolean).slice(0,12),
   training:['none','proficient','expert'].includes(d.training)?d.training:'none',
   skillName:String(d.skillName||'').slice(0,80)
  };
+ const techniques=window.KitchenTechniques?.clean(dish.techniques)||[];
+ if(techniques.length)dish.techniques=techniques;else delete dish.techniques;
  if(dish.invention&&!window.KitchenInvention?.valid(dish))delete dish.invention;
  const rolls={prep:validRoll(item.rolls.prep,20),cook:validRoll(item.rolls.cook,20),serve:validRoll(item.rolls.serve,20),finish:validRoll(item.rolls.finish,6)};
  const attempts={},diceDetails={},rollSources={};
@@ -40,7 +42,7 @@ function normalize(item){
    raw.every(n=>validRoll(n,max)!==null)&&Math.max(...raw)===rolls[kind]?raw.slice():[];
  }
  const stamp=new Date(item.created);
- return {id:item.id,created:Number.isFinite(stamp.valueOf())?stamp.toISOString():new Date().toISOString(),dish,steps:item.steps.map(v=>String(v).slice(0,800)),rolls,diceDetails,rollSources,attempts,favorite:item.favorite===true};
+ return {id:item.id,created:Number.isFinite(stamp.valueOf())?stamp.toISOString():new Date().toISOString(),dish,steps:item.steps.map((v,i)=>String(v).slice(0,i<=1&&techniques.length?24000:800)),rolls,diceDetails,rollSources,attempts,favorite:item.favorite===true};
 }
 function hasRolled(item){return ['prep','cook','serve','finish'].some(k=>Number.isInteger(item?.rolls?.[k]))}
 function quality(item){

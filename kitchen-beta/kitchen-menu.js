@@ -44,7 +44,9 @@ function classic({setting,previous,rand,dish}){
   memory:''};
 }
 function generate(options){
- return options.dish?classic(options):window.KitchenInvention.generate(options);
+ if(options.dish)return classic(options);
+ const d=window.KitchenInvention.generate(options);
+ return options.layered?window.KitchenTechniques.expand(d,options.rand):d;
 }
 window.KitchenMenu={generate,classic,classics};
 })();
