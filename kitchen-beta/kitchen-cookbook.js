@@ -1,4 +1,4 @@
-/* The Cosmic Commissary Kitchen · Character Cookbook utilities v0.11.
+/* The Cosmic Commissary Kitchen · Character Cookbook utilities v0.12.
    Local-only records, compatible with original v1 saved meals. */
 (()=>{
 'use strict';
@@ -31,7 +31,12 @@ function normalize(item){
   if(rolls[kind]!==null&&(source==='real'||source==='digital'))rollSources[kind]=source;
   attempts[kind]=Math.max(0,Math.min(500,Number.isInteger(item.attempts?.[kind])?item.attempts[kind]:0));
   const max=kind==='finish'?6:20;
-  diceDetails[kind]=Array.isArray(item.diceDetails?.[kind])?item.diceDetails[kind].slice(0,2).map(v=>validRoll(v,max)).filter(Number.isInteger):[];
+  const raw=item.diceDetails?.[kind];
+  const count=(kind==='prep'||kind==='cook')?2:1;
+  // Keep legacy results without guessing missing dice. Never display a pair
+  // that disagrees with the recorded result.
+  diceDetails[kind]=Array.isArray(raw)&&raw.length>0&&raw.length<=count&&
+   raw.every(n=>validRoll(n,max)!==null)&&Math.max(...raw)===rolls[kind]?raw.slice():[];
  }
  const stamp=new Date(item.created);
  return {id:item.id,created:Number.isFinite(stamp.valueOf())?stamp.toISOString():new Date().toISOString(),dish,steps:item.steps.map(v=>String(v).slice(0,800)),rolls,diceDetails,rollSources,attempts,favorite:item.favorite===true};
@@ -68,14 +73,20 @@ function group(records,filters={}){
  .sort((a,b)=>Number(b.favorite)-Number(a.favorite)||String(b.lastSaved).localeCompare(String(a.lastSaved))||a.name.localeCompare(b.name));
 }
 function getCooks(records){return [...new Set(records.map(r=>r?.dish?.cook?.trim()||'Unnamed cook'))].sort((a,b)=>a.localeCompare(b));}
-function validateBackup(payload){
+function planImport(payload,existing=[]){
  if(!payload||payload.app!=='cosmic-commissary-kitchen'||![1,2].includes(payload.version)||!Array.isArray(payload.dishes))throw Error('This is not a compatible Kitchen notebook backup.');
- const found=[],seen=new Set();
- for(const entry of payload.dishes.slice(0,LIMIT)){
+ const seen=new Set(existing.map(entry=>entry.id));
+ const plan={entries:[],duplicates:0,invalid:0,overLimit:0};
+ for(const entry of payload.dishes){
   const safe=normalize(entry);
-  if(!safe||seen.has(safe.id))continue;seen.add(safe.id);found.push(safe);
+  if(!safe){plan.invalid++;continue;}
+  if(seen.has(safe.id)){plan.duplicates++;continue;}
+  seen.add(safe.id);
+  if(existing.length+plan.entries.length>=LIMIT){plan.overLimit++;continue;}
+  plan.entries.push(safe);
  }
- return found;
+ return plan;
 }
-window.KitchenCookbook={version:'0.11',LIMIT,normalize,recipeKey,hasRolled,quality,group,getCooks,validateBackup};
+function validateBackup(payload){return planImport(payload).entries;}
+window.KitchenCookbook={version:'0.12',LIMIT,normalize,recipeKey,hasRolled,quality,group,getCooks,planImport,validateBackup};
 })();

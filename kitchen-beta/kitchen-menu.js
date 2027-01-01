@@ -46,10 +46,17 @@ function fromPantry(item){
  return [name+' Skillet','Field Meal',name,'Cooking oil','Onions',['Bell peppers','Mushrooms'],'pan',kitchen];
 }
 function generate({setting,item,previous,rand}){
- const choices=menus[setting]||Object.values(menus).flat();
+ const choices=Object.hasOwn(menus,setting)?menus[setting]:Object.values(menus).flat();
  const pick=xs=>xs[rand(xs.length)-1];
  const [name,category,base,a,b,variations,method,equipment]=item?fromPantry(item):pick(choices.filter(row=>row[0]!==previous));
- return {name,category,base,extras:[a,b,pick(variations)],method,equipment,
+ const used=new Set([base.toLowerCase()]);
+ const extras=[];
+ for(const ingredient of [a,b,pick(variations),...variations]){
+  if(extras.length===3)break;
+  const key=ingredient.toLowerCase();
+  if(!used.has(key)){used.add(key);extras.push(ingredient);}
+ }
+ return {name,category,base,extras,method,equipment,
   mood:category==='Feast'?'Celebration':pick(['Ordinary day','Feeding the crew','After a hard mission','First attempt']),
   memory:''};
 }

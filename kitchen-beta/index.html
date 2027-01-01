@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#382719">
-<title>The Kitchen | Cosmic Commissary Beta 0.11 · Game Compatibility Settings</title>
+<title>The Kitchen | Cosmic Commissary Beta 0.12</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="description" content="Generate a meal in one tap with Quick Cook, or choose the ingredients, write the recipe and roll each stage in Full Cooking.">
 <style>
@@ -162,7 +162,7 @@ body.beta-open #kitchenPreviewGate{display:none!important}
 <link rel="stylesheet" href="kitchen-pantry.css?v=0.7">
 <link rel="stylesheet" href="kitchen-descriptions.css?v=0.8">
 <link rel="stylesheet" href="kitchen-cookbook.css?v=0.9">
-<link rel="stylesheet" href="kitchen-modes.css?v=0.11">
+<link rel="stylesheet" href="kitchen-modes.css?v=0.12">
 </head>
 <body data-mode="quick">
 <section id="kitchenPreviewGate" aria-labelledby="kitchenGateTitle">
@@ -202,6 +202,7 @@ form.addEventListener('submit',async e=>{
 })();
 </script>
 <header>
+  <a href="#kitchenMain" class="skip-link">Skip to cooking</a>
   <div class="heading-row">
     <div class="identity">
       <div class="overline">THE COSMIC COMMISSARY · A TABLE FOR EVERY WORLD</div>
@@ -222,7 +223,7 @@ form.addEventListener('submit',async e=>{
         <path d="M19 163h322" stroke="#d8af78" stroke-width="8" stroke-linecap="round"/>
         <path d="M45 37l6-12 6 12 12 6-12 6-6 12-6-12-12-6zM300 20l4-8 4 8 9 4-9 4-4 9-4-9-9-4z" fill="#efc587" opacity=".65"/>
       </svg>
-    </div><div class="beta-pill"><span class="beta-dot"></span> KITCHEN BETA 0.11</div>
+    </div><div class="beta-pill"><span class="beta-dot"></span> KITCHEN BETA 0.12</div>
   </div>
   <div class="strip" id="modes">
     <div class="mode-switch" role="group" aria-label="Cooking mode">
@@ -279,10 +280,11 @@ form.addEventListener('submit',async e=>{
     <div class="settings-footer">
       <p id="settingsStatus" role="status">Both modes share these settings. This browser remembers your choices.</p>
       <button type="button" class="quiet small-button" id="resetSettings">Reset settings</button>
+      <a href="#cookStation" class="full-only">Go to dice</a>
     </div>
   </details>
 </header>
-<main class="layout">
+<main class="layout" id="kitchenMain" tabindex="-1">
   <section class="card quick-only" id="quickSetup" aria-labelledby="quickTitle">
     <h2 id="quickTitle">Quick Cook</h2>
     <p class="hint" id="quickIntro">Get a surprise dish and all four rolls in one tap.</p>
@@ -311,7 +313,7 @@ form.addEventListener('submit',async e=>{
       <p class="tip" id="quickHint"></p>
     </form>
   </section>
-  <section class="card quick-only" id="quickResult" tabindex="-1" aria-labelledby="quickDish">
+  <section class="card quick-only" id="quickResult" tabindex="-1" aria-describedby="quickQuality" aria-labelledby="quickDish">
     <div id="specialArt" aria-hidden="true">
       <svg viewBox="0 0 360 166" fill="none" xmlns="http://www.w3.org/2000/svg">
         <defs>
@@ -369,7 +371,7 @@ form.addEventListener('submit',async e=>{
     </details>
   </section>
   <div class="full-only" id="workshopColumn">
-    <section class="card" id="recipeForm" aria-labelledby="formTitle">
+    <section class="card" id="recipeForm" tabindex="-1" aria-labelledby="formTitle">
       <div class="section-head"><div><h2 id="formTitle">Recipe Workshop</h2><p class="hint">Choose your ingredients and method, customize the steps, then roll each stage at the cooking station.</p></div><span class="stage-number">01 / DESIGN</span></div>
       <label for="starter">Start with a kitchen idea</label>
       <div class="starter-row"><select id="starter"><option value="">Choose an example, or create your own…</option></select><button type="button" id="surprise" class="secondary">Surprise me</button></div>
@@ -381,7 +383,7 @@ form.addEventListener('submit',async e=>{
           <div class="field"><label for="servings">How many servings / portions?</label>
  <div class="portion-control">
   <button id="portionMinus" type="button" aria-label="Decrease serving count by one">−</button>
-  <input id="servings" type="number" min="1" max="20" step="1" value="2" aria-describedby="portionHelp">
+  <input id="servings" type="number" required min="1" max="20" step="1" value="2" aria-describedby="portionHelp">
   <button id="portionPlus" type="button" aria-label="Increase serving count by one">+</button>
  </div>
  <div class="tip" id="portionHelp">1–20 portions. The number in the preview changes as you edit it.</div></div>
@@ -411,7 +413,7 @@ form.addEventListener('submit',async e=>{
       </form>
     </section>
 
-    <section class="card pantry-card" id="pantry" aria-labelledby="pantryTitle">
+    <section class="card pantry-card" id="pantry" tabindex="-1" aria-labelledby="pantryTitle">
       <div class="section-head">
         <div>
           <h2 id="pantryTitle">Ingredient Pantry</h2>
@@ -420,7 +422,7 @@ form.addEventListener('submit',async e=>{
         <span class="stage-number">PANTRY</span>
       </div>
       <p class="pantry-intro">Find something familiar or invent something your character's world would serve. Ingredient flavor, texture, rarity, and origin are for storytelling, not mechanical bonuses.</p>
-      <button type="button" id="pantryCreateShortcut">+ Add custom pantry item</button>
+      <button type="button" id="pantryCreateShortcut" aria-controls="pantryCustomDetails" aria-expanded="false">+ Add custom pantry item</button>
       <details class="pantry-custom" id="pantryCustomDetails">
         <summary>Create your own ingredient or fictional food</summary>
         <p>Give your ingredient an identity. It can come from an ordinary town, a magical forest, or a distant star system.</p>
@@ -496,7 +498,8 @@ form.addEventListener('submit',async e=>{
         <button type="button" id="pantryClearFilters" class="quiet">Clear filters</button>
       </div>
       <p id="pantryCount" class="pantry-count" role="status" aria-live="polite"></p>
-      <div id="pantryList" class="pantry-list" aria-label="Ingredient search results"></div>
+      <a class="skip-link" href="#pantryExport">Skip ingredient results</a>
+      <div id="pantryList" role="region" class="pantry-list" aria-label="Ingredient search results"></div>
       <button type="button" id="pantryMore" class="secondary" hidden>Show more ingredients</button>
       <div class="pantry-backups">
         <button type="button" id="pantryExport" class="secondary">Export my ingredients</button>
@@ -509,13 +512,13 @@ form.addEventListener('submit',async e=>{
     </section>
   </div>
   <div class="full-only" id="stationColumn">
-    <section class="card" id="recipePreview" aria-labelledby="previewTitle">
+    <section class="card" id="recipePreview" tabindex="-1" aria-labelledby="previewTitle">
       <div class="section-head"><div><h2 id="previewTitle">Your Dish &amp; Cooking Plan</h2><p class="hint">Edit any step to give it your own directions. The other steps will still follow your ingredients.</p></div><span class="stage-number">02 / PREPARE</span></div>
-      <p id="previewUpdateStatus" class="preview-update-status" role="status" aria-live="polite">Change the name, ingredients, method, or servings to update this preview.</p>
+      <p id="previewUpdateStatus" class="preview-update-status">Change the name, ingredients, method, or servings to update this preview.</p>
       <div id="recipeOutput" class="recipe-empty">Give your dish a name and main ingredient, and this space will show a simple four-stage cooking scene automatically.</div>
       <div class="button-row recipe-actions"><a href="#cookStation">Cook &amp; roll</a><a href="#recipeForm">Back to recipe</a></div>
     </section>
-    <section class="card" id="cookStation" aria-labelledby="cookTitle" style="margin-top:18px">
+    <section class="card" id="cookStation" tabindex="-1" aria-labelledby="cookTitle" style="margin-top:18px">
       <div class="section-head"><div><h2 id="cookTitle">The Cooking Check</h2><p class="hint">Three d20 checks tell the story of the meal. The final d6 adds the finishing touch.</p></div><span class="stage-number">03 / COOK</span></div>
       <div class="dice-choice" id="diceChoice" role="group" aria-labelledby="diceChoiceTitle">
         <div class="station-setting"><h3 id="diceChoiceTitle">Choose your dice</h3><button type="button" id="editSettings" class="quiet small-button" aria-controls="gameSettings">Game settings</button></div>
@@ -523,10 +526,10 @@ form.addEventListener('submit',async e=>{
           <button type="button" id="chooseDigitalDice" data-dice="digital" aria-pressed="true">Digital dice</button>
           <button type="button" id="choosePhysicalDice" data-dice="real" aria-pressed="false">Physical dice</button>
         </div>
-        <p id="diceChoiceMessage" class="dice-choice-message" role="status"></p>
+        <p id="diceChoiceMessage" class="dice-choice-message"></p>
       </div>
       <p class="dice-guide">The middle of your three d20 results sets quality. Your table decides any in-game effects.</p>
-      <p id="rollStatus" class="status" role="status"></p>
+      <p id="rollStatus" class="status" aria-hidden="true"></p>
       <div class="roll-grid">
         <div class="roll-card" data-stage="prep" role="group" aria-labelledby="labelPrep">
           <div class="roll-label" id="labelPrep">1. Prep &amp; Ingredients</div>
@@ -538,7 +541,7 @@ form.addEventListener('submit',async e=>{
             <button type="submit" data-set="prep" class="small-button" aria-label="Set prep d20">Set d20</button>
           </form></div>
           <div class="quality" id="qualityPrep">Not rolled</div>
-          <p class="stage-story" id="storyPrep" hidden aria-live="polite"></p>
+          <p class="stage-story" id="storyPrep" hidden></p>
         </div>
         <div class="roll-card" data-stage="cook" role="group" aria-labelledby="labelCook">
           <div class="roll-label" id="labelCook">2. Cook or Combine</div>
@@ -550,7 +553,7 @@ form.addEventListener('submit',async e=>{
             <button type="submit" data-set="cook" class="small-button" aria-label="Set cook d20">Set d20</button>
           </form></div>
           <div class="quality" id="qualityCook">Not rolled</div>
-          <p class="stage-story" id="storyCook" hidden aria-live="polite"></p>
+          <p class="stage-story" id="storyCook" hidden></p>
         </div>
         <div class="roll-card" data-stage="serve" role="group" aria-labelledby="labelServe">
           <div class="roll-label" id="labelServe">3. Serve or Package</div>
@@ -562,7 +565,7 @@ form.addEventListener('submit',async e=>{
             <button type="submit" data-set="serve" class="small-button" aria-label="Set serve d20">Set d20</button>
           </form></div>
           <div class="quality" id="qualityServe">Not rolled</div>
-          <p class="stage-story" id="storyServe" hidden aria-live="polite"></p>
+          <p class="stage-story" id="storyServe" hidden></p>
         </div>
       </div>
       <div class="d6-wrap">
@@ -573,7 +576,7 @@ form.addEventListener('submit',async e=>{
           <button id="setFinish" type="submit" class="small-button">Set d6</button>
         </form></div>
       </div>
-      <p class="stage-story finish-story" id="storyFinish" hidden aria-live="polite"></p>
+      <p class="stage-story finish-story" id="storyFinish" hidden></p>
       <div class="button-row recipe-actions">
         <button type="button" id="rollAll" class="primary">Roll all stages</button>
         <button type="button" id="saveAttempt" class="secondary">Save to cookbook</button>
@@ -581,7 +584,7 @@ form.addEventListener('submit',async e=>{
       </div>
       <p id="attemptStatus" class="status" role="status"></p>
       <div id="reportContents">
-      <div class="results" id="resultCard" aria-live="polite"><div class="result-header"><h3>Kitchen Verdict</h3><span class="pill" id="resultBadge">AWAITING THE CHEF</span></div><div id="verdictText" class="result-desc">Generate a dish, then roll the dice. The result will describe the meal and any memorable mishaps.</div><div id="resultExtra" class="result-details"></div><div id="memoryOutput"></div></div>
+      <div class="results" id="resultCard"><div class="result-header"><h3>Kitchen Verdict</h3><span class="pill" id="resultBadge">AWAITING THE CHEF</span></div><div id="verdictText" class="result-desc">Generate a dish, then roll the dice. The result will describe the meal and any memorable mishaps.</div><div id="resultExtra" class="result-details"></div><div id="memoryOutput"></div></div>
       <details id="sensoryPanel" class="sensory-panel" hidden>
         <summary>Explore aromas, flavors, textures, mishaps &amp; reactions</summary>
         <p class="sensory-intro">Each description follows a cooking roll. Expand this panel for the individual sensory details. Descriptions are narrative only.</p>
@@ -589,11 +592,11 @@ form.addEventListener('submit',async e=>{
       </details>
       <details class="dice-key"><summary>What do the dice mean?</summary><p><code>d20</code>: 1 = spectacular mishap, 2–5 = rough, 6–10 = edible, 11–15 = tasty, 16–19 = excellent, 20 = exceptional. Each step has its own outcome.</p><p>The median (the middle of the three stage results) determines the meal's overall quality, so <strong>no numbers are added together</strong>.</p><p><code>d6</code>: 1 = imperfect finish, 2 = unexpected texture, 3 = rustic charm, 4 = nicely balanced, 5 = beautiful presentation, 6 = signature flourish. No mechanical buffs, penalties, or skill checks required.</p><p>Any effect beyond the story is the table’s decision.</p></details>
       <div class="button-row"><button type="button" id="copyReport" class="secondary">Copy full kitchen report</button><button type="button" id="downloadReport" class="quiet">Download .txt</button><button type="button" id="printReport" class="quiet">Print / Save PDF</button></div>
-      <p id="kitchenStatus" class="status" role="status" aria-live="polite"></p>
+      <p id="kitchenStatus" class="status" role="status"></p>
       </div>
     </section>
 
-    <section class="card" id="descriptionWorkshop" aria-labelledby="descriptionWorkshopTitle">
+    <section class="card" id="descriptionWorkshop" tabindex="-1" aria-labelledby="descriptionWorkshopTitle">
       <div class="section-head">
         <div><h2 id="descriptionWorkshopTitle">Custom Description Workshop</h2>
           <p class="hint">Write your own smells, tastes, textures, appearances, cooking mishaps, and character reactions.</p>
@@ -626,9 +629,10 @@ form.addEventListener('submit',async e=>{
       <p class="description-help">Saved in this browser only. Export a JSON backup before switching devices or clearing browser data. Your recipe notebook remains separate.</p>
     </section>
   </div>
-    <section class="card notebook" id="notebook" aria-labelledby="notebookTitle">
+    <section class="card notebook" id="notebook" tabindex="-1" aria-labelledby="notebookTitle">
       <div class="section-head"><div><h2 id="notebookTitle">Character Cookbook</h2><p class="hint">Keep signature recipes, character cooks, repeat cooking attempts, favorite dishes, and the memories attached to them.</p></div><span class="stage-number">LOCAL</span></div>
-      <div class="button-row"><button id="saveDish" type="button" class="primary full-only">Save recipe / cooking attempt</button><button id="exportNotebook" type="button" class="secondary">Export cookbook .json</button><button id="importNotebookBtn" type="button" class="quiet">Import cookbook</button><input id="importNotebook" type="file" accept=".json,application/json" hidden></div>
+      <div class="button-row"><button id="saveDish" type="button" class="primary full-only">Save recipe / cooking attempt</button><button id="exportNotebook" type="button" class="secondary">Export cookbook .json</button><button id="importNotebookBtn" type="button" class="quiet">Import cookbook</button><input id="importNotebook" type="file" aria-label="Choose a cookbook backup file" accept=".json,application/json" hidden></div>
+      <p class="storage-warning" id="cookbookWarning" role="alert" hidden></p>
       <p class="cookbook-note">Save a recipe before rolling or keep a record of each attempt. Choose Cook again to use a saved recipe in either mode.</p>
       <div class="cookbook-tools">
         <div><label for="cookbookSearch">Search dishes, ingredients, or memories</label><input type="search" id="cookbookSearch" maxlength="120" placeholder="Try noodles, a character, or a memory..."></div>
@@ -642,10 +646,10 @@ form.addEventListener('submit',async e=>{
     </section>
 </main>
 <footer><strong class="privacy">Personal Kitchen Beta.</strong> Not connected to Hellborn Studio, Nexus Portals, or the live Cosmic Commissary. Proficiency is self-reported. Dice describe the meal. Your table decides what becomes campaign canon.</footer>
-<script src="kitchen-station.js?v=0.7"></script>
-<script src="kitchen-pantry.js?v=0.9"></script>
-<script src="kitchen-cookbook.js?v=0.11"></script>
-<script src="kitchen-menu.js?v=0.10"></script>
+<script src="kitchen-station.js?v=0.12"></script>
+<script src="kitchen-pantry.js?v=0.12"></script>
+<script src="kitchen-cookbook.js?v=0.12"></script>
+<script src="kitchen-menu.js?v=0.12"></script>
 <script src="kitchen-descriptions.js?v=0.8.1"></script>
 <script>
 (()=>{'use strict';
@@ -721,11 +725,13 @@ const FINISHES={
 };
 const STAGE_LINES={
  prep:['The ingredients cause a genuine catastrophe in miniature. Someone will remember the mess.','The prep is a struggle: uneven cuts, spills, or a misplaced seasoning.','The ingredients come together well enough, with a little improvisation.','The prep work has care and confidence behind it.','The ingredients are handled with impressive precision.','The setup is exceptional. Everything is exactly where it should be.'],
- cook:['The cooking stage goes spectacularly wrong. It is salvageable as a story, if not as dinner.','Heat and timing fight the cook. Something is clearly overdone or underwhelming.','The technique gets the job done, but the flavors are inconsistent.','The technique is sound and the aroma draws attention.','The flavors develop beautifully under careful control.','The cooking is a small masterpiece. Guests notice before the dish is served.'],
+ cook:['The cooking stage goes spectacularly wrong. It is salvageable as a story, if not as dinner.','One ingredient drowns out the others.','The technique gets the job done, but the flavors are inconsistent.','The technique is sound and the aroma draws attention.','The flavors develop beautifully under careful control.','The cooking is a small masterpiece. Guests notice before the dish is served.'],
  serve:['Presentation falls apart at the last moment. There may be a dented tray or a spilled portion.','Packaging or plating is awkward, with a few embarrassing flaws.','The food reaches the table or pack without much fanfare.','The servings look thoughtful and ready to enjoy.','The meal is plated or packaged with a practiced hand.','The presentation is memorable enough to become a dinner-table story.']
 };
 const QUALITY=[['Catastrophic','A spectacular failure becomes the story of the meal.'],['Rough','The meal has obvious flaws but might be rescued or eaten with determination.'],['Edible','Nothing remarkable, but it fills the role of a meal.'],['Tasty','A satisfying result that people could happily eat again.'],['Excellent','The dish is memorable, the kind a friend might request later.'],['Exceptional','A rare kitchen triumph. Someone will still be talking about this dinner.']];
-let state=null;let saves=[];let storageOK=true;
+let state=null;
+let saves=[];
+let storedCopy=null,storageOK=true,protectOriginal=false;
 
 // Both views use the same draft, cooking attempt, report and cookbook.
 const stages=['prep','cook','serve','finish'];
@@ -831,6 +837,7 @@ function applySettings(changes){
   showStatus('quickStatus','');showStatus('attemptStatus','');
  }
  showStatus('kitchenStatus','');
+ if(changes.training!==undefined||changes.trainingDice!==undefined)renderRecipe();
  renderRolls();renderQuick();
 }
 function chooseDiceMode(dice){
@@ -892,13 +899,12 @@ function recordPhysical(kinds){
   text($('previewUpdateStatus'),'Physical rolls recorded. Edit your recipe or start a new attempt.');
   focusQuickResult();
  }else{
-  const {kind,values}=batch[0];
-  showStatus('kitchenStatus',(LABELS[kind]||'Finishing touch')+' recorded.'+(values.length===2?' Higher die kept.':''));
+  showStatus('kitchenStatus',rollFeedback(batch[0].kind));
  }
 }
 function focusQuickResult(){
- $('quickResult').focus({preventScroll:true});
  if(matchMedia('(max-width: 820px)').matches)showWorkbench();
+ else $('quickResult').focus({preventScroll:true});
 }
 
 function syncQuickFields(){
@@ -940,6 +946,23 @@ function refreshQuickMenu(){
  select.value=previous;
  if(select.selectedIndex<0)select.value='';
 }
+// Keep the keyboard sequence in the same order as the single-column layout.
+const stacked=matchMedia('(max-width: 1080px)');
+function placePantry(){
+ const pantry=$('pantry'),parent=stacked.matches?$('stationColumn'):$('workshopColumn');
+ if(pantry.parentNode===parent)return;
+ const focused=pantry.contains(document.activeElement)?document.activeElement:null;
+ parent.insertBefore(pantry,stacked.matches?$('descriptionWorkshop'):null);
+ if(focused)focused.focus({preventScroll:true});
+}
+stacked.addEventListener?.('change',placePantry);
+placePantry();
+const pantryDetails=$('pantryCustomDetails');
+pantryDetails.addEventListener('toggle',()=>{
+ const shortcut=$('pantryCreateShortcut');
+ shortcut.setAttribute('aria-expanded',String(pantryDetails.open));
+ if(!pantryDetails.open)shortcut.focus();
+});
 function setMode(mode){
  const quick=mode==='quick';
  document.body.dataset.mode=mode;
@@ -960,9 +983,12 @@ function chooseMode(mode){
 function followSection(hash){
  if(['#recipeForm','#recipePreview','#pantry','#cookStation','#descriptionWorkshop'].includes(hash))setMode('full');
 }
+function visitSection(id){
+ $(id).focus({preventScroll:true});
+ $(id).scrollIntoView({block:'start'});
+}
 function showWorkbench(){
- const target=isQuick()?'quickResult':'recipeForm';
- $(target).scrollIntoView({block:'start'});
+ visitSection(isQuick()?'quickResult':'recipeForm');
 }
 function renderQuick(){
  if(!isQuick())return;
@@ -978,6 +1004,7 @@ function renderQuick(){
  $('quickDetails').hidden=!rolled;
  if(!rolled)$('quickDetails').open=false;
  $('quickQuality').hidden=true;
+ text($('quickQuality'),'');
  $('quickCurrent').hidden=!ready||entering;
  $('quickSave').hidden=!ready;
  text($('quickSave'),rolled?'Save to cookbook':'Save recipe');
@@ -1075,10 +1102,10 @@ function stageStory(kind,n,d){
  const food=d?.base||'the main ingredient';
  const extra=(Array.isArray(d?.extras)&&d.extras[0])||'the seasoning';
  const dish=d?.name||'the dish';
- const method=(METHODS[d?.method]?.label||'cooking').toLowerCase();
- const station=d?.equipment||'the kitchen';
+ const method={cold:'mixing',boil:'boiling',pan:'pan-frying',grill:'grilling',bake:'baking',smoke:'smoking',steam:'steaming',simmer:'simmering',roast:'roasting',fabricate:'fabrication'}[d.method]||'cooking';
+ const subject=d.cook||'the cook';
  const portions=d?.servings||1;
- const isCold=d?.method==='cold';
+ const isCold=d.method==='cold';
  const scene={
   prep:[
    cook+' reaches for '+food+', but the workbench turns chaotic. '+extra+' ends up where it absolutely does not belong, and someone nearby has to help clean up.',
@@ -1086,22 +1113,22 @@ function stageStory(kind,n,d){
    cook+' takes a moment to regroup. '+food+' is prepared with a few rough edges, while '+extra+' is measured by instinct rather than precision.',
    'The steady rhythm of preparation settles in. '+cook+' handles '+food+' with care, and '+extra+' is ready at exactly the right moment.',
    'Every ingredient has a place. '+cook+' prepares '+food+' neatly, checks '+extra+', and clears the station before the next step.',
-   'A quiet confidence takes over. '+food+' and '+extra+' are laid out beautifully, with nothing wasted and every tool exactly where '+cook+' expects it.'
+   'A quiet confidence takes over. '+food+' and '+extra+' are laid out beautifully, with nothing wasted and every tool exactly where '+subject+' expects it.'
   ],
   cook:[
-   'During '+method+', '+dish+' nearly becomes a cautionary tale. '+(isCold?'The mixture refuses to hold together':'The timing gets away from the cook')+', and '+station+' turns into a scramble to save what remains.',
+   'During '+method+', '+dish+' nearly becomes a cautionary tale. '+(isCold?'The mixture refuses to hold together':'The timing gets away from the cook')+', and everyone scrambles to save what remains.',
    cook+' wrestles with the '+method+' process. '+(isCold?'The balance of ingredients is off':'The temperature or timing is stubborn')+', leaving '+dish+' with a frustratingly uneven result.',
-   'The '+method+' stage is serviceable but imperfect. '+food+' and '+extra+' come together, although the flavor is not quite what '+cook+' imagined.',
-   'At '+station+', '+cook+' finds a reliable rhythm. The ingredients work together, and '+dish+' begins to feel like a proper meal rather than an experiment.',
+   'The '+method+' stage is serviceable but imperfect. '+food+' and '+extra+' come together, although the flavor is not quite what '+subject+' imagined.',
+   cook+' finds a steady rhythm '+cookingPlace(d)+'. The flavors come together, and '+dish+' is nearly ready to serve.',
    'The aromas and textures of '+food+' and '+extra+' settle into harmony. '+cook+' handles the '+method+' with the confidence of someone who has done this before.',
-   'The whole kitchen seems to fall into step with '+cook+'. Through '+method+', every change in texture and flavor feels deliberate; '+dish+' is becoming something special.'
+   'The whole kitchen seems to fall into step with '+subject+'. Every change in texture and flavor feels deliberate as '+dish+' takes shape.'
   ],
   serve:[
    'Just as '+dish+' is ready to share, the presentation collapses. A portion slips or spills, and the table goes briefly silent before someone laughs.',
-   'The cook divides '+dish+' into '+portions+' portions, but the arrangement is hurried. The plates or ration packs look like they survived a rough journey.',
+   (portions===1?cook+' sets out a single serving of '+dish: cook+' divides '+dish+' into '+portions+' portions')+'. The presentation looks rushed, and the garnish lands off center.',
    'The meal is portioned and served without incident. It may not turn heads, but there is enough '+dish+' to go around.',
    cook+' sets out '+dish+' with attention to the little things. The portions are inviting, and the table finally feels ready for a meal.',
-   'Each of the '+portions+' servings looks intentionally prepared. Even the small details make '+dish+' feel like it belongs in a welcoming dining room.',
+   (portions===1?'The single serving':'Each of the '+portions+' servings')+' looks thoughtfully prepared. Even the small details make '+dish+' feel at home in a fine dining room.',
    'The final presentation draws everyone closer. '+cook+' serves '+dish+' so thoughtfully that the table pauses to admire it before the first bite.'
   ]
  }[kind];
@@ -1118,7 +1145,7 @@ function finishStory(n,d){
  3:'The last touch is a little crooked, but it makes the dish feel personal, like something shared at a crowded family table.',
  4:'A final adjustment of '+extras+' pulls the flavors together. There is a small, satisfied silence as everyone tastes it.',
  5:cook+' gives '+dish+' a careful final arrangement. The result feels worthy of a special gathering, even if the table is only a crate in a campsite.',
- 6:'The finishing touch makes '+dish+' unmistakably '+cook+'’s creation. Someone asks if they can have it again next time.'
+ 6:'The finishing touch makes '+dish+' unmistakably '+(d.cook||'the cook')+'’s creation. Someone asks if they can have it again next time.'
  }[n];
  return FINISHES[n][1]+' '+detail;
 }
@@ -1127,12 +1154,60 @@ function showStatus(id,msg){
  $(id).textContent=msg;
  if(id==='kitchenStatus')$('rollStatus').textContent=msg;
 }
-function reportSave(msg){
+function reportSave(msg,source){
  showStatus('kitchenStatus','');
- for(const id of ['notebookStatus','quickStatus','attemptStatus'])showStatus(id,msg);
+ const target=source==='saveDish'?'notebookStatus':isQuick()?'quickStatus':'attemptStatus';
+ for(const id of ['notebookStatus','quickStatus','attemptStatus'])showStatus(id,id===target?msg:'');
 }
-function loadSaves(){try{const raw=JSON.parse(localStorage.getItem(KEY)||'[]');saves=Array.isArray(raw)?raw.slice(0,NOTEBOOK_LIMIT).map(x=>window.KitchenCookbook?.normalize(x)).filter(Boolean):[];}catch(e){saves=[];storageOK=false;}}
-function persist(){try{localStorage.setItem(KEY,JSON.stringify(saves));storageOK=true;return true;}catch(e){storageOK=false;return false;}}
+function cookbookWarning(message=''){
+ const warning=$('cookbookWarning');
+ warning.hidden=!message;
+ warning.textContent=message;
+}
+function loadSaves(){
+ // If the original cannot be read completely, don't overwrite it with a
+ // partial recovery the next time the player saves a dish.
+ try{
+  storedCopy=localStorage.getItem(KEY);
+  const raw=storedCopy===null?[]:JSON.parse(storedCopy);
+  if(!Array.isArray(raw))throw Error('Invalid cookbook');
+  const plan=window.KitchenCookbook.planImport({app:'cosmic-commissary-kitchen',version:2,dishes:raw});
+  saves=plan.entries;
+  protectOriginal=saves.length!==raw.length;
+ }catch{
+  protectOriginal=true;
+ }
+ storageOK=!protectOriginal;
+ cookbookWarning(protectOriginal?'Some cookbook entries could not be read. The original is untouched. New edits last only for this visit. Export a backup to keep them.':'');
+}
+function persist(){
+ if(protectOriginal)return false;
+ try{
+  if(localStorage.getItem(KEY)!==storedCopy){
+   storageOK=false;
+   cookbookWarning('The cookbook changed in another tab. Your edits are only in this tab. Export a backup before reloading.');
+   return false;
+  }
+  const encoded=JSON.stringify(saves);
+  localStorage.setItem(KEY,encoded);
+  storedCopy=encoded;
+  storageOK=true;
+  cookbookWarning();
+  return true;
+ }catch{
+  storageOK=false;
+  cookbookWarning('This browser could not save your cookbook. Export a backup before closing this tab.');
+  return false;
+ }
+}
+window.addEventListener('storage',event=>{
+ if((event.key!==KEY&&event.key!==null)||!storageOK)return;
+ // A draft memory belongs to this tab. Keep it intact until the user saves.
+ if(document.activeElement?.closest?.('.cookbook-memory-details'))return;
+ loadSaves();
+ renderSaves();
+ showStatus('notebookStatus','Cookbook updated from another tab.');
+});
 function text(node,value){node.textContent=String(value??'');return node}
 function element(tag,className,content){const n=document.createElement(tag);if(className)n.className=className;if(content!==undefined)text(n,content);return n}
 function formData(){return {directions:stepInputs.map(input=>input.value.trim()),name:$('dishName').value.trim().slice(0,90),category:$('category').value,servings:Math.max(1,Math.min(20,Math.floor(Number($('servings').value)||1))),base:$('mainIngredient').value.trim().slice(0,100),extras:$('extras').value.split(',').map(x=>x.trim()).filter(Boolean).slice(0,12),method:$('method').value,equipment:$('equipment').value,cook:$('cookName').value.trim().slice(0,60),mood:$('mood').value,memory:$('memory').value.trim().slice(0,400),training:$('skillLevel').value||'none',skillName:$('skillName').value.trim().slice(0,80)};}
@@ -1209,10 +1284,26 @@ function validValues(kind,values){
  return Array.isArray(values)&&values.length===(stageAdvantage(kind)?2:1)&&
   values.every(n=>Number.isInteger(n)&&n>=1&&n<=max);
 }
+function validPortions(){
+ // After the first roll, Quick Cook's serving field belongs to the next meal.
+ if(isQuick()&&hasRolls())return true;
+ const field=$(isQuick()?'quickServings':'servings');
+ if(field.validity.valid)return true;
+ field.reportValidity();
+ return false;
+}
 function canRoll(){
- if(validRecipe())return true;
+ if(validRecipe())return validPortions();
  showStatus('kitchenStatus','Enter a dish name and a main ingredient in the Recipe Workshop first.');
  return false;
+}
+function rollFeedback(kind){
+ const n=state.rolls[kind],raw=state.diceDetails[kind];
+ const label=LABELS[kind]||'Finishing touch';
+ const value=raw.length===2?raw.join(' and ')+', kept '+n:String(n);
+ const verdict=mealQuality(state.rolls);
+ return label+' · '+value+' / '+(kind==='finish'?6:20)+'.'+
+  (verdict?' '+verdict.name+' · '+verdict.median+'/20.':'');
 }
 function saveRoll(kind,values,render=true,source='digital'){
  if(!stages.includes(kind)||!canRoll())return false;
@@ -1230,7 +1321,7 @@ function saveRoll(kind,values,render=true,source='digital'){
  showStatus('quickStatus','');
  if(render){
   renderRolls();renderVerdict();
-  showStatus('kitchenStatus',kind==='finish'?'Finishing touch recorded.':LABELS[kind]+' recorded.'+(values.length===2?' Higher die kept.':''));
+  showStatus('kitchenStatus',rollFeedback(kind));
  }
  return true;
 }
@@ -1250,7 +1341,8 @@ function rollSession(kinds){
  if(settings.dice!=='digital'||!canRoll())return;
  for(const kind of kinds)rollStage(kind,false);
  renderAll();
- showStatus('kitchenStatus','Cooking complete. Save this attempt in the Character Cookbook.');
+ const quality=mealQuality(state.rolls);
+ showStatus('kitchenStatus',quality?'Cooking complete. '+quality.name+' · '+quality.median+'/20. Save this attempt in the Character Cookbook.':'Rolls recorded.');
 }
 function resetRolls(){
  clearManualInputs();
@@ -1263,7 +1355,9 @@ function resetRolls(){
  showStatus('kitchenStatus','Cooking checks cleared. The recipe is unchanged.');
 }
 function renderRecipe(){
- const box=$('recipeOutput');box.replaceChildren();
+ const box=$('recipeOutput');
+ const keepProfile=box.querySelector?.('.pantry-recipe-profile')?.open;
+ box.replaceChildren();
  if(!validRecipe()){box.className='recipe-empty';box.textContent='Enter a dish name and main ingredient to see the cooking plan.';return;}
  box.className='';const d=state.dish;
  const head=element('div','hero-recipe');
@@ -1283,6 +1377,7 @@ function renderRecipe(){
  const pantryNotes=window.KitchenPantry?.notesForDish(d)||[];
  if(pantryNotes.length){
   const details=element('details','pantry-recipe-profile');
+  details.open=Boolean(keepProfile);
   details.appendChild(element('summary','','Ingredient flavor profile ('+pantryNotes.length+')'));
   const noteList=element('ul','');
   pantryNotes.forEach(note=>noteList.appendChild(element('li','',note)));
@@ -1297,13 +1392,13 @@ function renderRecipe(){
   box.appendChild(notice);
  }
  const list=element('ol','directions');
- const stageNames=['PREP · d20','COOK · d20','SERVE · d20','FINISH · d6'];
+ const stageNames=['PREP','COOK','SERVE','FINISH'];
  state.steps.forEach((step,i)=>{
    const li=element('li','');
    li.appendChild(element('strong','',i+1));
    const detail=element('div','recipe-step-detail');
    const row=element('div','step-head');
-   row.appendChild(element('span','recipe-step-label',stageNames[i]+(d.directions?.[i]?' · CUSTOM':'')));
+   row.appendChild(element('span','recipe-step-label',stageNames[i]+' · '+(i===3?'d6':stageAdvantage(stages[i])?'2d20':'d20')+(d.directions?.[i]?' · CUSTOM':'')));
    const edit=element('button','edit-step','Edit');
    edit.type='button';
    edit.setAttribute('aria-label','Edit '+stages[i]+' directions');
@@ -1372,6 +1467,10 @@ function renderRolls(){
    second.hidden=!(manual&&advantage);
    second.required=!second.hidden;
    second.disabled=second.hidden;
+   const setButton=document.querySelector('[data-set="'+kind+'"]');
+   const setLabel=advantage?'Set 2d20':'Set d20';
+   text(setButton,setLabel);
+   setButton.setAttribute('aria-label',setLabel+' for '+kind);
    text($('die'+id),advantage?'2d20 ↑':'d20');
    if(kind==='prep'||kind==='cook')text($('entry'+id+'Label'),id+(advantage?' · 2d20':' · d20'));
    $('manual'+id).placeholder=advantage?'1st':'1–20';
@@ -1467,11 +1566,13 @@ function report(){
 function download(name,content,type){const file=new Blob([content],{type});const url=URL.createObjectURL(file),link=document.createElement('a');link.href=url;link.download=name;document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);}
 function slug(str){return String(str||'meal').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,45)||'meal';}
 async function copyReport(){const s=report();try{await navigator.clipboard.writeText(s);showStatus('kitchenStatus','Kitchen report copied.');}catch(e){const t=document.createElement('textarea');t.value=s;t.style.position='fixed';t.style.left='-9999px';document.body.appendChild(t);t.select();let ok=false;try{ok=document.execCommand('copy');}catch(e){}t.remove();showStatus('kitchenStatus',ok?'Kitchen report copied.':'Clipboard blocked; use Download .txt instead.');}}
-function saveDish(){
- if(!validRecipe()){reportSave('Enter a dish name and a main ingredient first.');return;}
+function saveDish(event){
+ const notify=message=>reportSave(message,event?.target?.id);
+ if(!validPortions())return;
+ if(!validRecipe()){notify('Enter a dish name and a main ingredient first.');return;}
  if(saves.length>=NOTEBOOK_LIMIT){
   const message='Your cookbook is full. Export a backup and remove an entry before saving another.';
-  reportSave(message);return;
+  notify(message);return;
  }
  const id='k'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
  const sig=window.KitchenCookbook.recipeKey(state.dish);
@@ -1482,12 +1583,12 @@ function saveDish(){
   diceDetails:structuredClone(state.diceDetails||{}),
   attempts:{...state.attempts},rollSources:{...state.rollSources},favorite:liked
  });
- if(!snap){reportSave('Please give your recipe a name and a main ingredient before saving.');return;}
+ if(!snap){notify('Please give your recipe a name and a main ingredient before saving.');return;}
  saves.unshift(snap);unsaved=false;
  const ok=persist();
  renderSaves();
  const message=(window.KitchenCookbook.hasRolled(snap)?'Cooking attempt':'Recipe')+' saved '+(ok?'to this browser.':'for this session only. Export a backup to preserve it.');
- reportSave(message+(hasPendingDice()?' Unrecorded dice are still in the form.':''));
+ notify(message+(hasPendingDice()?' Unrecorded dice are still in the form.':''));
 }
 function savedDate(item){
  const d=new Date(item.created);
@@ -1508,7 +1609,9 @@ function cookRecipeAgain(item){
  createRecipe();showWorkbench();
  showStatus('notebookStatus','Fresh cooking attempt ready for '+item.dish.name+'. Roll the dice, then save your new result.');
 }
-function renderSaves(){
+function renderSaves({focusGroup,focusEntry,action}={}){
+ let focusTarget=null;
+
  const host=$('savedList'),book=window.KitchenCookbook;
  host.replaceChildren();
  const cookSelect=$('cookbookCookFilter'),prior=cookSelect.value;
@@ -1519,34 +1622,54 @@ function renderSaves(){
  const groups=book.group(saves,{search:$('cookbookSearch').value,cook:cookSelect.value,favoritesOnly:$('cookbookFavoritesOnly').checked});
  const allRecipes=book.group(saves),allAttempts=saves.filter(book.hasRolled).length;
  $('cookbookOverview').textContent=groups.length+' of '+allRecipes.length+' recipes shown · '+allAttempts+' recorded cooking '+(allAttempts===1?'attempt':'attempts')+' · '+cooks.length+' character '+(cooks.length===1?'cook':'cooks');
- if(!saves.length){host.appendChild(element('p','cookbook-empty','No saved recipes yet. Save the current dish, even without rolling, to begin your character cookbook.'));return;}
- if(!groups.length){host.appendChild(element('p','cookbook-empty','No recipes match those filters. Try another character or turn off favorites-only.'));return;}
+ if(!saves.length){
+  host.appendChild(element('p','cookbook-empty','No saved recipes yet. Save the current dish, even without rolling, to begin your character cookbook.'));
+  if(action)$('cookbookSearch').focus();
+  return;
+ }
+ if(!groups.length){
+  host.appendChild(element('p','cookbook-empty','No recipes match those filters. Try another character or turn off favorites-only.'));
+  if(action)$('cookbookFavoritesOnly').focus();
+  return;
+ }
  for(const group of groups){
   const box=element('article','cookbook-recipe'+(group.favorite?' is-favorite':''));
+  const recipeLabel=group.name+' · '+group.cook;
+  box.setAttribute('aria-label',recipeLabel);
   const heading=element('div','cookbook-heading');
   const title=element('h3','');
   if(group.favorite)title.appendChild(element('span','cookbook-star','★'));
   title.appendChild(document.createTextNode(group.name));heading.appendChild(title);
   const star=element('button','secondary',group.favorite?'★ Favorited':'☆ Add favorite');
   star.type='button';star.setAttribute('aria-pressed',String(group.favorite));
+  star.setAttribute('aria-label',(group.favorite?'Favorited, remove from favorites':'Add favorite')+' · '+recipeLabel);
+  if(action==='favorite'&&focusGroup===group.key)focusTarget=star;
   star.addEventListener('click',()=>{
    const next=!group.favorite;
    for(const x of saves)if(book.recipeKey(x.dish)===group.key)x.favorite=next;
-   const ok=persist();renderSaves();
-   showStatus('notebookStatus',(next?'Added to':'Removed from')+' favorites: '+group.name+'.'+(ok?'':' Export your cookbook; local storage is unavailable.'));
+   const ok=persist();renderSaves({action:'favorite',focusGroup:group.key});
+   showStatus('notebookStatus',(next?'Added to':'Removed from')+' favorites: '+group.name+'.'+(ok?'':' Changes last for this visit only. Export a backup.'));
   });heading.appendChild(star);box.appendChild(heading);
   const latest=group.entries[0];
   box.appendChild(element('p','cookbook-recipe-summary','Cook: '+group.cook+' · '+group.category+' · '+group.entries.length+' saved '+(group.entries.length===1?'entry':'entries')+' · '+group.attemptCount+' cooking '+(group.attemptCount===1?'attempt':'attempts')+' · '+group.memoryCount+' '+(group.memoryCount===1?'memory':'memories')+' · Last saved '+savedDate(latest)));
   const controls=element('div','cookbook-actions');
   const again=element('button','primary','Cook again');
+  again.setAttribute('aria-label','Cook again · '+recipeLabel);
   again.type='button';again.addEventListener('click',()=>cookRecipeAgain(latest));
   controls.appendChild(again);
   box.appendChild(controls);
   const history=element('details','cookbook-history');
   history.appendChild(element('summary','', 'View saved recipes, dice rolls & memories ('+group.entries.length+')'));
-  for(const item of group.entries){
+  if(focusGroup===group.key&&action==='delete'){
+   history.open=true;
+   focusTarget=again;
+  }
+  for(const [position,item] of group.entries.entries()){
    const entry=element('div','cookbook-entry');
    const rolled=book.hasRolled(item);
+   const entryLabel=recipeLabel+' · '+savedDate(item)+' · entry '+(position+1);
+   entry.setAttribute('role','group');
+   entry.setAttribute('aria-label',entryLabel);
    entry.appendChild(element('div','cookbook-entry-title',savedDate(item)+' · '+(rolled?'Cooking attempt':'Recipe only')+' · '+book.quality(item)));
    entry.appendChild(element('p','cookbook-entry-notes','Self-reported proficiency · '+skillLabel(item.dish)));
    if(rolled){
@@ -1559,12 +1682,14 @@ function renderSaves(){
    if(item.dish.memory?.trim())entry.appendChild(element('p','cookbook-entry-notes','Memory: '+item.dish.memory));
    const entryButtons=element('div','cookbook-actions');
    const load=element('button','secondary','Load this entry');
+   load.setAttribute('aria-label','Load this entry · '+entryLabel);
    load.type='button';load.addEventListener('click',()=>loadSavedAttempt(item));
    const del=element('button','quiet','Delete entry');
+   del.setAttribute('aria-label','Delete entry · '+entryLabel);
    del.type='button';del.addEventListener('click',()=>{
     if(!window.confirm('Delete this saved '+(rolled?'cooking attempt':'recipe entry')+'? This cannot be undone unless you have a backup.'))return;
-    saves=saves.filter(x=>x.id!==item.id);const ok=persist();renderSaves();
-    showStatus('notebookStatus','Saved entry deleted.'+(ok?'':' Changes are not persistent; export a backup.'));
+    saves=saves.filter(x=>x.id!==item.id);const ok=persist();renderSaves({action:'delete',focusGroup:group.key});
+    showStatus('notebookStatus','Saved entry deleted.'+(ok?'':' Changes last for this visit only. Export a backup.'));
    });entryButtons.append(load,del);entry.appendChild(entryButtons);
    const edit=element('details','cookbook-memory-details');
    edit.appendChild(element('summary','','Add or edit this entry’s personal memory'));
@@ -1573,16 +1698,22 @@ function renderSaves(){
    memo.value=item.dish.memory||'';memo.maxLength=400;memo.rows=3;
    label.appendChild(memo);edit.appendChild(label);
    const saveMemory=element('button','secondary','Save memory');
+   if(action==='memory'&&focusEntry===item.id){
+    history.open=true;
+    edit.open=true;
+    focusTarget=saveMemory;
+   }
    saveMemory.type='button';saveMemory.addEventListener('click',()=>{
     item.dish.memory=memo.value.trim().slice(0,400);
-    const ok=persist();renderSaves();
-    showStatus('notebookStatus','Memory updated for '+item.dish.name+'.'+(ok?'':' Browser storage is blocked; export a backup.'));
+    const ok=persist();renderSaves({action:'memory',focusEntry:item.id});
+    showStatus('notebookStatus','Memory updated for '+item.dish.name+'.'+(ok?'':' Changes last for this visit only. Export a backup.'));
    });
    edit.appendChild(saveMemory);entry.appendChild(edit);
    history.appendChild(entry);
   }
   box.appendChild(history);host.appendChild(box);
  }
+ if(action)(focusTarget||$('cookbookSearch')).focus();
 }
 
 function exportNotebook(){
@@ -1591,8 +1722,36 @@ function exportNotebook(){
  },null,2),'application/json');
  showStatus('notebookStatus','Character cookbook exported. Includes recipes, favorites, cooking attempts and memories.');
 }
-function validateImport(payload){return window.KitchenCookbook.validateBackup(payload);}
-$('kitchenForm').addEventListener('submit',e=>{e.preventDefault();if(createRecipe())$('cookStation').scrollIntoView({block:'start'});});
+async function importNotebook(event){
+ const input=event.target,file=input.files[0];
+ if(!file)return;
+ try{
+  const payload=JSON.parse(await file.text());
+  const {entries,duplicates,invalid,overLimit}=window.KitchenCookbook.planImport(payload,saves);
+  const count=entries.length;
+  const summary=[
+   duplicates?duplicates+' already present or repeated':'',
+   invalid?invalid+' invalid':'',
+   overLimit?overLimit+' beyond the '+NOTEBOOK_LIMIT+'-entry limit':''
+  ].filter(Boolean).join(', ');
+  const skipped=summary?' Skipped '+summary+'.':'';
+  if(!count){
+   showStatus('notebookStatus','No new entries imported.'+skipped);
+   return;
+  }
+  const label=count+' new '+(count===1?'entry':'entries');
+  if(saves.length&&!window.confirm('Add '+label+' to this cookbook?'+skipped))return;
+  saves.push(...entries);
+  const saved=persist();
+  renderSaves();
+  showStatus('notebookStatus','Imported '+label+'.'+skipped+(saved?'':' Available for this visit only. Export a backup to keep these entries.'));
+ }catch(err){
+  showStatus('notebookStatus',err instanceof SyntaxError?'Import failed. Choose a valid cookbook JSON backup.':'Import failed. '+err.message);
+ }finally{
+  input.value='';
+ }
+}
+$('kitchenForm').addEventListener('submit',e=>{e.preventDefault();if(createRecipe())visitSection('cookStation');});
 function stepPortions(amount){
  const control=$('servings'),current=Number.parseInt(control.value,10)||1;
  control.value=String(Math.max(1,Math.min(20,current+amount)));
@@ -1605,7 +1764,7 @@ $('kitchenForm').addEventListener('input',e=>{
  syncRecipePreview();
 });
 $('kitchenForm').addEventListener('change',e=>{
- if(e.target.id==='servings'&&e.target.value!=='')e.target.value=String(Math.max(1,Math.min(20,Math.floor(Number(e.target.value)||1))));
+ if(e.target.id==='servings')e.target.value=String(Math.max(1,Math.min(20,Math.floor(Number(e.target.value)||1))));
  if(e.target.id!=='servings'&&$('starter').value!=='')$('starter').value='';
  syncRecipePreview();
 });
@@ -1657,7 +1816,7 @@ $('downloadReport').addEventListener('click',()=>download('cosmic-kitchen-'+slug
 $('printReport').addEventListener('click',()=>window.print());
 $('saveDish').addEventListener('click',saveDish);$('exportNotebook').addEventListener('click',exportNotebook);
 $('importNotebookBtn').addEventListener('click',()=>$('importNotebook').click());
-$('importNotebook').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;try{const found=validateImport(JSON.parse(await file.text()));if(saves.length&&found.length&&!window.confirm('Merge '+found.length+' imported dishes into this notebook?'))return;const ids=new Set(saves.map(x=>x.id));for(const dish of found){if(!ids.has(dish.id)){saves.push(dish);ids.add(dish.id);}}saves=saves.slice(0,NOTEBOOK_LIMIT);persist();renderSaves();showStatus('notebookStatus','Imported '+found.length+' compatible dish records.');}catch(err){showStatus('notebookStatus','Import failed: '+err.message);}finally{e.target.value='';}});
+$('importNotebook').addEventListener('change',importNotebook);
 $('cookbookSearch').addEventListener('input',renderSaves);
 $('cookbookCookFilter').addEventListener('change',renderSaves);
 $('cookbookFavoritesOnly').addEventListener('change',renderSaves);
@@ -1684,7 +1843,7 @@ STARTERS.forEach((s,i)=>{const option=element('option','',s.name);option.value=S
 $('skillLevel').value=settings.training;
 $('skillName').value=settings.skillName;
 loadSaves();renderSaves();pickStarter(0);setMode('quick');followSection(location.hash);showStatus('formStatus','Start with a recipe or customize one. This beta is separate from the live Commissary.');
-window.KitchenBeta={getCurrent:()=>structuredClone(state),getReport:report,getSavedCount:()=>saves.length,roll:putRoll,create:createRecipe,version:'0.11',getMode:()=>document.body.dataset.mode,getSettings:()=>({...settings,training:$('skillLevel').value,skillName:$('skillName').value}),refreshStories:()=>{renderRolls();renderVerdict();},getCookbookSummary:()=>({recipes:window.KitchenCookbook.group(saves).length,attempts:saves.filter(window.KitchenCookbook.hasRolled).length,favorites:window.KitchenCookbook.group(saves).filter(x=>x.favorite).length,entries:saves.length})};
+window.KitchenBeta={getCurrent:()=>structuredClone(state),getReport:report,getSavedCount:()=>saves.length,roll:putRoll,create:createRecipe,version:'0.12',getMode:()=>document.body.dataset.mode,getSettings:()=>({...settings,training:$('skillLevel').value,skillName:$('skillName').value}),refreshStories:()=>{renderRolls();renderVerdict();},getCookbookSummary:()=>({recipes:window.KitchenCookbook.group(saves).length,attempts:saves.filter(window.KitchenCookbook.hasRolled).length,favorites:window.KitchenCookbook.group(saves).filter(x=>x.favorite).length,entries:saves.length})};
 })();
 </script>
 <script src="kitchen-description-ui.js?v=0.8"></script>

@@ -51,9 +51,10 @@ function profile(d){
 }
 function plan(d){
  const p=profile(d),b=d.base||"the main ingredient",name=d.name||"the meal";
- const method=d.method||"simmer",at=PLACES[d.equipment]||"at the cooking station";
+ const method=Object.hasOwn(METHODS,d.method)?d.method:"simmer";
+ const at=Object.hasOwn(PLACES,d.equipment)?PLACES[d.equipment]:"at the cooking station";
  const sides=Array.isArray(d.extras)&&d.extras.length?d.extras.join(", "):"available seasonings";
- const qty=Math.max(1,Math.min(20,Number(d.servings)||1));
+ const qty=Math.max(1,Math.min(20,Math.floor(Number(d.servings)||1)));
  const notes=[];
  if(p==="liquid"&&["pan","grill","roast","smoke"].includes(method)){
   const advice={pan:"Use a deep pan to warm or reduce a liquid rather than attempting to fry a bowl of soup.",
@@ -65,7 +66,7 @@ function plan(d){
  if(p==="dough"&&method==="boil")notes.push("Ingredient note: boil small formed dough portions, such as dumplings, not an entire bowl of batter.");
  if(p==="dough"&&method==="smoke")notes.push("Ingredient note: a dough mixture needs a heated covered smoker or baking chamber, not just cold smoke.");
  if(p==="protein"&&method==="cold")notes.push("Ingredient note: for cold assembly, use protein that is already prepared and ready to eat.");
- if(STATIONS[d.equipment]&&!STATIONS[d.equipment].includes(method)){
+ if(Object.hasOwn(STATIONS,d.equipment)&&!STATIONS[d.equipment].includes(method)){
   const advice=d.equipment==="Field ration heater"?"This works best for warming and rehydrating; another appliance is needed.":
    d.equipment==="Food fabricator"?"Use its fabricator program or choose an equipped kitchen.":
    method==="smoke"?"A suitable closed smoking setup is needed.":
@@ -125,11 +126,14 @@ function plan(d){
    action="Load "+b+" and "+sides+" into the fictional food device "+at+". Choose the texture program and inspect the result.";break;
   default:action="Prepare "+b+" with "+sides+" "+at+" using the chosen equipment.";
  }
- const vessel=p==="liquid"?(d.category==="Drink"?"cups or bottles":"bowls or sealed containers"):
+ const drink=d.category==="Drink";
+ const vessel=drink?"cups or bottles":p==="liquid"?"bowls or sealed containers":
   p==="dough"?"plates, baskets, or travel wrappers":"plates, bowls, or ration packs";
- const step3="Divide "+name+" into "+qty+" "+(qty===1?"portion":"portions")+". Arrange "+(qty===1?"it":"them")+" in "+vessel+" and decide who gets served first.";
- const touch=p==="liquid"?"an aromatic garnish or a careful pour":p==="dough"?"a glaze, dusting, or crust detail":
-  p==="fruit"?"a glossy finish or fresh garnish":p==="vegetable"?"a herb sprinkle or drizzle":"a last pinch, garnish, or personal flourish";
+ const step3=qty===1?
+  (drink?"Pour one serving of "+name+" into a cup or bottle.":"Set out one portion of "+name+" in a "+(p==="liquid"?"bowl or sealed container.":"suitable dish or travel wrapper.")):
+  "Divide "+name+" into "+qty+" portions. "+(drink?"Pour":"Arrange")+" them in "+vessel+" and decide who gets served first.";
+ const touch=drink||p==="liquid"?"an aromatic garnish or a careful pour":p==="dough"?"a glaze, dusting, or crust detail":
+  p==="fruit"?"a glossy finish or fresh garnish":p==="vegetable"?"a sprinkle of herbs or a drizzle":"a last pinch, garnish, or personal flourish";
  const step4=(d.cook||"The cook")+" chooses "+touch+" for "+name+". Roll the d6 to see how that final touch goes.";
  return {profile:p,label:METHODS[method]||METHODS.simmer,notes,steps:[step1,action,step3,step4]};
 }

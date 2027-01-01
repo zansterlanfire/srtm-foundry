@@ -117,7 +117,14 @@ function persist(){
  catch(e){storageOK=false;return false}
 }
 readCustom();
-const getAll=()=>[...builtin,...custom];
+// Older kitchens let players define these two menu items themselves.
+// Prefer their saved profiles, including entries restored from a backup.
+const menuDefaults=[
+ {id:'menu-water',name:'Sparkling water',category:'Liquids & broths',flavor:'Mild',texture:'Liquid',rarity:'Common',origin:'Mineral springs',setting:'Everyday',description:'Bright bubbles give a chilled drink a crisp finish.',custom:false},
+ {id:'menu-oats',name:'Toasted oats',category:'Grains & starches',flavor:'Mild',texture:'Crunchy',rarity:'Common',origin:'Grain mills',setting:'Everyday',description:'A nutty crunch for parfaits, trail mixes and desserts.',custom:false}
+];
+const defined=name=>builtin.some(x=>norm(x.name)===norm(name))||custom.some(x=>norm(x.name)===norm(name));
+const getAll=()=>[...builtin,...custom,...menuDefaults.filter(x=>!custom.some(y=>norm(y.name)===norm(x.name)))];
 function findByName(name){return getAll().find(x=>norm(x.name)===norm(name))||null;}
 function notesForDish(d){
  const names=[d?.base,...(Array.isArray(d?.extras)?d.extras:[])].filter(Boolean);
@@ -145,7 +152,7 @@ function filterIngredients(options={}){
 function addCustom(raw){
  if(custom.length>=100)throw new Error('Pantry limit: 100 personal ingredients. Export a backup before removing older ones.');
  const v=validate(raw);
- if(findByName(v.name))throw new Error('That ingredient already exists. Try another name.');
+ if(defined(v.name))throw new Error('That ingredient already exists. Try another name.');
  const id='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
  const ingredient={...v,id,custom:true};
  custom.push(ingredient);
@@ -292,13 +299,13 @@ $('pantryImportFile').addEventListener('change',async e=>{
   if(file.size>1500000)throw new Error('That backup is too large (maximum 1.5 MB).');
   const data=JSON.parse(await file.text());
   if(data?.format!=='cosmic-commissary-kitchen-pantry'||!Array.isArray(data.ingredients))throw new Error('Not a compatible kitchen pantry backup.');
-  const incoming=data.ingredients.slice(0,150);
+  const incoming=data.ingredients;
   if(custom.length&&incoming.length&&!window.confirm('Merge '+incoming.length+' ingredient records into this pantry?'))return;
   let added=0,skipped=0;
   for(const entry of incoming){
    try{
     const safe=validate(entry);
-    if(findByName(safe.name)||custom.length>=100){skipped++;continue;}
+    if(defined(safe.name)||custom.length>=100){skipped++;continue;}
     custom.push({...safe,id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),custom:true});
     added++;
    }catch(err){skipped++;}
