@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#382719">
-<title>The Kitchen | Cosmic Commissary Beta 0.14</title>
+<title>The Kitchen | Cosmic Commissary Beta 0.15</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="description" content="Generate a meal in one tap with Quick Cook, or choose the ingredients, write the recipe and roll each stage in Full Cooking.">
 <style>
@@ -162,7 +162,7 @@ body.beta-open #kitchenPreviewGate{display:none!important}
 <link rel="stylesheet" href="kitchen-pantry.css?v=0.7">
 <link rel="stylesheet" href="kitchen-descriptions.css?v=0.8">
 <link rel="stylesheet" href="kitchen-cookbook.css?v=0.9">
-<link rel="stylesheet" href="kitchen-modes.css?v=0.14">
+<link rel="stylesheet" href="kitchen-modes.css?v=0.15">
 </head>
 <body data-mode="quick">
 <section id="kitchenPreviewGate" aria-labelledby="kitchenGateTitle">
@@ -223,7 +223,7 @@ form.addEventListener('submit',async e=>{
         <path d="M19 163h322" stroke="#d8af78" stroke-width="8" stroke-linecap="round"/>
         <path d="M45 37l6-12 6 12 12 6-12 6-6 12-6-12-12-6zM300 20l4-8 4 8 9 4-9 4-4 9-4-9-9-4z" fill="#efc587" opacity=".65"/>
       </svg>
-    </div><div class="beta-pill"><span class="beta-dot"></span> KITCHEN BETA 0.14</div>
+    </div><div class="beta-pill"><span class="beta-dot"></span> KITCHEN BETA 0.15</div>
   </div>
   <div class="strip" id="modes">
     <div class="mode-switch" role="group" aria-label="Cooking mode">
@@ -309,6 +309,10 @@ form.addEventListener('submit',async e=>{
         <label class="training-switch" for="layerTechniques"><input type="checkbox" id="layerTechniques" aria-describedby="layerHelp">Layer cooking techniques</label>
         <p class="tip" id="layerHelp">Invent a dish with two complementary techniques. Edit their order in Full Cooking.</p>
       </div>
+      <div class="timing-switch">
+        <label for="quickTiming"><input id="quickTiming" type="checkbox" aria-describedby="quickTimingHelp"> Include in-world time estimates</label>
+        <p class="tip" id="quickTimingHelp">For newly generated meals. No real-time waiting or extra rolls.</p>
+      </div>
       <div class="quick-pair">
         <div class="field"><label for="quickCookName">Who’s cooking?</label><input id="quickCookName" maxlength="60" placeholder="Optional name"></div>
         <div class="field"><label for="quickServings">Servings</label><input id="quickServings" type="number" min="1" max="20" required value="2"></div>
@@ -356,6 +360,7 @@ form.addEventListener('submit',async e=>{
     <h2 id="quickDish"></h2>
     <p id="quickMeta"></p>
     <p id="quickIngredients"></p>
+    <div id="quickTimingCard" hidden></div>
     <div class="recipe-origin" id="quickOrigin" hidden></div>
     <div id="quickDice" hidden></div>
     <div id="quickStory" hidden></div>
@@ -412,6 +417,16 @@ form.addEventListener('submit',async e=>{
             <p class="tip" id="sequenceLimit">Up to 10 additional techniques per recipe.</p>
             <p id="sequenceStatus" class="status" role="status"></p>
           </details>
+          <div class="field full timing-tools" id="timingTools">
+            <div class="timing-switch"><label for="timingEnabled"><input type="checkbox" id="timingEnabled" aria-describedby="timingHelp"> Include in-world time estimates</label></div>
+            <p class="tip" id="timingHelp">Leave a time blank for an automatic estimate. Enter whole minutes (60 = one hour, 0 = instant). Times assume techniques happen in order and exclude serving and final touches. For roleplay only.</p>
+            <div id="timingEditor" hidden>
+              <div id="timingFields" class="timing-fields"></div>
+              <p id="timingTotal" class="timing-total" role="status"></p>
+              <button class="quiet" type="button" id="timingReset">Restore automatic estimates</button>
+              <p class="tip" id="timingStatus" role="status"></p>
+            </div>
+          </div>
           <div class="field full invention-tools">
             <button id="inventDish" type="button" class="secondary" aria-describedby="inventHelp">Invent with these ingredients</button>
             <p class="tip" id="inventHelp">Keep your ingredients and method. Get a new name and four steps. Change the method to try another dish.</p>
@@ -681,13 +696,14 @@ form.addEventListener('submit',async e=>{
     </section>
 </main>
 <footer><strong class="privacy">Personal Kitchen Beta.</strong> Not connected to Hellborn Studio, Nexus Portals, or the live Cosmic Commissary. Proficiency is self-reported. Dice describe the meal. Your table decides what becomes campaign canon.</footer>
-<script src="kitchen-station.js?v=0.14"></script>
+<script src="kitchen-station.js?v=0.15"></script>
 <script src="kitchen-pantry.js?v=0.12"></script>
-<script src="kitchen-techniques.js?v=0.14"></script>
-<script src="kitchen-cookbook.js?v=0.14"></script>
-<script src="kitchen-invention.js?v=0.14"></script>
-<script src="kitchen-menu.js?v=0.14"></script>
-<script src="kitchen-descriptions.js?v=0.14"></script>
+<script src="kitchen-techniques.js?v=0.15"></script>
+<script src="kitchen-timing.js?v=0.15"></script>
+<script src="kitchen-cookbook.js?v=0.15"></script>
+<script src="kitchen-invention.js?v=0.15"></script>
+<script src="kitchen-menu.js?v=0.15"></script>
+<script src="kitchen-descriptions.js?v=0.15"></script>
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
@@ -770,6 +786,8 @@ let state=null;
 let draftInvention=null;
 let draftTechniques=[],sequenceSignature="";
 const techniques=window.KitchenTechniques;
+const timing=window.KitchenTiming;
+let draftTiming={prepMinutes:null,primaryMinutes:null},timingSignature='',timingRows=[];
 let openingAttempt=null;
 const inventions=window.KitchenInvention;
 let saves=[];
@@ -1056,6 +1074,7 @@ function renderQuick(){
  $('quickDice').hidden=!rolled;
  $('quickStory').hidden=!rolled;
  $('quickDetails').hidden=!ready||(!rolled&&!state.dish.invention&&!state.dish.techniques?.length);
+ $('quickTimingCard').hidden=!ready||!timing.plan(state.dish);
  if(!rolled)$('quickDetails').open=false;
  $('quickQuality').hidden=true;
  text($('quickQuality'),'');
@@ -1081,6 +1100,7 @@ function renderQuick(){
  text($('quickMeta'),[d.cook,d.category,techniques.label(d),d.equipment,portions].filter(Boolean).join(' · '));
  text($('quickIngredients'),[d.base,...d.extras].join(' · '));
  showOrigin($('quickOrigin'),d);
+ fillTimingCard($('quickTimingCard'),d);
  $('quickSteps').replaceChildren(...state.steps.map(step=>element('li','',step)));
  const guidance=$('quickGuidance'),notes=techniques.notes(d);
  guidance.hidden=!notes.length;
@@ -1137,6 +1157,7 @@ function quickCook(useCurrent){
   const recipe=useCurrent?state.dish:window.KitchenMenu.generate({setting,dish,item,wild:$('experiment').checked,layered:$('layerTechniques').checked,previous:state?.dish.name,rand});
   const d={...recipe,cook:$('quickCookName').value.trim(),servings:Number($('quickServings').value),
    training:$('skillLevel').value,skillName:$('skillName').value.trim(),directions:recipe.directions||[]};
+  if(!useCurrent&&$('quickTiming').checked)d.timing={enabled:true,prepMinutes:null,primaryMinutes:null};
   loadForm(d);
   $('starter').value='';
   state=freshAttempt(d);
@@ -1273,14 +1294,18 @@ window.addEventListener('storage',event=>{
 function text(node,value){node.textContent=String(value??'');return node}
 function element(tag,className,content){const n=document.createElement(tag);if(className)n.className=className;if(content!==undefined)text(n,content);return n}
 function formData(){const d={directions:stepInputs.map(input=>input.value.trim()),name:$('dishName').value.trim().slice(0,90),category:$('category').value,servings:Math.max(1,Math.min(20,Math.floor(Number($('servings').value)||1))),base:$('mainIngredient').value.trim().slice(0,100),extras:$('extras').value.split(',').map(x=>x.trim()).filter(Boolean).slice(0,12),method:$('method').value,equipment:$('equipment').value,cook:$('cookName').value.trim().slice(0,60),mood:$('mood').value,memory:$('memory').value.trim().slice(0,400),training:$('skillLevel').value||'none',skillName:$('skillName').value.trim().slice(0,80)};
- if(draftTechniques.length)d.techniques=techniques.clean(draftTechniques);
+ if($('timingEnabled').checked)d.timing={enabled:true,...draftTiming};
+ if(draftTechniques.length)d.techniques=techniques.clean(draftTechniques).map(x=>{
+  if(!d.timing)delete x.minutes;
+  return x;
+ });
  if(draftInvention&&draftInvention.category===d.category&&inventions.valid({...d,invention:draftInvention.value}))d.invention=draftInvention.value;
  return d;
 }
 // Keep focus on the moved/edited element. Inputs use stable row IDs until
 // a structural change, and ingredient changes refresh the target choices.
 function changeSequence(message,focusId){
- sequenceSignature='';
+ sequenceSignature='';timingSignature='';
  $('starter').value='';
  syncRecipePreview();
  showStatus('sequenceStatus',message);
@@ -1364,12 +1389,88 @@ function renderSequence(){
   row.appendChild(tools);list.appendChild(row);
  }
 }
+// Timing fields are rebuilt only when the sequence changes, not on each
+// keystroke. Additional durations live with their technique through reorders.
+function fillTimingCard(host,d){
+ const p=timing.plan(d);
+ host.hidden=!p;host.replaceChildren();
+ if(!p)return;
+ host.className='timing-card';
+ const title=element('strong','','In-world time');
+ const summary=element('p','timing-total',timing.summary(p));
+ const detail=element('ul','timing-breakdown');
+ p.rows.forEach((x,i)=>detail.appendChild(element('li','',(i+1)+'. '+timing.rowLabel(x)+' · '+timing.format(x.minutes)+(x.custom?' (custom)':''))));
+ host.append(title,summary,detail,element('p','tip','Roleplay estimates. Total assumes sequential prep and cooking.'));
+}
+function renderTiming(){
+ const d=formData(),p=timing.plan(d),editor=$('timingEditor');
+ editor.hidden=!p;
+ text($('timingHelp'),p?'Leave a time blank for an automatic estimate. Enter whole minutes (60 = one hour, 0 = instant). Times assume techniques happen in order and exclude serving and final touches. For roleplay only.':'Optional story-time estimates for prep and every cooking technique. No waiting or dice changes.');
+ if(!p){timingRows.forEach(({input})=>input.disabled=true);timingSignature='';return;}
+ const signature=JSON.stringify(p.rows.map(x=>[x.method,x.target,x.when,x.equipment]));
+ if(signature!==timingSignature){
+  timingSignature=signature;timingRows=[];
+  const fields=$('timingFields');fields.replaceChildren();
+  function duration(id,label,value,write,estimate){
+   const wrap=element('div','timing-field'),lab=element('label','',label+' (min)'),input=element('input',''),hint=element('p','tip');
+   input.id=id;input.type='number';input.min='0';input.max=String(timing.MAX);input.step='1';input.setAttribute('inputmode','numeric');
+   input.value=value??'';lab.setAttribute('for',id);hint.id=id+'-hint';input.setAttribute('aria-describedby',hint.id);
+   input.placeholder=String(estimate);
+   function update(commit){
+    const raw=input.value,parsed=raw===''?null:timing.validMinutes(Number(raw));
+    const invalid=input.validity.badInput===true||(raw!==''&&parsed===null);
+    if(invalid&&!commit){input.setAttribute('aria-invalid','true');text($('timingStatus'),'Enter 0–525,600 whole minutes or leave blank.');return;}
+    input.setAttribute('aria-invalid','false');
+    if(invalid){input.value='';text($('timingStatus'),'Invalid time cleared. The automatic estimate is used.');}
+    else text($('timingStatus'),'');
+    write(parsed);
+    $('starter').value='';
+    syncRecipePreview();
+   }
+   input.addEventListener('input',()=>update(false));
+   input.addEventListener('change',()=>update(true));
+   wrap.append(lab,input,hint);fields.appendChild(wrap);
+   timingRows.push({input,hint});
+  }
+  duration('time-prep','Preparation',draftTiming.prepMinutes,n=>draftTiming.prepMinutes=n,p.prepEstimate);
+  let extra=0;
+  p.rows.forEach((x,i)=>{
+   const label=(i+1)+'. '+timing.rowLabel(x);
+   if(x.when==='main')duration('time-primary',label,draftTiming.primaryMinutes,n=>draftTiming.primaryMinutes=n,x.estimate);
+   else{
+    const item=draftTechniques[extra],index=extra++;
+    duration('time-technique-'+index,label,item.minutes,n=>{if(n===null)delete item.minutes;else item.minutes=n;},x.estimate);
+   }
+  });
+ }
+ // Update values displayed alongside blank or edited controls without
+ // resetting focused inputs. Estimates change with servings and ingredients.
+ const values=[{minutes:p.prep,estimate:p.prepEstimate,custom:p.prepCustom},...p.rows];
+ timingRows.forEach(({input,hint},i)=>{
+  const x=values[i];input.placeholder=String(x.estimate);
+  text(hint,x.custom?'Custom: '+timing.format(x.minutes):'Auto: '+timing.format(x.estimate));
+ });
+ const total=timing.summary(p);
+ if($('timingTotal').textContent!==total)text($('timingTotal'),total);
+}
+function resetTiming(){
+ draftTiming={prepMinutes:null,primaryMinutes:null};
+ draftTechniques.forEach(x=>delete x.minutes);
+ timingSignature='';
+ text($('timingStatus'),'Automatic estimates restored.');
+ syncRecipePreview();
+ $('timingReset').focus();
+}
 function bindInvention(d){
  draftInvention=inventions.valid(d)?{value:d.invention,category:d.category}:null;
 }
 function loadForm(d){
  bindInvention(d);
  draftTechniques=techniques.clean(d.techniques);
+ const t=timing.clean(d.timing);
+ draftTiming={prepMinutes:t?.prepMinutes??null,primaryMinutes:t?.primaryMinutes??null};
+ $('timingEnabled').checked=!!t;
+ timingSignature='';text($('timingStatus'),'');
  sequenceSignature='';
  $('sequenceTools').open=Boolean(draftTechniques.length);
  showStatus('sequenceStatus','');
@@ -1402,7 +1503,7 @@ function inventDish(keep){
  if(hasRolls()||hasPendingDice())notices.push('Start fresh and clear current rolls and unrecorded dice?');
  if(notices.length&&!window.confirm(notices.join('\n')+'\nSaved recipes stay in your cookbook.'))return;
  const recipe=keep?inventions.remix({...current,equipment:station},rand):
-  {...window.KitchenMenu.generate({previous:current.name,rand}),servings:current.servings,cook:current.cook,training:current.training,skillName:current.skillName,directions:[]};
+  {...window.KitchenMenu.generate({previous:current.name,rand}),servings:current.servings,cook:current.cook,training:current.training,skillName:current.skillName,directions:[],...(current.timing?{timing:{enabled:true,prepMinutes:null,primaryMinutes:null}}:{})};
  loadForm(recipe);
  $('starter').value='';
  state=freshAttempt(recipe);
@@ -1616,6 +1717,7 @@ function renderRecipe(){
  const count=element('strong','portion-preview','Makes '+d.servings+' '+(d.servings===1?'portion':'portions'));
  count.id='previewServings';
  meta.appendChild(count);box.appendChild(meta);
+ if(timing.plan(d)){const card=element('div','timing-card');fillTimingCard(card,d);box.appendChild(card);}
  if(d.invention){
   const origin=element('div','recipe-origin');
   showOrigin(origin,d);
@@ -1780,7 +1882,7 @@ function renderVerdict(){
  if(d.memory)memory.appendChild(element('div','memory-card','“'+d.memory+'”'));
  renderSensoryNotes(rolls,d);
 }
-function renderAll(){renderSequence();renderRecipe();renderRolls();renderVerdict();refreshSwaps();}
+function renderAll(){renderSequence();renderTiming();renderRecipe();renderRolls();renderVerdict();refreshSwaps();}
 function report(){
  if(!validRecipe())return 'Enter a dish name and main ingredient first.';
  const d=state.dish,r=state.rolls;
@@ -1796,6 +1898,8 @@ function report(){
  if(origin)lines.push('',origin.summary,origin.description);
  lines.push('','PREPARATION');
  state.steps.forEach((step,i)=>lines.push((i+1)+'. '+step));
+ const time=timing.plan(d);
+ if(time)lines.push('','IN-WORLD TIME (ROLEPLAY ONLY)',...timing.lines(time),'Total assumes sequential prep and cooking; serving and finishing excluded.');
  const kitchenNotes=techniques.notes(d);
  if(kitchenNotes.length)lines.push('','KITCHEN GUIDANCE',...kitchenNotes);
  const pantryNotes=window.KitchenPantry?.notesForDish(d)||[];
@@ -1930,6 +2034,8 @@ function renderSaves({focusGroup,focusEntry,action}={}){
    entry.setAttribute('aria-label',entryLabel);
    entry.appendChild(element('div','cookbook-entry-title',savedDate(item)+' · '+(rolled?'Cooking attempt':'Recipe only')+' · '+book.quality(item)));
    entry.appendChild(element('p','cookbook-entry-notes','Self-reported proficiency · '+skillLabel(item.dish)));
+   const time=timing.plan(item.dish);
+   if(time)entry.appendChild(element('p','cookbook-entry-notes','In-world time · '+timing.summary(time)));
    if(rolled){
     const fmt=(key,max)=>{
      const n=item.rolls[key],source=diceSource(item,key);
@@ -2018,13 +2124,13 @@ function stepPortions(amount){
 $('portionMinus').addEventListener('click',()=>stepPortions(-1));
 $('portionPlus').addEventListener('click',()=>stepPortions(1));
 $('kitchenForm').addEventListener('input',e=>{
- if(['swapSource','swapTarget'].includes(e.target.id)||e.target.id.startsWith('sequence-'))return;
+ if(['swapSource','swapTarget'].includes(e.target.id)||e.target.id.startsWith('sequence-')||e.target.id.startsWith('time-'))return;
  showStatus('inventStatus','');
  if(e.target.id!=='servings'&&$('starter').value!=='')$('starter').value='';
  syncRecipePreview();
 });
 $('kitchenForm').addEventListener('change',e=>{
- if(['swapSource','swapTarget'].includes(e.target.id)||e.target.id.startsWith('sequence-'))return;
+ if(['swapSource','swapTarget'].includes(e.target.id)||e.target.id.startsWith('sequence-')||e.target.id.startsWith('time-'))return;
  showStatus('inventStatus','');
  if(e.target.id==='servings')e.target.value=String(Math.max(1,Math.min(20,Math.floor(Number(e.target.value)||1))));
  if(e.target.id!=='servings'&&$('starter').value!=='')$('starter').value='';
@@ -2034,7 +2140,8 @@ $('clearForm').addEventListener('click',()=>{
  if((state||unsaved||hasPendingDice())&&!window.confirm('Clear the current dish and cooking results?'))return;
  $('kitchenForm').reset();
  draftInvention=null;
- draftTechniques=[];sequenceSignature="";
+ draftTechniques=[];sequenceSignature='';timingSignature='';draftTiming={prepMinutes:null,primaryMinutes:null};
+ $('timingEnabled').checked=false;text($('timingStatus'),'');
  $('sequenceTools').open=false;showStatus('sequenceStatus','');
  $('swapTools').open=false;
  showStatus('inventStatus','');
@@ -2055,6 +2162,7 @@ $('swapTarget').addEventListener('change',explainSwap);
 $('swapApply').addEventListener('click',applySwap);
 $('sequenceAddBefore').addEventListener('click',()=>addTechnique('before'));
 $('sequenceAddAfter').addEventListener('click',()=>addTechnique('after'));
+$('timingReset').addEventListener('click',resetTiming);
 $('quickMenu').addEventListener('change',showExperiment);
 for(const {name,setting} of window.KitchenMenu.classics)addChoice($('quickClassics'),'classic:'+name,name+' · '+setting);
 $('starter').addEventListener('change',e=>{if(e.target.value!=='')pickStarter(Number(e.target.value));});
@@ -2125,7 +2233,7 @@ state=freshAttempt(formData());
 openingAttempt=state;
 renderAll();setMode('quick');followSection(location.hash);
 showStatus('formStatus','Start with a recipe or customize one. This beta is separate from the live Commissary.');
-window.KitchenBeta={getCurrent:()=>structuredClone(state),getReport:report,getSavedCount:()=>saves.length,roll:putRoll,create:createRecipe,version:'0.14',getMode:()=>document.body.dataset.mode,getSettings:()=>({...settings,training:$('skillLevel').value,skillName:$('skillName').value}),refreshStories:()=>{renderRolls();renderVerdict();},getCookbookSummary:()=>({recipes:window.KitchenCookbook.group(saves).length,attempts:saves.filter(window.KitchenCookbook.hasRolled).length,favorites:window.KitchenCookbook.group(saves).filter(x=>x.favorite).length,entries:saves.length})};
+window.KitchenBeta={getCurrent:()=>structuredClone(state),getReport:report,getSavedCount:()=>saves.length,roll:putRoll,create:createRecipe,version:'0.15',getMode:()=>document.body.dataset.mode,getSettings:()=>({...settings,training:$('skillLevel').value,skillName:$('skillName').value}),refreshStories:()=>{renderRolls();renderVerdict();},getCookbookSummary:()=>({recipes:window.KitchenCookbook.group(saves).length,attempts:saves.filter(window.KitchenCookbook.hasRolled).length,favorites:window.KitchenCookbook.group(saves).filter(x=>x.favorite).length,entries:saves.length})};
 })();
 </script>
 <script src="kitchen-description-ui.js?v=0.8"></script>

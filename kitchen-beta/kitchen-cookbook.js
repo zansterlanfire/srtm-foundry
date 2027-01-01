@@ -1,4 +1,4 @@
-/* The Cosmic Commissary Kitchen · Character Cookbook utilities v0.14.
+/* The Cosmic Commissary Kitchen · Character Cookbook utilities v0.15.
    Local-only records, compatible with original v1 saved meals. */
 (()=>{
 'use strict';
@@ -24,7 +24,12 @@ function normalize(item){
   training:['none','proficient','expert'].includes(d.training)?d.training:'none',
   skillName:String(d.skillName||'').slice(0,80)
  };
- const techniques=window.KitchenTechniques?.clean(dish.techniques)||[];
+ const timing=window.KitchenTiming?.clean(dish.timing);
+ if(timing)dish.timing=timing;else delete dish.timing;
+ const techniques=(window.KitchenTechniques?.clean(dish.techniques)||[]).map(x=>{
+  if(!timing)delete x.minutes;
+  return x;
+ });
  if(techniques.length)dish.techniques=techniques;else delete dish.techniques;
  if(dish.invention&&!window.KitchenInvention?.valid(dish))delete dish.invention;
  const rolls={prep:validRoll(item.rolls.prep,20),cook:validRoll(item.rolls.cook,20),serve:validRoll(item.rolls.serve,20),finish:validRoll(item.rolls.finish,6)};
@@ -91,5 +96,5 @@ function planImport(payload,existing=[]){
  return plan;
 }
 function validateBackup(payload){return planImport(payload).entries;}
-window.KitchenCookbook={version:'0.13',LIMIT,normalize,recipeKey,hasRolled,quality,group,getCooks,planImport,validateBackup};
+window.KitchenCookbook={version:'0.15',LIMIT,normalize,recipeKey,hasRolled,quality,group,getCooks,planImport,validateBackup};
 })();

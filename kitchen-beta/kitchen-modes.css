@@ -328,3 +328,22 @@ section,#modes{scroll-margin-top:16px}
 .sequence-actions button,.sequence-add button{flex:1 1 110px;min-width:0;min-height:44px;font-size:.82rem}
 #quickSteps li,.recipe-step-detail>span{overflow-wrap:anywhere}
 @media(max-width:540px){.sequence-fields{grid-template-columns:minmax(0,1fr)}}
+
+/* Optional in-world scheduling estimates (no countdown or game effects). */
+.timing-switch label{display:flex;align-items:center;gap:10px;min-height:36px;cursor:pointer;margin:0;color:var(--ink);font-size:.88rem}
+.timing-switch input[type="checkbox"]{flex:none;width:22px;height:22px;accent-color:#f3bd74;margin:0}
+.timing-switch .tip{margin:1px 0 0 32px}
+.timing-tools,.timing-card{border:1px solid #756249;border-radius:12px;background:#241b14a8;padding:13px 15px;min-width:0;overflow-wrap:anywhere}
+.timing-card{margin-top:13px;border-left:3px solid #ca9354}
+.timing-card strong{color:#f6c580;font-size:.9rem}
+.timing-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:10px}
+.timing-field{min-width:0;padding:10px;border:1px solid #756249;border-radius:9px;background:#17120ecc}
+.timing-field label{display:block;line-height:1.4;overflow-wrap:anywhere}
+.timing-field input{width:100%;min-width:0}
+.timing-field .tip{margin:6px 0 0}
+.timing-total,#quickResult .timing-total{font-size:.89rem;font-weight:730;line-height:1.5;color:#f6c580;margin:8px 0}
+.timing-breakdown{padding-left:0;list-style:none;font-size:.84rem;line-height:1.5;margin:5px 0}
+.timing-breakdown li{padding-block:3px;border-bottom:1px solid #75624955}
+#timingReset{min-height:44px;width:100%;margin-top:4px}
+#timingStatus:empty{display:none}
+@media(max-width:540px){.timing-fields{grid-template-columns:minmax(0,1fr)}}

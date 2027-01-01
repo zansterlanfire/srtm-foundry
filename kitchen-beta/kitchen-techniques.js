@@ -9,7 +9,8 @@ const key=s=>String(s||'').trim().toLowerCase();
 function clean(values){
  const valid=(Array.isArray(values)?values:[]).filter(x=>x&&typeof x==='object'&&Object.hasOwn(METHODS,x.method)&&['before','after'].includes(x.when)).slice(0,LIMIT).map(x=>({
   method:x.method,when:x.when,target:typeof x.target==='string'?x.target.trim().slice(0,500):'',
-  equipment:Object.hasOwn(STATIONS,x.equipment)?x.equipment:''
+  equipment:Object.hasOwn(STATIONS,x.equipment)?x.equipment:'',
+  ...(Number.isSafeInteger(x.minutes)&&x.minutes>=0&&x.minutes<=525600?{minutes:x.minutes}:{})
  }));
  return [...valid.filter(x=>x.when==='before'),...valid.filter(x=>x.when==='after')];
 }
