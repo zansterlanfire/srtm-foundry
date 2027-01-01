@@ -33,14 +33,23 @@ function outcome(stage,n){
 }
 function character(d){
  const p=window.KitchenStation?.profile?.(d)||'general';
- const first=window.KitchenPantry?.findByName?.(d?.base);
- return {profile:p,flavor:first?.flavor?.toLowerCase()||({liquid:'aromatic',dough:'toasty',protein:'savory',grain:'mild',vegetable:'earthy',fruit:'sweet',assemble:'fresh',general:'familiar'}[p]),
+ const main=d?.category==='Drink'&&window.KitchenInvention?.valid(d)&&['cooler','steep'].includes(d.invention.pattern)?d.invention.parts[1]:d?.base;
+ const first=window.KitchenPantry?.findByName?.(main);
+ return {main,profile:p,flavor:first?.flavor?.toLowerCase()||({liquid:'aromatic',dough:'toasty',protein:'savory',grain:'mild',vegetable:'earthy',fruit:'sweet',assemble:'fresh',general:'familiar'}[p]),
  texture:first?.texture?.toLowerCase()||({liquid:'smooth',dough:'soft',protein:'tender',grain:'chewy',vegetable:'crisp',fruit:'juicy',assemble:'layered',general:'varied'}[p])};
 }
 function builtin(facet,stage,n,d){
- const {profile:p,flavor:f,texture:t}=character(d);
- const c=d.cook||'The cook',meal=d.name||'the meal',food=d.base||'the main ingredient',m=d.method||'simmer';
+ const {main,profile:p,flavor:f,texture:t}=character(d);
+ const c=d.cook||'The cook',meal=d.name||'the meal',food=main||'the main ingredient',m=d.method||'simmer';
  const bad=n<=5,mid=n<=10,top=n===20,hot=['pan','bake','roast','grill','smoke'].includes(m);
+ if(d.category==='Drink'){
+  if(facet==='Texture')return top?'The first sip is perfectly smooth, with a finish that lingers.':
+   bad?'The drink separates into uneven layers in the cup.':mid?'The drink is a little thin.':'The drink pours smoothly and feels silky on the tongue.';
+  if(facet==='Reaction')return top?'A hush follows the first sip. Someone immediately asks for the recipe.':
+   bad?'A guest pauses after one sip and quietly sets the cup down.':mid?'Someone takes a sip, nods and returns to the conversation.':'The first sip draws a pleased smile.';
+  if(facet==='Flavor'&&mid&&!bad)return 'The '+f+' note of '+food+' fades a little too quickly between sips.';
+  if(facet==='Aroma'&&m==='cold'&&!bad&&!mid)return 'The '+f+' scent of '+food+' rises from the chilled cup.';
+ }
  switch(facet){
   case 'Aroma':
    return top?'A layered '+f+' aroma rolls through the kitchen, drawing curious faces toward the meal.':

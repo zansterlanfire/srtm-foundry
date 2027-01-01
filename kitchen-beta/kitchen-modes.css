@@ -286,3 +286,23 @@ section,#modes{scroll-margin-top:16px}
  [aria-pressed=true]{outline:2px solid Highlight;outline-offset:-5px}
  :focus-visible{outline:3px solid CanvasText!important;outline-offset:2px!important}
 }
+
+/* Pantry inventions share the same recipe card in both cooking modes. */
+#experimentChoice{padding-block:2px}
+#experimentChoice label{display:flex;align-items:center;gap:10px;cursor:pointer;min-height:32px;color:var(--ink);margin:0}
+#experiment{margin:0;flex:none;width:22px;height:22px;accent-color:#f3bd74}
+#experimentHelp{margin:1px 0 0 32px}
+#quickMenu,.swap-pair select{min-width:0;max-width:100%;text-overflow:ellipsis}
+.recipe-origin,.invention-tools{border:1px solid #756249;background:#241b14a8;border-radius:12px;padding:13px 15px;overflow-wrap:anywhere}
+.recipe-origin{margin-top:13px;border-left:3px solid #ca9354;line-height:1.5;font-size:.87rem;color:#f0dec6}
+.recipe-origin strong{display:block;color:#f6c580;font-size:.81rem;margin-bottom:3px}
+.discovery,#quickStory .discovery{margin-top:9px;color:#bfe7d0}
+.invention-tools .tip{line-height:1.5;margin:8px 0 0}
+.invention-tools button{width:100%;min-height:44px;font-size:.9rem}
+#swapTools summary{cursor:pointer;color:var(--gold);font-weight:730;font-size:.87rem;margin-top:5px}
+.swap-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#swapApply{margin-top:10px}
+@media(max-width:540px){
+ .swap-pair{grid-template-columns:minmax(0,1fr)}
+ #experimentChoice label{min-height:40px}
+}

@@ -47,6 +47,9 @@ function profile(d){
   if(entry.texture==="Liquid")return "liquid";
   if(entry.category==="Fantasy & alien"&&entry.texture==="Juicy"&&entry.flavor==="Sweet")return "fruit";
  }
+ // A seasoning in the title (like broth concentrate) must not classify
+ // an unrelated main ingredient as a liquid in an invented recipe.
+ if(window.KitchenInvention?.valid(d))return "general";
  return recognize(String(d.name||"").toLowerCase()+" "+String(d.category||"").toLowerCase())||"general";
 }
 function plan(d){
@@ -63,8 +66,10 @@ function plan(d){
    smoke:"Smoke the solid aromatics or other ingredients before adding them to the liquid."};
   notes.push("Ingredient note: this is a liquid-based dish. "+advice[method]);
  }
- if(p==="dough"&&method==="boil")notes.push("Ingredient note: boil small formed dough portions, such as dumplings, not an entire bowl of batter.");
- if(p==="dough"&&method==="smoke")notes.push("Ingredient note: a dough mixture needs a heated covered smoker or baking chamber, not just cold smoke.");
+ // The generated steps already shape dumplings and specify a heated smoking chamber.
+ const pattern=window.KitchenInvention?.valid(d)?d.invention.pattern:null;
+ if(p==="dough"&&method==="boil"&&pattern!=="dumpling")notes.push("Ingredient note: boil small formed dough portions, such as dumplings, not an entire bowl of batter.");
+ if(p==="dough"&&method==="smoke"&&pattern!=="smokeloaf")notes.push("Ingredient note: a dough mixture needs a heated covered smoker or baking chamber, not just cold smoke.");
  if(p==="protein"&&method==="cold")notes.push("Ingredient note: for cold assembly, use protein that is already prepared and ready to eat.");
  if(Object.hasOwn(STATIONS,d.equipment)&&!STATIONS[d.equipment].includes(method)){
   const advice=d.equipment==="Field ration heater"?"This works best for warming and rehydrating; another appliance is needed.":

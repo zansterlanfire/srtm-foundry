@@ -34,31 +34,17 @@ const menus={
   ['Outpost Rice Parcels','Trail Snack','Rice','Glowkelp','Mushrooms',['Comet pepper','Garlic'],'steam','Station commissary']
  ]
 };
-function fromPantry(item){
- const {name,category,flavor,texture,setting}=item;
- const sweet=flavor==='Sweet'||category==='Fruits'||category==='Sweeteners & desserts';
- const kitchen=setting==='Fantasy'?'Tavern hearth':setting==='Sci-fi'?'Ship galley':'Home kitchen';
- if(sweet&&texture==='Liquid')return [name+' Cooler','Drink',name,'sparkling water','Mint',['Lemons','Strawberries'],'cold',kitchen];
- if(sweet)return [name+' Sundae','Dessert',name,'Yogurt','Honey',['Chocolate','toasted oats'],'cold',kitchen];
- if(texture==='Liquid'||category==='Liquids & broths')return [name+' Noodle Soup','Comfort Food',name,'Noodles','Onions',['Mushrooms','Spinach'],'simmer',kitchen];
- if(category==='Grains & starches'||category==='Preserved & ration')return [name+' Hot Pot','Field Meal',name,'Vegetable broth','Carrots',['Garlic','Mushrooms'],'simmer',kitchen];
- if(category==='Herbs & spices'||texture==='Powdery'||category==='Dairy & alternatives')return [name+' Potato Hash','Comfort Food','Potatoes',name,'Onions',['Bell peppers','Spinach'],'pan',kitchen];
- return [name+' Skillet','Field Meal',name,'Cooking oil','Onions',['Bell peppers','Mushrooms'],'pan',kitchen];
-}
-function generate({setting,item,previous,rand}){
+const classics=Object.entries(menus).flatMap(([setting,rows])=>rows.map(([name])=>({name,setting})));
+function classic({setting,previous,rand,dish}){
  const choices=Object.hasOwn(menus,setting)?menus[setting]:Object.values(menus).flat();
  const pick=xs=>xs[rand(xs.length)-1];
- const [name,category,base,a,b,variations,method,equipment]=item?fromPantry(item):pick(choices.filter(row=>row[0]!==previous));
- const used=new Set([base.toLowerCase()]);
- const extras=[];
- for(const ingredient of [a,b,pick(variations),...variations]){
-  if(extras.length===3)break;
-  const key=ingredient.toLowerCase();
-  if(!used.has(key)){used.add(key);extras.push(ingredient);}
- }
- return {name,category,base,extras,method,equipment,
+ const [name,category,base,a,b,variations,method,equipment]=choices.find(row=>row[0]===dish)||pick(choices.filter(row=>row[0]!==previous));
+ return {name,category,base,extras:[a,b,pick(variations)],method,equipment,
   mood:category==='Feast'?'Celebration':pick(['Ordinary day','Feeding the crew','After a hard mission','First attempt']),
   memory:''};
 }
-window.KitchenMenu={generate};
+function generate(options){
+ return options.dish?classic(options):window.KitchenInvention.generate(options);
+}
+window.KitchenMenu={generate,classic,classics};
 })();
