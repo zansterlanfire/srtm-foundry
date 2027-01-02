@@ -23,6 +23,9 @@ function estimates(d){
  const prep=round((5+ingredients*2.5+shaping+Math.max(0,servings-2)*1.5)*(d.method==='fabricate'?0.55:1));
  const rows=window.KitchenTechniques.sequence(d).map(x=>{
   const main=x.when==='main';
+  const custom=window.KitchenCustomTechniques?.get(x.method);
+  // The user's custom default is already a whole-technique story estimate.
+  if(custom?.minutes!==null&&custom?.minutes!==undefined)return {...x,estimate:custom.minutes};
   const base=Object.hasOwn(methodMinutes,x.method)?methodMinutes[x.method]:25;
   let n=main?(Object.hasOwn(patternMinutes,pattern)?patternMinutes[pattern]:base):base;
   if(!main&&x.target&&x.method!=='smoke')n*=0.8;

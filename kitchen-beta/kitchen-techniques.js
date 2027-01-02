@@ -23,7 +23,7 @@ function sequence(d){
 }
 function label(d){
  if(!clean(d.techniques).length)return METHODS[d.method]||d.method;
- return sequence(d).map(x=>short[x.method]||x.method).join(' → ');
+ return sequence(d).map(x=>short[x.method]||METHODS[x.method]||x.method).join(' → ');
 }
 const names=d=>[d.base,...(Array.isArray(d.extras)?d.extras:[])].filter(Boolean);
 function ingredient(d,x){return names(d).find(n=>key(n)===key(x.target))}
@@ -50,7 +50,7 @@ function cue(d,x){
   fabricate:'Use the fictional fabricator to shape or transform '+thing+' with a suitable program.'
  };
  const join=before?' Reserve the result for the next technique.':target?' Bring the component back into the meal before serving.':'';
- return (actions[x.method]||culinary[x.method]?.cue.replace("{thing}",thing)||"Prepare "+thing+" using the chosen technique.")+join;
+ return (actions[x.method]||culinary[x.method]?.cue.replace("{thing}",thing)||window.KitchenCustomTechniques?.describe(x.method,thing)||"Prepare "+thing+" using the chosen technique.")+join;
 }
 function prepare(d,primary){
  const before=clean(d.techniques).filter(x=>x.when==='before');
@@ -71,7 +71,7 @@ function notes(d){
  const result=plan(d).notes.slice();
  for(const [i,x] of sequence(d).entries()){
   if(x.when==='main')continue;
-  const prefix='Technique '+(i+1)+' ('+short[x.method]+'): ';
+  const prefix='Technique '+(i+1)+' ('+(short[x.method]||METHODS[x.method]||x.method)+'): ';
   const target=ingredient(d,x);
   if(x.target&&!target)result.push(prefix+'“'+x.target+'” is not in the ingredients. Update its target in the cooking sequence.');
   const p=target?profile({base:target}):profile(d);

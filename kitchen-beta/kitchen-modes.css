@@ -362,3 +362,14 @@ section,#modes{scroll-margin-top:16px}
 .measurement-card ul,.cookbook-entry-notes{overflow-wrap:anywhere}
 @media(max-width:540px){.measurement-controls{grid-template-columns:repeat(2,minmax(0,1fr))}.measurement-controls>div:first-child{grid-column:1/-1}}
 @media print{.measurement-card{color:#111!important;background:#fff!important;border-color:#999!important}.measurement-card strong{color:#111!important}}
+
+/* Personal technique library */
+.custom-technique-fields{display:grid;gap:.5rem;margin-block:.8rem;}
+.custom-technique-fields textarea{resize:vertical;min-height:5rem;}
+.custom-technique-stations{min-width:0;border:1px solid var(--line,#4b4743);border-radius:.6rem;padding:.75rem;margin:0;}
+#custom-technique-stations{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:.4rem .8rem;margin-top:.6rem;}
+.custom-technique-location{display:flex!important;align-items:center;gap:.45rem;min-width:0;}
+.custom-technique-location input{width:auto!important;margin:0!important;flex:none;}
+.custom-technique-entry{padding:.8rem 0;border-top:1px solid var(--line,#4b4743);overflow-wrap:anywhere;}
+.custom-technique-entry p{margin:.35rem 0;}
+.custom-technique-entry .button-row{flex-wrap:wrap;}

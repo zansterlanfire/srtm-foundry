@@ -24,6 +24,7 @@ function normalize(item){
   training:['none','proficient','expert'].includes(d.training)?d.training:'none',
   skillName:String(d.skillName||'').slice(0,80)
  };
+ if(!window.KitchenCustomTechniques.hydrate(dish))return null;
  const measurements=window.KitchenMeasurements?.clean(dish);
  if(measurements)dish.measurements=measurements;else delete dish.measurements;
  const timing=window.KitchenTiming?.clean(dish.timing);
@@ -35,6 +36,7 @@ function normalize(item){
  if(techniques.length)dish.techniques=techniques;else delete dish.techniques;
  if(!Object.hasOwn(window.KitchenInvention?.traditions||{},dish.tradition))delete dish.tradition;
  if(dish.invention&&!window.KitchenInvention?.valid(dish))delete dish.invention;
+ window.KitchenCustomTechniques.attach(dish);
  const rolls={prep:validRoll(item.rolls.prep,20),cook:validRoll(item.rolls.cook,20),serve:validRoll(item.rolls.serve,20),finish:validRoll(item.rolls.finish,6)};
  const attempts={},diceDetails={},rollSources={};
  for(const kind of ['prep','cook','serve','finish']){
@@ -50,7 +52,7 @@ function normalize(item){
    raw.every(n=>validRoll(n,max)!==null)&&Math.max(...raw)===rolls[kind]?raw.slice():[];
  }
  const stamp=new Date(item.created);
- return {id:item.id,created:Number.isFinite(stamp.valueOf())?stamp.toISOString():new Date().toISOString(),dish,steps:item.steps.map((v,i)=>String(v).slice(0,(i<=1&&techniques.length||i===0&&measurements)?24000:800)),rolls,diceDetails,rollSources,attempts,favorite:item.favorite===true};
+ return {id:item.id,created:Number.isFinite(stamp.valueOf())?stamp.toISOString():new Date().toISOString(),dish,steps:item.steps.map((v,i)=>String(v).slice(0,(i<=1&&(techniques.length||dish.customTechniqueDefinitions?.length)||i===0&&measurements)?24000:800)),rolls,diceDetails,rollSources,attempts,favorite:item.favorite===true};
 }
 function hasRolled(item){return ['prep','cook','serve','finish'].some(k=>Number.isInteger(item?.rolls?.[k]))}
 function quality(item){

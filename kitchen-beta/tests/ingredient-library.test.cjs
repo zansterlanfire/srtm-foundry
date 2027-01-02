@@ -1,6 +1,6 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert/strict');
 const path=process.argv[2]||require('path').resolve(__dirname,'..'),key='cosmic_commissary_kitchen_pantry_v01';
-const scripts=['kitchen-culinary.js','kitchen-station.js','kitchen-ingredients.js','kitchen-pantry.js','kitchen-techniques.js','kitchen-timing.js','kitchen-measurements.js','kitchen-cookbook.js','kitchen-invention.js','kitchen-menu.js'];
+const scripts=['kitchen-culinary.js','kitchen-station.js','kitchen-custom-techniques.js','kitchen-ingredients.js','kitchen-pantry.js','kitchen-techniques.js','kitchen-timing.js','kitchen-measurements.js','kitchen-cookbook.js','kitchen-invention.js','kitchen-menu.js'];
 function load(initial=[]){
  const data=new Map([[key,JSON.stringify(initial)]]);
  const ctx={console,document:{getElementById:()=>null},localStorage:{getItem:k=>data.get(k)||null,setItem:(k,v)=>data.set(k,v)},structuredClone,crypto:require('node:crypto').webcrypto};

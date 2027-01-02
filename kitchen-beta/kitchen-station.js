@@ -154,7 +154,7 @@ function plan(d){
     "Layer, fold, mix, or press "+b+" together with "+sides+" "+at+" without using heat.";break;
   case "fabricate":
    action="Load "+b+" and "+sides+" into the fictional food device "+at+". Choose the texture program and inspect the result.";break;
-  default:action=culinary[method]?culinary[method].cue.replace("{thing}",b+" with "+sides)+" Work "+at+".":"Prepare "+b+" with "+sides+" "+at+" using the chosen equipment.";
+  default:action=window.KitchenCustomTechniques?.isCustom(method)?window.KitchenCustomTechniques.describe(method,b+" with "+sides)+" Work "+at+".":culinary[method]?culinary[method].cue.replace("{thing}",b+" with "+sides)+" Work "+at+".":"Prepare "+b+" with "+sides+" "+at+" using the chosen equipment.";
  }
  const drink=d.category==="Drink";
  const vessel=drink?"cups or bottles":p==="liquid"?"bowls or sealed containers":
