@@ -38,6 +38,24 @@ function cleanRow(r){
 function estimate(d,name){
  const x=window.KitchenPantry?.findByName(name),n=key(name),main=key(d.base)===n,drink=d.category==='Drink',dessert=d.category==='Dessert',cat=x?.category||'';
  let a,u;
+ const roles=new Set(x?.roles||[]);
+ // Explicit catalog roles keep large-library measurements aligned with the
+ // intended use (e.g. cooking oil is not a bowl of broth).
+ // Older ingredients and free-text creations retain their previous estimates.
+ if(roles.size){
+  if(roles.has('fat')){a=main?2:1;u='tsp';}
+  else if(roles.has('sweet')&&!roles.has('fruit')&&!roles.has('cream')){a=x.texture==='Liquid'?(main?30:10):(main?35:dessert?15:5);u=x.texture==='Liquid'?'mL':'g';}
+  else if(roles.has('season')||roles.has('aroma')||roles.has('heat')){a=null;u='to taste';}
+  else if(roles.has('drink')||roles.has('broth')||roles.has('fizz')||roles.has('milk')){a=drink?(main?220:50):main?220:/soup|stew|porridge/i.test(d.name||'')?180:80;u='mL';}
+  else if(roles.has('citrus')){a=main?1:0.25;u='piece';}
+  else if(roles.has('binder')&&/eggs?\b/i.test(name)){a=main?2:0.5;u='piece';}
+  else if(roles.has('wrapper')||roles.has('grain')||roles.has('strand')){a=main?85:35;u='g';}
+  else if(roles.has('protein')){a=main?150:65;u='g';}
+  else if(roles.has('cream')||roles.has('rich')){a=main?120:30;u='g';}
+  else if(roles.has('fruit')||roles.has('veg')||roles.has('root')){a=main?140:45;u='g';}
+  else if(roles.has('crunch')||roles.has('crumble')||roles.has('cured')){a=main?70:25;u='g';}
+  if(u)return {name,mode:'auto',amount:a,unit:u,servings:1};
+ }
  // Prefer distinctive roles over broad categories: oil isn't a beverage,
  // concentrate isn't broth volume, and pepper isn't a bulk vegetable.
  if(/\b(eggs?)\b/.test(n)){a=main?2:0.5;u='piece';}

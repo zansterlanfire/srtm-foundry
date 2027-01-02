@@ -38,9 +38,22 @@ function profile(d){
   if(/\b(fruit|berries|berry|apple|citrus|orange|peach|strawberry|melon|mango)\b/.test(value))return "fruit";
   return null;
  }
+ const entry=window.KitchenPantry?.findByName?.(d.base);
+ // For the expanded catalog, a curated role is more reliable than a name
+ // containing a misleading keyword (e.g. a fruit called starfoam pulp).
+ if(entry?.roles?.length){
+  const r=new Set(entry.roles);
+  if(entry.texture==='Liquid'&&(r.has('drink')||r.has('broth')||r.has('milk')||r.has('fat')||r.has('fizz')))return "liquid";
+  if(r.has('wrapper'))return "dough";
+  if(r.has('grain')||r.has('strand'))return "grain";
+  if(r.has('protein'))return "protein";
+  if(r.has('veg')||r.has('root'))return "vegetable";
+  if(r.has('fruit'))return "fruit";
+  if(r.has('crunch')||r.has('crumble'))return "assemble";
+  return "general";
+ }
  const recognized=recognize(base);
  if(recognized)return recognized;
- const entry=window.KitchenPantry?.findByName?.(d.base);
  if(entry){
   const categoryMap={"Proteins":"protein","Vegetables":"vegetable","Fruits":"fruit","Grains & starches":"grain","Liquids & broths":"liquid"};
   if(categoryMap[entry.category])return categoryMap[entry.category];

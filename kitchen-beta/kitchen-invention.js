@@ -56,6 +56,9 @@ const special={
  'Water':'broth drink','Sparkling water':'fizz','Vegetable broth':'broth'
 };
 function rolesFor(x){
+ // Extended catalog entries declare their culinary roles rather than relying
+ // on their broad display category; custom profiles retain the old trait logic.
+ if(!x.custom&&Array.isArray(x.roles)&&x.roles.length)return x.roles.join(' ');
  if(!x.custom&&Object.hasOwn(special,x.name))return special[x.name];
  const sweet=x.flavor==='Sweet', liquid=x.texture==='Liquid',powder=x.texture==='Powdery';
  switch(x.category){
@@ -274,7 +277,7 @@ const appropriate=(p,x,i)=>{
 function optionsFor(p,parts,i,pool){
  return pool.filter(x=>!parts.some(y=>y&&key(y.name)===key(x.name))&&appropriate(p,x,i));
 }
-function drawParts(p,pool,anchor,style,wild,rand){
+function drawParts(p,pool,anchor,style,wild,rand,inventory){
  const parts=[];
  const slots=p.slots.map((s,i)=>i).filter(i=>appropriate(p,anchor,i));
  // Try the featured ingredient in a structural role first. Fill scarce slots
@@ -298,7 +301,7 @@ function drawParts(p,pool,anchor,style,wild,rand){
   if(options.length)parts.splice(2,0,chooseIngredient(options,parts,style,rand));
  }
  if(wild){
-  const accents=supplies().filter(x=>x.setting!==traditions[style][0]&&
+  const accents=inventory.filter(x=>x.setting!==traditions[style][0]&&
    !parts.some(y=>key(y.name)===key(x.name))&&fits(x,sweet?'heat|season':'sweet|aroma|fruit'));
   // Only use an accent across settings. The method and station must still work.
   const bold=accents.filter(x=>sweet?fits(x,'heat'):fits(x,'sweet|fruit'));
@@ -401,7 +404,7 @@ function generate({setting,item,previous,rand,wild=false}){
   if(!candidates.length)break;
   const {p,eligible}=pick(candidates,rand);
   const style=pick(stylesFor(region),rand);
-  const parts=drawParts(p,pool,pick(eligible,rand),style,wild,rand);
+  const parts=drawParts(p,pool,pick(eligible,rand),style,wild,rand,inventory);
   if(!parts)continue;
   const method=p.method,equipment=pick(stations(region,method),rand);
   const main=featured||(p.category==='Drink'?parts[1]:parts[0]);
@@ -482,7 +485,8 @@ function plan(d){
  let steps;
  if(p){
   const quantity=d.servings===1?'one portion':(d.servings||2)+' portions';
-  const dough=p.slots[0]==='wrapper'&&p.id!=='cake'&&key(a)==='flour'?'Mix the flour with a little water and knead it into a dough. ':'';
+  const powderWrapper=p.slots[0]==='wrapper'&&p.id!=='cake'&&(key(a)==='flour'||pantry.findByName(a)?.texture==='Powdery');
+  const dough=powderWrapper?(key(a)==='flour'?'Mix the flour with a little water and knead it into a dough. ':'Prepare '+a+' as a pliable dough suitable for this technique. '):'';
   const prep=p.prep.replace(/\{([ab])\}/g,(_,k)=>k==='a'?(dough?'the dough':a):b);
   const first=d.equipment+' · '+dough+prep;
   const combine=first.length+v.accompaniment.length<800;

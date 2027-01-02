@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#382719">
-<title>The Kitchen | Cosmic Commissary Beta 0.16</title>
+<title>The Kitchen | Cosmic Commissary Beta 0.17</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="description" content="Generate a meal in one tap with Quick Cook, or choose the ingredients, write the recipe and roll each stage in Full Cooking.">
 <style>
@@ -223,7 +223,7 @@ form.addEventListener('submit',async e=>{
         <path d="M19 163h322" stroke="#d8af78" stroke-width="8" stroke-linecap="round"/>
         <path d="M45 37l6-12 6 12 12 6-12 6-6 12-6-12-12-6zM300 20l4-8 4 8 9 4-9 4-4 9-4-9-9-4z" fill="#efc587" opacity=".65"/>
       </svg>
-    </div><div class="beta-pill"><span class="beta-dot"></span> KITCHEN BETA 0.16</div>
+    </div><div class="beta-pill"><span class="beta-dot"></span> KITCHEN BETA 0.17</div>
   </div>
   <div class="strip" id="modes">
     <div class="mode-switch" role="group" aria-label="Cooking mode">
@@ -300,7 +300,9 @@ form.addEventListener('submit',async e=>{
           </optgroup>
           <optgroup label="My pantry items" id="quickPantry" hidden></optgroup>
           <optgroup label="Established dishes" id="quickClassics"></optgroup>
-          <optgroup label="Feature a pantry ingredient" id="quickIngredientsList"></optgroup>
+          <optgroup label="Feature an everyday ingredient" id="quickIngredientsList"></optgroup>
+          <optgroup label="Feature a fantasy ingredient" id="quickFantasyIngredients"></optgroup>
+          <optgroup label="Feature a sci-fi ingredient" id="quickSciFiIngredients"></optgroup>
         </select>
       </div>
       <div id="experimentChoice">
@@ -482,7 +484,7 @@ form.addEventListener('submit',async e=>{
       <div class="section-head">
         <div>
           <h2 id="pantryTitle">Ingredient Pantry</h2>
-          <p class="hint">Browse everyday, fantasy, and sci-fi ingredients. Add them directly to the recipe above.</p>
+          <p class="hint">Browse everyday, fantasy, magical, futuristic and alien ingredients. Add any directly to your recipe.</p>
         </div>
         <span class="stage-number">PANTRY</span>
       </div>
@@ -531,7 +533,7 @@ form.addEventListener('submit',async e=>{
       </details>
       <div class="pantry-search">
         <label for="pantrySearch">Search ingredients, origins, and descriptions</label>
-        <input id="pantrySearch" type="search" maxlength="100" placeholder="Try mushroom, spicy, orbital, honey...">
+        <input id="pantrySearch" type="search" maxlength="100" placeholder="Try mushroom, spicy fantasy, orbital sweet...">
       </div>
       <div class="pantry-filters">
         <div class="pantry-filter">
@@ -711,13 +713,14 @@ form.addEventListener('submit',async e=>{
     </section>
 </main>
 <footer><strong class="privacy">Personal Kitchen Beta.</strong> Not connected to Hellborn Studio, Nexus Portals, or the live Cosmic Commissary. Proficiency is self-reported. Dice describe the meal. Your table decides what becomes campaign canon.</footer>
-<script src="kitchen-station.js?v=0.15"></script>
-<script src="kitchen-pantry.js?v=0.12"></script>
+<script src="kitchen-station.js?v=0.17"></script>
+<script src="kitchen-ingredients.js?v=0.17"></script>
+<script src="kitchen-pantry.js?v=0.17"></script>
 <script src="kitchen-techniques.js?v=0.15"></script>
 <script src="kitchen-timing.js?v=0.15"></script>
-<script src="kitchen-measurements.js?v=0.16"></script>
+<script src="kitchen-measurements.js?v=0.17"></script>
 <script src="kitchen-cookbook.js?v=0.16"></script>
-<script src="kitchen-invention.js?v=0.15"></script>
+<script src="kitchen-invention.js?v=0.17"></script>
 <script src="kitchen-menu.js?v=0.15"></script>
 <script src="kitchen-descriptions.js?v=0.15"></script>
 <script>
@@ -1020,11 +1023,12 @@ function showExperiment(){
  $('experimentChoice').hidden=$('quickMenu').value.startsWith('classic:');
 }
 function refreshQuickMenu(){
- const select=$('quickMenu'),group=$('quickPantry'),list=$('quickIngredientsList'),previous=select.value;
+ const select=$('quickMenu'),group=$('quickPantry'),previous=select.value;
+ const lists={Everyday:$('quickIngredientsList'),Fantasy:$('quickFantasyIngredients'),'Sci-fi':$('quickSciFiIngredients')};
  const items=window.KitchenPantry.getAll().sort((a,b)=>a.name.localeCompare(b.name));
  group.replaceChildren();
- list.replaceChildren();
- for(const item of items)addChoice(item.custom?group:list,item.id,item.name);
+ for(const list of Object.values(lists))list.replaceChildren();
+ for(const item of items)addChoice(item.custom?group:lists[item.setting],item.id,item.name);
  group.hidden=!items.some(item=>item.custom);
  select.value=previous;
  if(select.selectedIndex<0)select.value='';
@@ -2364,7 +2368,7 @@ state=freshAttempt(formData());
 openingAttempt=state;
 renderAll();setMode('quick');followSection(location.hash);
 showStatus('formStatus','Start with a recipe or customize one. This beta is separate from the live Commissary.');
-window.KitchenBeta={getCurrent:()=>structuredClone(state),getReport:report,getSavedCount:()=>saves.length,roll:putRoll,create:createRecipe,version:'0.16',getMode:()=>document.body.dataset.mode,getSettings:()=>({...settings,training:$('skillLevel').value,skillName:$('skillName').value}),refreshStories:()=>{renderRolls();renderVerdict();},getCookbookSummary:()=>({recipes:window.KitchenCookbook.group(saves).length,attempts:saves.filter(window.KitchenCookbook.hasRolled).length,favorites:window.KitchenCookbook.group(saves).filter(x=>x.favorite).length,entries:saves.length})};
+window.KitchenBeta={getCurrent:()=>structuredClone(state),getReport:report,getSavedCount:()=>saves.length,roll:putRoll,create:createRecipe,version:'0.17',getMode:()=>document.body.dataset.mode,getSettings:()=>({...settings,training:$('skillLevel').value,skillName:$('skillName').value}),refreshStories:()=>{renderRolls();renderVerdict();},getCookbookSummary:()=>({recipes:window.KitchenCookbook.group(saves).length,attempts:saves.filter(window.KitchenCookbook.hasRolled).length,favorites:window.KitchenCookbook.group(saves).filter(x=>x.favorite).length,entries:saves.length})};
 })();
 </script>
 <script src="kitchen-description-ui.js?v=0.8"></script>

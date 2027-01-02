@@ -1,4 +1,4 @@
-/* The Cosmic Commissary · Kitchen Ingredient Pantry v0.7
+/* The Cosmic Commissary · Kitchen Ingredient Pantry v0.17
    Self-contained, no external libraries. Custom ingredients are stored only in this browser. */
 (()=>{
 'use strict';
@@ -79,7 +79,9 @@ const RAW=[
 ['Gelatinous glowfruit','Fantasy & alien','Sweet','Gelatinous','Rare','Alien moon orchards','Sci-fi','Soft wobbling fictional fruit for chilled sweets.']
 ];
 const norm=x=>String(x||'').trim().toLocaleLowerCase();
-const builtin=RAW.map((row,i)=>({id:'b'+String(i+1).padStart(3,'0'),name:row[0],category:row[1],flavor:row[2],texture:row[3],rarity:row[4],origin:row[5],setting:row[6],description:row[7],custom:false}));
+const legacyBuiltin=RAW.map((row,i)=>({id:'b'+String(i+1).padStart(3,'0'),name:row[0],category:row[1],flavor:row[2],texture:row[3],rarity:row[4],origin:row[5],setting:row[6],description:row[7],custom:false}));
+// Keep all original IDs. The separately versioned catalog uses namespaced IDs.
+const builtin=[...legacyBuiltin,...(window.KitchenIngredientLibrary||[])];
 let custom=[];
 let storageOK=true;
 function validate(v){
@@ -100,7 +102,9 @@ function readCustom(){
  try{
   const saved=JSON.parse(localStorage.getItem(KEY)||'[]');
   if(!Array.isArray(saved))return;
-  const seen=new Set(builtin.map(x=>norm(x.name)));
+  // A name may now appear in the expanded catalog. Never drop a legacy
+  // personal creation because of a new built-in sharing its name.
+  const seen=new Set();
   for(const entry of saved.slice(0,160)){
    try{
     const safe=validate(entry);
@@ -116,16 +120,28 @@ function persist(){
  try{localStorage.setItem(KEY,JSON.stringify(custom));storageOK=true;return true}
  catch(e){storageOK=false;return false}
 }
-readCustom();
 // Older kitchens let players define these two menu items themselves.
 // Prefer their saved profiles, including entries restored from a backup.
 const menuDefaults=[
  {id:'menu-water',name:'Sparkling water',category:'Liquids & broths',flavor:'Mild',texture:'Liquid',rarity:'Common',origin:'Mineral springs',setting:'Everyday',description:'Bright bubbles give a chilled drink a crisp finish.',custom:false},
  {id:'menu-oats',name:'Toasted oats',category:'Grains & starches',flavor:'Mild',texture:'Crunchy',rarity:'Common',origin:'Grain mills',setting:'Everyday',description:'A nutty crunch for parfaits, trail mixes and desserts.',custom:false}
 ];
-const defined=name=>builtin.some(x=>norm(x.name)===norm(name))||custom.some(x=>norm(x.name)===norm(name));
-const getAll=()=>[...builtin,...custom,...menuDefaults.filter(x=>!custom.some(y=>norm(y.name)===norm(x.name)))];
-function findByName(name){return getAll().find(x=>norm(x.name)===norm(name))||null;}
+const catalog=[...builtin,...menuDefaults];
+const catalogByName=new Map(catalog.map(x=>[norm(x.name),x]));
+let active=[],activeByName=new Map();
+function rebuild(){
+ const mine=new Set(custom.map(x=>norm(x.name)));
+ // Existing custom profiles take precedence by name; removing a personal
+ // override reveals the built-in again without changing its stable ID.
+ active=[...builtin.filter(x=>!mine.has(norm(x.name))),...custom,...menuDefaults.filter(x=>!mine.has(norm(x.name)))];
+ activeByName=new Map(active.map(x=>[norm(x.name),x]));
+}
+readCustom();
+rebuild();
+const defined=name=>activeByName.has(norm(name));
+const getAll=()=>active.slice();
+const getCatalog=()=>catalog.slice();
+function findByName(name){return activeByName.get(norm(name))||null;}
 function notesForDish(d){
  const names=[d?.base,...(Array.isArray(d?.extras)?d.extras:[])].filter(Boolean);
  const seen=new Set(),notes=[];
@@ -137,17 +153,26 @@ function notesForDish(d){
  return notes.slice(0,10);
 }
 function filterIngredients(options={}){
- const search=norm(options.search);
- return getAll().filter(x=>{
+ const search=norm(options.search),terms=search.split(/\s+/).filter(Boolean);
+ const matches=active.filter(x=>{
   if(options.category&&x.category!==options.category)return false;
   if(options.flavor&&x.flavor!==options.flavor)return false;
   if(options.texture&&x.texture!==options.texture)return false;
   if(options.rarity&&x.rarity!==options.rarity)return false;
   if(options.setting&&x.setting!==options.setting)return false;
   if(options.customOnly&&!x.custom)return false;
-  if(search&&!norm([x.name,x.category,x.flavor,x.texture,x.rarity,x.origin,x.setting,x.description].join(' ')).includes(search))return false;
+  if(terms.length){
+   const haystack=norm([x.name,x.category,x.flavor,x.texture,x.rarity,x.origin,x.setting,x.description,...(x.roles||[])].join(' '));
+   if(!terms.every(term=>haystack.includes(term)))return false;
+  }
   return true;
  });
+ // Prefer exact name matches when a large library gives many nearby results.
+ if(search){
+  const rank=x=>norm(x.name)===search?0:norm(x.name).startsWith(search)?1:norm(x.name).includes(search)?2:3;
+  matches.sort((a,b)=>rank(a)-rank(b));
+ }
+ return matches;
 }
 function addCustom(raw){
  if(custom.length>=100)throw new Error('Pantry limit: 100 personal ingredients. Export a backup before removing older ones.');
@@ -155,15 +180,31 @@ function addCustom(raw){
  if(defined(v.name))throw new Error('That ingredient already exists. Try another name.');
  const id='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
  const ingredient={...v,id,custom:true};
- custom.push(ingredient);
+ custom.push(ingredient);rebuild();
  return {ingredient,saved:persist()};
 }
 function deleteCustom(id){
  const before=custom.length;custom=custom.filter(x=>x.id!==id);
- if(before===custom.length)return false;persist();return true;
+ if(before===custom.length)return false;rebuild();persist();return true;
 }
-window.KitchenPantry={version:'0.7',categories:CATEGORIES,flavors:FLAVORS,textures:TEXTURES,rarities:RARITIES,settings:SETTINGS,
- getAll,findByName,notesForDish,filterIngredients,addCustom,deleteCustom,getCustom:()=>custom.slice(),storageOK:()=>storageOK};
+function mergeCustom(incoming){
+ let added=0,skipped=0,overrides=0;
+ const seen=new Set(custom.map(x=>norm(x.name)));
+ for(const entry of incoming){
+  try{
+   const safe=validate(entry),k=norm(safe.name);
+   if(seen.has(k)||custom.length>=100){skipped++;continue;}
+   if(catalogByName.has(k))overrides++;
+   seen.add(k);
+   custom.push({...safe,id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),custom:true});
+   added++;
+  }catch(err){skipped++;}
+ }
+ rebuild();
+ return {added,skipped,overrides,saved:persist()};
+}
+window.KitchenPantry={version:'0.17',categories:CATEGORIES,flavors:FLAVORS,textures:TEXTURES,rarities:RARITIES,settings:SETTINGS,
+ getAll,getCatalog,findByName,notesForDish,filterIngredients,addCustom,deleteCustom,mergeCustom,getCustom:()=>custom.slice(),storageOK:()=>storageOK};
 if(!document.getElementById('pantrySearch'))return;
 const $=id=>document.getElementById(id);
 const list=$('pantryList'),counter=$('pantryCount'),status=$('pantryStatus');
@@ -206,7 +247,7 @@ function render(reset=false){
   row.dataset.pantryId=x.id;
   const top=make('div','pantry-item-head');
   top.appendChild(make('strong','pantry-item-name',x.name));
-  if(x.custom)top.appendChild(make('span','pantry-mine','MY CREATION'));
+  if(x.custom)top.appendChild(make('span','pantry-mine',catalogByName.has(norm(x.name))?'MY CREATION · PRIORITY':'MY CREATION'));
   row.appendChild(top);
   row.appendChild(make('p','pantry-item-desc',x.description||'Player-created ingredient for use in any setting.'));
   const meta=make('div','pantry-chips');
@@ -224,7 +265,7 @@ function render(reset=false){
   }
   row.appendChild(actions);list.appendChild(row);
  }
- counter.textContent='Showing '+display.length+' of '+found.length+' matching ingredients · '+getAll().length+' in pantry';
+ counter.textContent='Showing '+display.length+' of '+found.length+' matching ingredients · '+getAll().length+' available ('+catalog.length+' catalog · '+custom.length+' personal'+(catalog.length+custom.length!==getAll().length?' · personal names take priority':'')+')';
  $('pantryMore').hidden=shown>=found.length;
  if(!found.length)list.appendChild(make('p','pantry-empty','No ingredients match. Try clearing a filter or create your own.'));
 }
@@ -301,17 +342,8 @@ $('pantryImportFile').addEventListener('change',async e=>{
   if(data?.format!=='cosmic-commissary-kitchen-pantry'||!Array.isArray(data.ingredients))throw new Error('Not a compatible kitchen pantry backup.');
   const incoming=data.ingredients;
   if(custom.length&&incoming.length&&!window.confirm('Merge '+incoming.length+' ingredient records into this pantry?'))return;
-  let added=0,skipped=0;
-  for(const entry of incoming){
-   try{
-    const safe=validate(entry);
-    if(defined(safe.name)||custom.length>=100){skipped++;continue;}
-    custom.push({...safe,id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),custom:true});
-    added++;
-   }catch(err){skipped++;}
-  }
-  const saved=persist();refresh();
-  say('Imported '+added+' ingredients; skipped '+skipped+'.'+(saved?'':' Storage unavailable, so export a new backup.'));
+  const {added,skipped,overrides,saved}=mergeCustom(incoming);refresh();
+  say('Imported '+added+' ingredients; skipped '+skipped+'.'+(overrides?' '+overrides+' personal profile(s) take priority over catalog names.':'')+(saved?'':' Storage unavailable, so export a new backup.'));
  }catch(err){say('Import failed: '+err.message);}
  finally{e.target.value='';}
 });
