@@ -46,7 +46,7 @@ function classic({setting,previous,rand,dish}){
 function generate(options){
  if(options.dish)return classic(options);
  const d=window.KitchenInvention.generate(options);
- return options.layered?window.KitchenTechniques.expand(d,options.rand):d;
+ return options.layered?window.KitchenTechniques.expand(d,options.rand,{count:options.layerCount,mixStyles:options.mixStyles}):d;
 }
 window.KitchenMenu={generate,classic,classics};
 })();

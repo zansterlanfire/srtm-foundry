@@ -1,6 +1,6 @@
 const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict'),path=require('path');
 const root=path.resolve(__dirname,'..');
-const scripts=['kitchen-culinary.js','kitchen-world-methods.js','kitchen-station.js','kitchen-custom-techniques.js','kitchen-ingredients.js','kitchen-pantry.js','kitchen-techniques.js','kitchen-timing.js','kitchen-measurements.js','kitchen-cookbook.js','kitchen-invention.js','kitchen-menu.js'];
+const scripts=['kitchen-culinary.js','kitchen-world-methods.js','kitchen-station.js','kitchen-custom-techniques.js','kitchen-ingredients.js','kitchen-pantry.js','kitchen-techniques.js','kitchen-timing.js','kitchen-measurements.js','kitchen-cookbook.js','kitchen-invention.js','kitchen-sequence-planner.js','kitchen-menu.js'];
 function load(data=new Map(),blocked=false){
  const ctx={console,document:{getElementById:()=>null},localStorage:{getItem:k=>data.get(k)??null,setItem:(k,v)=>{if(blocked)throw Error('storage unavailable');data.set(k,v)}},structuredClone,crypto:require('node:crypto').webcrypto};
  ctx.window=ctx;vm.createContext(ctx);

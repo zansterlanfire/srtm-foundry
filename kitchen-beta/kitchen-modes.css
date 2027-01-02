@@ -373,3 +373,10 @@ section,#modes{scroll-margin-top:16px}
 .custom-technique-entry{padding:.8rem 0;border-top:1px solid var(--line,#4b4743);overflow-wrap:anywhere;}
 .custom-technique-entry p{margin:.35rem 0;}
 .custom-technique-entry .button-row{flex-wrap:wrap;}
+
+/* Procedural sequence controls: keep on small screens without horizontal scrolling. */
+.sequence-generator{display:grid;gap:.55rem;margin:.75rem 0 1rem;padding:.75rem;border:1px solid var(--stroke,#947454);border-radius:.55rem;}
+.sequence-generator .field{margin:0;}
+.sequence-generator .tip{margin:.1rem 0;}
+.sequence-generator button{justify-self:start;}
+#layerOptions{margin:.65rem 0;}

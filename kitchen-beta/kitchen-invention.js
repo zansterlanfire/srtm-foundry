@@ -600,5 +600,5 @@ function substitute(d,index,name){
  }
  return result;
 }
-window.KitchenInvention={traditions,stylesFor,methodsFor,generate,remix,compatibleStation,valid,plan,discovery,swaps,substitute};
+window.KitchenInvention={traditions,stylesFor,methodsFor,ingredientProfile:lookup,generate,remix,compatibleStation,valid,plan,discovery,swaps,substitute};
 })();

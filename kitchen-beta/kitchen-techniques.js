@@ -11,6 +11,7 @@ function clean(values){
  const valid=(Array.isArray(values)?values:[]).filter(x=>x&&typeof x==='object'&&Object.hasOwn(METHODS,x.method)&&['before','after'].includes(x.when)).slice(0,LIMIT).map(x=>({
   method:x.method,when:x.when,target:typeof x.target==='string'?x.target.trim().slice(0,500):'',
   equipment:Object.hasOwn(STATIONS,x.equipment)?x.equipment:'',
+  ...(typeof x.purpose==='string'&&x.purpose.trim()?{purpose:x.purpose.trim().slice(0,180)}:{}),
   ...(Number.isSafeInteger(x.minutes)&&x.minutes>=0&&x.minutes<=525600?{minutes:x.minutes}:{})
  }));
  return [...valid.filter(x=>x.when==='before'),...valid.filter(x=>x.when==='after')];
@@ -29,7 +30,7 @@ const names=d=>[d.base,...(Array.isArray(d.extras)?d.extras:[])].filter(Boolean)
 function ingredient(d,x){return names(d).find(n=>key(n)===key(x.target))}
 function wholeLiquid(d){
  if(d.category==='Drink')return true;
- if(window.KitchenInvention?.valid(d)&&d.invention.pattern!=='free')return ['stew','soup','steep','cooler'].includes(d.invention.pattern);
+ if(window.KitchenInvention?.valid(d)&&d.invention.pattern!=='free')return ['stew','soup','steep','cooler','porridge','culinary-braise','culinary-poach','culinary-pressure','culinary-slowcook','culinary-reduce','culinary-claycook','culinary-elementsteam','culinary-crystalinfuse','culinary-dreamsteep','culinary-timefold','culinary-gravsettle','culinary-xenoflow','culinary-tidalcycle','culinary-chromasettle','culinary-sonicblend','culinary-molecularfoam'].includes(d.invention.pattern);
  return /\b(stew|soup|broth|chowder)\b/i.test(d.name||'')||profile(d)==='liquid';
 }
 function cue(d,x){
@@ -46,18 +47,21 @@ function cue(d,x){
   grill:liquid?'Grill suitable solid components separately, then combine them with '+thing+'.':'Grill '+thing+' for char and aroma.',
   roast:liquid?'Roast suitable solid components separately, then combine them with '+thing+'.':'Roast '+thing+' for depth of flavor and browning.',
   smoke:liquid?'Smoke suitable solid components separately, then combine them with '+thing+'.':'Use a suitable smoking chamber to give '+thing+' a smoky aroma.',
-  cold:before?'Arrange or mix ready-to-use components of '+(target||'the dish')+' without heat.':target?'Arrange the prepared '+target+' as a cool or unheated finishing component.':'Cool, arrange or combine the prepared meal without further heat.',
+  cold:before?'Arrange or mix ready-to-use components of '+(target||'the dish')+' without heat.':target?'Arrange the prepared '+target+' as a cool or unheated finishing component.':x.purpose?'Arrange or package the prepared meal without further heat; serve at the intended temperature.':'Cool, arrange or combine the prepared meal without further heat.',
   fabricate:'Use the fictional fabricator to shape or transform '+thing+' with a suitable program.'
  };
  const join=before?' Reserve the result for the next technique.':target?' Bring the component back into the meal before serving.':'';
- return (actions[x.method]||culinary[x.method]?.cue.replace("{thing}",thing)||window.KitchenCustomTechniques?.describe(x.method,thing)||"Prepare "+thing+" using the chosen technique.")+join;
+ return (x.purpose?"Purpose: "+x.purpose+" ":"")+(actions[x.method]||culinary[x.method]?.cue.replace("{thing}",thing)||window.KitchenCustomTechniques?.describe(x.method,thing)||"Prepare "+thing+" using the chosen technique.")+join;
 }
 function prepare(d,primary){
  const before=clean(d.techniques).filter(x=>x.when==='before');
- if(!before.length)return primary;
+ const after=clean(d.techniques).filter(x=>x.when==='after'&&x.purpose&&ingredient(d,x));
+ const finishing=[...new Set(after.map(x=>ingredient(d,x)))];
+ const reserve=finishing.length?'Set aside a small portion of '+finishing.join(', ')+' for the finishing techniques. Use the remaining portions as the primary recipe directs; keep the existing ingredient totals. ':'';
+ if(!before.length)return reserve+primary;
  const targets=[...new Set(before.map(x=>ingredient(d,x)).filter(Boolean))];
  const separate=before.some(x=>!x.target)?'the components needed for the earlier techniques':targets.join(', ')||'the selected components';
- return 'Keep '+separate+' separate until their earlier cooking techniques are complete. Defer any assembly that uses those components until the primary technique. '+primary;
+ return reserve+'Keep '+separate+' separate until their earlier cooking techniques are complete. Defer any assembly that uses those components until the primary technique. '+primary;
 }
 function combine(d,primary){
  if(!clean(d.techniques).length)return primary;
@@ -109,7 +113,8 @@ const places={
  'Sci-fi':['Ship galley','Station commissary','Field ration heater','Food fabricator','Portable field stove']
 };
 for(const [name,def] of Object.entries(window.KitchenWorldMethods.stations))for(const setting of def.settings)places[setting].push(name);
-function expand(d,rand){
+function expand(d,rand,options){
+ if(window.KitchenSequencePlanner)return window.KitchenSequencePlanner.expand(d,rand,options);
  const parts=d.invention?.parts||names(d);
  const suggestions=(combos[d.invention?.pattern]||[]).filter(([,method,index])=>{
   if(method===d.method)return false;
@@ -134,5 +139,5 @@ function expand(d,rand){
   (places[region]||[]).find(k=>STATIONS[k].includes(method))||Object.keys(STATIONS).find(k=>STATIONS[k].includes(method));
  return {...d,techniques:[{when,method,target:parts[index]||'',equipment}]};
 }
-window.KitchenTechniques={LIMIT,clean,sequence,label,prepare,combine,notes,expand};
+window.KitchenTechniques={LIMIT,clean,sequence,label,prepare,combine,notes,expand,patternTransitions:combos};
 })();
