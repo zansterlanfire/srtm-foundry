@@ -4,6 +4,7 @@
 'use strict';
 const pantry=window.KitchenPantry;
 const {STATIONS,METHODS}=window.KitchenStation;
+const world=window.KitchenWorldMethods;
 const key=s=>s.trim().toLowerCase();
 const namesOf=d=>[d.base,...d.extras];
 const pick=(xs,rand)=>xs[rand(xs.length)-1];
@@ -12,6 +13,7 @@ const regions={
  Fantasy:['Tavern hearth','Inn or restaurant kitchen','Outdoor campfire'],
  'Sci-fi':['Ship galley','Station commissary','Field ration heater','Food fabricator','Portable field stove']
 };
+for(const [name,def] of Object.entries(world.stations))for(const setting of def.settings)regions[setting].push(name);
 // A tradition influences the pantry draw and what the cook does at the table.
 const culinary=window.KitchenCulinary;
 const traditions={
@@ -249,6 +251,17 @@ function stations(setting,method){
  return regions[setting].filter(s=>STATIONS[s].includes(method)&&
   (s!=='Field ration heater'||method==='cold'||window.KitchenCustomTechniques?.isCustom(method)));
 }
+// An explicitly selected cooking style allows a station from another
+// setting while retaining the selected pantry region and tradition.
+function methodStations(setting,method,allowCross=false){
+ const nearby=stations(setting,method);
+ return nearby.length||!allowCross?nearby:Object.keys(STATIONS).filter(s=>STATIONS[s].includes(method));
+}
+function methodsFor(setting,family){
+ const selected=world.styles.includes(family)?family:null;
+ return Object.keys(METHODS).filter(m=>window.KitchenCustomTechniques.active(m)&&
+  (!selected||world.familyOf(m)===selected)&&(!Object.hasOwn(regions,setting)||methodStations(setting,m,!!selected).length));
+}
 function weighted(items,rand,weight){
  const values=items.map(weight);
  let n=rand(values.reduce((a,b)=>a+b,0));
@@ -270,6 +283,8 @@ function chooseIngredient(xs,parts,style,rand){
 }
 const appropriate=(p,x,i)=>{
  if(!fits(x,p.slots[i]))return false;
+ if(world.methods[p.method]?.solidOnly&&i===0&&x.texture==='Liquid')return false;
+ if(p.method==='saltcrust'&&i===1&&x.flavor!=='Salty'&&!/salt/i.test(x.name))return false;
  if(['ferment','pickle','dehydrate'].includes(p.method)&&i<2&&!fits(x,'veg|fruit|tang'))return false;
  if(p.method==='cold'&&['Flour','Bread dough','Oats','Suncake grain'].includes(x.name))return false;
  if(p.method==='grill'&&x.name==='Dried mushrooms')return false;
@@ -393,18 +408,21 @@ function compose(d,p,parts,style,pace,wild,featured){
   accompaniment:accompaniment(p,parts,wild),title:name};
  return window.KitchenCustomTechniques.attach({...d,name,category:p?.category||d.category,invention});
 }
-function generate({setting,item,previous,rand,wild=false,method:preferredMethod,tradition:preferredTradition}){
+function generate({setting,item,previous,rand,wild=false,method:preferredMethod,tradition:preferredTradition,family:preferredFamily}){
  const inventory=supplies();
  const selectedStyle=Object.hasOwn(traditions,preferredTradition)?preferredTradition:null;
- const chosen=item?.setting||(Object.hasOwn(regions,setting)?setting:traditions[selectedStyle]?.[0]);
- const validMethod=Object.hasOwn(METHODS,preferredMethod)?preferredMethod:null;
- const availableRegions=Object.keys(regions).filter(r=>!validMethod||stations(r,validMethod).length);
+ const family=world.styles.includes(preferredFamily)?preferredFamily:null;
+ const natural={Traditional:'Everyday',Magical:'Fantasy',Futuristic:'Sci-fi',Alien:'Sci-fi'};
+ const chosen=item?.setting||(Object.hasOwn(regions,setting)?setting:traditions[selectedStyle]?.[0])||natural[family];
+ const validMethod=Object.hasOwn(METHODS,preferredMethod)&&(!family||world.familyOf(preferredMethod)===family)?preferredMethod:null;
+ const allowCross=!!family||!!(validMethod&&world.methods[validMethod]&&Object.hasOwn(regions,chosen));
+ const availableRegions=Object.keys(regions).filter(r=>!validMethod||methodStations(r,validMethod,allowCross).length);
  const region=availableRegions.includes(chosen)?chosen:pick(availableRegions,rand);
  const chosenStyle=selectedStyle&&traditions[selectedStyle][0]===region?selectedStyle:null;
  const pool=inventory.filter(x=>x.setting==='Everyday'||x.setting===region);
  const featured=item?profile(item):null;
  const anchors=featured?[featured]:pool.filter(x=>x.setting===region);
- const candidates=allPatterns.filter(p=>(!validMethod||p.method===validMethod)&&stations(region,p.method).length)
+ const candidates=allPatterns.filter(p=>(!validMethod||p.method===validMethod)&&(!family||world.familyOf(p.method)===family)&&methodStations(region,p.method,allowCross).length)
   .map(p=>({p,eligible:(validMethod&&!featured?pool:anchors).filter(x=>p.slots.some((_,i)=>appropriate(p,x,i)))}))
   .filter(row=>row.eligible.length);
  let result,signature;
@@ -416,7 +434,7 @@ function generate({setting,item,previous,rand,wild=false,method:preferredMethod,
   const style=chosenStyle||pick(stylesFor(region),rand);
   const parts=drawParts(p,pool,pick(eligible,rand),style,wild,rand,inventory);
   if(!parts)continue;
-  const method=p.method,equipment=pick(stations(region,method),rand);
+  const method=p.method,equipment=pick(methodStations(region,method,allowCross),rand);
   const main=featured||(p.category==='Drink'?parts[1]:parts[0]);
   const order=[main,...parts.filter(x=>x!==main)];
   // Keep a featured main in front whenever it makes sense at this station.
@@ -430,11 +448,11 @@ function generate({setting,item,previous,rand,wild=false,method:preferredMethod,
  if(!result){
   // Even a pantry made entirely of unusual custom items can be featured.
   // A free-form technique lets the station supply the preparation cues.
-  const method=validMethod||'simmer',custom=window.KitchenCustomTechniques.isCustom(method);
+  const method=validMethod||(family?pick(methodsFor(region,family),rand):'simmer'),custom=window.KitchenCustomTechniques.isCustom(method),freeform=custom||!!world.methods[method];
   const mains=anchors.filter(x=>fits(x,'solid|veg|fruit|grain|protein|broth'));
-  const base=featured||pick(custom&&mains.length?mains:anchors.length?anchors:pool,rand),style=chosenStyle||pick(stylesFor(region),rand);
+  const base=featured||pick(freeform&&mains.length?mains:anchors.length?anchors:pool,rand),style=chosenStyle||pick(stylesFor(region),rand);
   const parts=[base];
-  if(custom){
+  if(freeform){
    // Free-form ingredients are creative suggestions, not claims that a
    // player's invented method is appropriate for a particular food.
    for(const role of ['veg|fruit|grain|protein','season|aroma|sweet|tang',...(wild?['broth|fat|grain|fresh']:[])]){
@@ -442,13 +460,13 @@ function generate({setting,item,previous,rand,wild=false,method:preferredMethod,
     if(choices.length)parts.push(chooseIngredient(choices,parts,style,rand));
    }
   }
-  if(custom&&wild){
+  if(freeform&&wild){
    const accents=inventory.filter(x=>x.setting!==region&&fits(x,'season|aroma|sweet|tang|fruit')&&!parts.some(y=>key(x.name)===key(y.name)));
    if(accents.length)parts.push(pick(accents,rand));
   }
-  const d={base:base.name,extras:parts.slice(1).map(x=>x.name),method,equipment:pick(stations(region,method),rand),
+  const d={base:base.name,extras:parts.slice(1).map(x=>x.name),method,equipment:pick(methodStations(region,method,allowCross),rand),
    category:'Comfort Food',mood:'First attempt',memory:''};
-  result=compose(d,null,parts,style,rand(2)-1,custom&&wild&&parts.length>=5,base);
+  result=compose(d,null,parts,style,rand(2)-1,freeform&&wild&&parts.length>=5,base);
   signature=JSON.stringify([d.method,...parts.map(x=>key(x.name)).sort()]);
  }
  if(chosenStyle)result.tradition=chosenStyle;
@@ -469,7 +487,7 @@ function match(p,items){
 function remix(d,rand){
  const items=namesOf(d).map(lookup);
  const region=items.find(x=>x.setting&&x.setting!=='Everyday')?.setting||
-  (['Ship galley','Station commissary','Food fabricator','Field ration heater'].includes(d.equipment)?'Sci-fi':
+  world.stations[d.equipment]?.settings[0]||(['Ship galley','Station commissary','Food fabricator','Field ration heater'].includes(d.equipment)?'Sci-fi':
    d.equipment==='Tavern hearth'?'Fantasy':'Everyday');
  const pairs=allPatterns.filter(p=>p.method===d.method).map(p=>({p,parts:match(p,items)})).filter(x=>x.parts);
  // If the player supplies dough or flour, use it as the wrapper instead of
@@ -505,13 +523,13 @@ function plan(d){
   if(!Object.hasOwn(traditions,d?.tradition))return null;
   const t=traditions[d.tradition],steps=window.KitchenStation.plan(d).steps;
   steps[2]+=' '+t[3];
-  return {summary:t[1]+' · '+t[0],description:t[3],steps};
+  return {summary:t[1]+' · '+t[0]+' · '+world.familyOf(d.method)+' cooking',description:t[3],steps};
  }
  const v=d.invention,p=patterns[v.pattern],tradition=traditions[v.style];
  const [a,b]=v.parts;
  const twist=v.wild?v.parts.at(-1):null;
  const heat=tempo[d.method]?.[v.pace]||"Adapt the technique to the ingredients and the cook’s story.";
- const summary=[tradition[1],tradition[0],v.wild?'Experiment':''].filter(Boolean).join(' · ');
+ const summary=[tradition[1],tradition[0],world.familyOf(d.method)+' cooking',v.wild?'Experiment':''].filter(Boolean).join(' · ');
  const finish=twist?'Try a little '+twist+' on one serving first, then decide how far to take the contrast.':'';
 
  let steps;
@@ -529,7 +547,7 @@ function plan(d){
   steps=window.KitchenStation.plan(d).steps;
   steps[1]+=' '+heat;
   steps[2]+=' '+tradition[3];
-  if(window.KitchenCustomTechniques.isCustom(d.method)&&finish)steps[3]+=' '+finish;
+  if((window.KitchenCustomTechniques.isCustom(d.method)||world.methods[d.method])&&finish)steps[3]+=' '+finish;
  }
  return {summary,description:v.pairing,steps};
 }
@@ -582,5 +600,5 @@ function substitute(d,index,name){
  }
  return result;
 }
-window.KitchenInvention={traditions,stylesFor,methodsFor:setting=>Object.keys(METHODS).filter(m=>window.KitchenCustomTechniques.active(m)&&(!Object.hasOwn(regions,setting)||stations(setting,m).length)),generate,remix,compatibleStation,valid,plan,discovery,swaps,substitute};
+window.KitchenInvention={traditions,stylesFor,methodsFor,generate,remix,compatibleStation,valid,plan,discovery,swaps,substitute};
 })();

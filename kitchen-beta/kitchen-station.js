@@ -3,6 +3,7 @@
 (function(){
 "use strict";
 const culinary=window.KitchenCulinary.methods;
+const world=window.KitchenWorldMethods;
 const METHODS={
  simmer:"Simmer / steep",boil:"Boil",pan:"Fry / pan-fry",bake:"Bake",
  steam:"Steam / rehydrate",grill:"Grill / open flame",roast:"Roast",
@@ -27,7 +28,13 @@ for(const [station,available] of Object.entries(STATIONS)){
   station==='Portable field stove'?['pan','pot']:[];
  for(const [id,m] of Object.entries(culinary))if(groups.includes(m.group))available.push(id);
 }
+// Each fictional station has explicitly supported methods. No magic or
+// technology is implied merely by a campaign's ingredient setting.
+for(const [name,def] of Object.entries(world.stations))STATIONS[name]=def.base.slice();
+for(const [id,def] of Object.entries(world.methods))for(const name of def.locations)
+ if(!STATIONS[name].includes(id))STATIONS[name].push(id);
 const PLACES={
+ ...Object.fromEntries(Object.entries(world.stations).map(([name,def])=>[name,def.place])),
  "Home kitchen":"in the home kitchen","Inn or restaurant kitchen":"in the restaurant kitchen",
  "Tavern hearth":"at the tavern hearth","Outdoor campfire":"beside the campfire",
  "Portable field stove":"at the field stove","Ship galley":"in the ship galley",
@@ -81,7 +88,7 @@ function plan(d){
  const sides=Array.isArray(d.extras)&&d.extras.length?d.extras.join(", "):"available seasonings";
  const qty=Math.max(1,Math.min(20,Math.floor(Number(d.servings)||1)));
  const notes=[];
- if(culinary[method]&&p==="liquid"&&["saute","stirfry","deepfry","griddle","broil","toast","dehydrate","confit"].includes(method))
+ if(culinary[method]&&p==="liquid"&&(["saute","stirfry","deepfry","griddle","broil","toast","dehydrate","confit"].includes(method)||world.methods[method]?.solidOnly))
   notes.push("Ingredient note: work with suitable solid components rather than applying this technique directly to liquid.");
 
  if(p==="liquid"&&["pan","grill","roast","smoke"].includes(method)){
@@ -167,5 +174,5 @@ function plan(d){
  const step4=(d.cook||"The cook")+" chooses "+touch+" for "+name+". Roll the d6 to see how that final touch goes.";
  return {profile:p,label:METHODS[method]||METHODS.simmer,notes,steps:[step1,action,step3,step4]};
 }
-window.KitchenStation={version:"0.18",METHODS,STATIONS,profile,plan};
+window.KitchenStation={version:"0.20",METHODS,STATIONS,profile,plan};
 })();

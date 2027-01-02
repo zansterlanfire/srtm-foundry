@@ -77,7 +77,7 @@ function notes(d){
   const p=target?profile({base:target}):profile(d);
   // The primary station and each extra station are checked independently.
   if(!STATIONS[x.equipment]?.includes(x.method))result.push(prefix+x.equipment+' is not normally equipped for this method. Choose another station or provide suitable equipment in the story.');
-  if((target?p==='liquid':wholeLiquid(d))&&['pan','grill','roast','smoke','saute','stirfry','deepfry','griddle','broil','toast','dehydrate','confit'].includes(x.method))result.push(prefix+'Use a reduction or work on suitable solid components rather than applying dry heat directly to a liquid.');
+  if((target?p==='liquid':wholeLiquid(d))&&(['pan','grill','roast','smoke','saute','stirfry','deepfry','griddle','broil','toast','dehydrate','confit'].includes(x.method)||window.KitchenWorldMethods.methods[x.method]?.solidOnly))result.push(prefix+'Use a reduction or work on suitable solid components rather than applying dry heat directly to a liquid.');
   if(x.method==='cold'&&x.when==='before'&&p==='protein')result.push(prefix+'Use already prepared, ready-to-eat protein for cold assembly.');
  }
  return result;
@@ -108,6 +108,7 @@ const places={
  Fantasy:['Tavern hearth','Inn or restaurant kitchen','Outdoor campfire'],
  'Sci-fi':['Ship galley','Station commissary','Field ration heater','Food fabricator','Portable field stove']
 };
+for(const [name,def] of Object.entries(window.KitchenWorldMethods.stations))for(const setting of def.settings)places[setting].push(name);
 function expand(d,rand){
  const parts=d.invention?.parts||names(d);
  const suggestions=(combos[d.invention?.pattern]||[]).filter(([,method,index])=>{

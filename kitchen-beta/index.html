@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#382719">
-<title>The Kitchen | Cosmic Commissary Beta 0.19</title>
+<title>The Kitchen | Cosmic Commissary Beta 0.20</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="description" content="Generate a meal in one tap with Quick Cook, or choose the ingredients, write the recipe and roll each stage in Full Cooking.">
 <style>
@@ -223,7 +223,7 @@ form.addEventListener('submit',async e=>{
         <path d="M19 163h322" stroke="#d8af78" stroke-width="8" stroke-linecap="round"/>
         <path d="M45 37l6-12 6 12 12 6-12 6-6 12-6-12-12-6zM300 20l4-8 4 8 9 4-9 4-4 9-4-9-9-4z" fill="#efc587" opacity=".65"/>
       </svg>
-    </div><div class="beta-pill"><span class="beta-dot"></span> KITCHEN BETA 0.19</div>
+    </div><div class="beta-pill"><span class="beta-dot"></span> KITCHEN BETA 0.20</div>
   </div>
   <div class="strip" id="modes">
     <div class="mode-switch" role="group" aria-label="Cooking mode">
@@ -306,6 +306,9 @@ form.addEventListener('submit',async e=>{
         </select>
       </div>
       <div id="experimentChoice">
+        <div class="field"><label for="quickFamily">Cooking style</label><select id="quickFamily">
+          <option value="">Any cooking style</option><option>Traditional</option><option>Magical</option><option>Futuristic</option><option>Alien</option>
+        </select><p class="tip">Choose a style independently of the ingredient's world. The recipe will use a suitable cooking location.</p></div>
         <div class="quick-pair">
           <div class="field"><label for="quickTradition">Culinary tradition</label><select id="quickTradition"><option value="">Surprise me</option></select></div>
           <div class="field"><label for="quickMethod">Cooking method</label><select id="quickMethod"><option value="">Surprise me</option></select></div>
@@ -426,8 +429,8 @@ form.addEventListener('submit',async e=>{
               <p class="tip" id="measurementStatus" role="status"></p>
             </div>
           </div>
-          <div class="field"><label for="method">Primary cooking method</label><select id="method"></select></div>
-          <div class="field"><label for="equipment">Cooking location</label><select id="equipment"><option>Home kitchen</option><option>Inn or restaurant kitchen</option><option>Tavern hearth</option><option>Outdoor campfire</option><option>Portable field stove</option><option>Ship galley</option><option>Station commissary</option><option>Field ration heater</option><option>Food fabricator</option></select></div>
+          <div class="field"><label for="method">Primary cooking method</label><select id="method" aria-describedby="methodLocationHint"></select><p class="tip" id="methodLocationHint"></p></div>
+          <div class="field"><label for="equipment">Cooking location</label><select id="equipment"></select></div>
           <div class="field full"><label for="tradition">Culinary tradition (optional)</label><select id="tradition"><option value="">Automatic / no preference</option></select><p class="tip">Sets the flavor inspiration when inventing a recipe and the serving custom. Your ingredients, custom directions, and dice rules stay yours.</p></div>
           <details class="field full sequence-tools" id="customTechniqueLibrary">
             <summary>My custom techniques <span id="customTechniqueCount"></span></summary>
@@ -740,15 +743,16 @@ form.addEventListener('submit',async e=>{
 </main>
 <footer><strong class="privacy">Personal Kitchen Beta.</strong> Not connected to Hellborn Studio, Nexus Portals, or the live Cosmic Commissary. Proficiency is self-reported. Dice describe the meal. Your table decides what becomes campaign canon.</footer>
 <script src="kitchen-culinary.js?v=0.18"></script>
-<script src="kitchen-station.js?v=0.19"></script>
-<script src="kitchen-custom-techniques.js?v=0.19"></script>
+<script src="kitchen-world-methods.js?v=0.20"></script>
+<script src="kitchen-station.js?v=0.20"></script>
+<script src="kitchen-custom-techniques.js?v=0.20"></script>
 <script src="kitchen-ingredients.js?v=0.17"></script>
 <script src="kitchen-pantry.js?v=0.17"></script>
-<script src="kitchen-techniques.js?v=0.19"></script>
-<script src="kitchen-timing.js?v=0.19"></script>
+<script src="kitchen-techniques.js?v=0.20"></script>
+<script src="kitchen-timing.js?v=0.20"></script>
 <script src="kitchen-measurements.js?v=0.17"></script>
-<script src="kitchen-cookbook.js?v=0.19"></script>
-<script src="kitchen-invention.js?v=0.19"></script>
+<script src="kitchen-cookbook.js?v=0.20"></script>
+<script src="kitchen-invention.js?v=0.20"></script>
 <script src="kitchen-menu.js?v=0.15"></script>
 <script src="kitchen-descriptions.js?v=0.15"></script>
 <script>
@@ -779,7 +783,7 @@ function cookingPlace(d){
   'Field ration heater':'beside the field ration heater',
   'Food fabricator':'at the food fabricator'
  };
- return places[d.equipment]||'at the cooking station';
+ return places[d.equipment]||window.KitchenWorldMethods.stations[d.equipment]?.place||'at the cooking station';
 }
 function prepPlan(d){
  const sides=d.extrasText||'whatever seasonings are on hand';
@@ -1053,10 +1057,19 @@ function methodChoices(current){
  return Object.entries(window.KitchenStation.METHODS).filter(([id])=>customTechniques.active(id)||id===current)
   .map(([id,label])=>[id,customTechniques.isCustom(id)?label+(customTechniques.active(id)?' · Custom':' · Saved version'):label]);
 }
+function appendMethodChoices(select,choices){
+ for(const family of [...window.KitchenWorldMethods.styles,'Custom']){
+  const rows=choices.filter(([id])=>window.KitchenWorldMethods.familyOf(id)===family);
+  if(!rows.length)continue;
+  const group=element('optgroup');group.label=family;
+  for(const [id,label] of rows)addChoice(group,id,label);
+  select.appendChild(group);
+ }
+}
 function refreshPrimaryChoices(current=$('method').value){
  const select=$('method');
  select.replaceChildren();
- for(const [id,label] of methodChoices(current))addChoice(select,id,label);
+ appendMethodChoices(select,methodChoices(current));
  select.value=current;
  if(select.selectedIndex<0)select.value='simmer';
 }
@@ -1121,7 +1134,7 @@ function renderCustomLibrary(){
 }
 function storageNotice(result){return result.saved?'':' Browser storage is unavailable or changed in another tab. This change lasts only for this visit; save a recipe containing the technique to export its definition.';}
 function refreshCustomViews(){
- refreshPrimaryChoices();showExperiment();sequenceSignature='';renderSequence();renderCustomLibrary();
+ refreshPrimaryChoices();showExperiment();sequenceSignature='';renderMethodLocationHint();renderSequence();renderCustomLibrary();
 }
 function saveCustomTechnique(){
  const input=$('custom-technique-minutes'),minutes=input.value.trim()===''?null:Number(input.value);
@@ -1153,16 +1166,16 @@ function showExperiment(){
  if(classic)return;
  const item=window.KitchenPantry.getAll().find(x=>x.id===choice);
  const setting=item?.setting||(['Everyday','Fantasy','Sci-fi'].includes(choice)?choice:'');
- const style=$('quickTradition'),method=$('quickMethod');
+ const style=$('quickTradition'),method=$('quickMethod'),family=$('quickFamily').value;
  // Keep choices when compatible; menu/featured ingredient takes precedence.
  traditionOptions(style,setting,'');
  const region=setting||inventions.traditions[style.value]?.[0];
  const old=method.value;
  method.replaceChildren();addChoice(method,'','Surprise me');
- for(const id of inventions.methodsFor(region))addChoice(method,id,window.KitchenStation.METHODS[id]+(customTechniques.isCustom(id)?' · Custom':''));
+ appendMethodChoices(method,inventions.methodsFor(region,family).map(id=>[id,window.KitchenStation.METHODS[id]+(customTechniques.isCustom(id)?' · Custom':'')]));
  method.value=old;if(method.selectedIndex<0)method.value='';
  // With no explicit setting or style, a specialist method can constrain the tradition choices.
- if(!setting&&!style.value&&method.value)traditionOptions(style,'',method.value);
+ if(!family&&!setting&&!style.value&&method.value)traditionOptions(style,'',method.value);
 }
 function refreshQuickMenu(){
  const select=$('quickMenu'),group=$('quickPantry'),previous=select.value;
@@ -1320,7 +1333,7 @@ function quickCook(useCurrent){
   const setting=$('quickMenu').value;
   const dish=setting.startsWith('classic:')?setting.slice(8):'';
   const item=window.KitchenPantry.getAll().find(x=>x.id===setting);
-  const recipe=useCurrent?state.dish:window.KitchenMenu.generate({setting,dish,item,method:$('quickMethod').value,tradition:$('quickTradition').value,wild:$('experiment').checked,layered:$('layerTechniques').checked,previous:state?.dish.name,rand});
+  const recipe=useCurrent?state.dish:window.KitchenMenu.generate({setting,dish,item,family:$('quickFamily').value,method:$('quickMethod').value,tradition:$('quickTradition').value,wild:$('experiment').checked,layered:$('layerTechniques').checked,previous:state?.dish.name,rand});
   const d={...recipe,cook:$('quickCookName').value.trim(),servings:Number($('quickServings').value),
    training:$('skillLevel').value,skillName:$('skillName').value.trim(),directions:recipe.directions||[]};
   if(!useCurrent&&$('quickTiming').checked)d.timing={enabled:true,prepMinutes:null,primaryMinutes:null};
@@ -1528,7 +1541,7 @@ function renderSequence(){
    control.id=prefix+'-'+prop;
    label.setAttribute('for',control.id);
    control.setAttribute('aria-label','Technique '+(pos+1)+' '+title.toLowerCase());
-   for(const [value,caption] of choices)addChoice(control,value,caption);
+   if(prop==='method')appendMethodChoices(control,choices);else for(const [value,caption] of choices)addChoice(control,value,caption);
    control.value=selected;
    control.addEventListener('change',()=>{
     x[prop]=control.value;
@@ -2157,7 +2170,15 @@ function renderVerdict(){
  if(d.memory)memory.appendChild(element('div','memory-card','“'+d.memory+'”'));
  renderSensoryNotes(rolls,d);
 }
-function renderAll(){renderSequence();renderTiming();renderMeasurements();renderRecipe();renderRolls();renderVerdict();refreshSwaps();}
+function renderMethodLocationHint(){
+ const method=$('method').value;
+ const family=window.KitchenWorldMethods.familyOf(method);
+ const supported=Object.entries(window.KitchenStation.STATIONS).filter(([,methods])=>methods.includes(method)).map(([name])=>name);
+ const count=Object.keys(window.KitchenStation.STATIONS).length;
+ const where=supported.length===count?'any cooking location':supported.join(', ');
+ text($('methodLocationHint'),supported.length?family+' cooking · Suitable locations: '+where+'.':'Choose a cooking method.');
+}
+function renderAll(){renderMethodLocationHint();renderSequence();renderTiming();renderMeasurements();renderRecipe();renderRolls();renderVerdict();refreshSwaps();}
 function report(){
  if(!validRecipe())return 'Enter a dish name and main ingredient first.';
  const d=state.dish,r=state.rolls;
@@ -2445,6 +2466,7 @@ $('sequenceAddAfter').addEventListener('click',()=>addTechnique('after'));
 $('timingReset').addEventListener('click',resetTiming);
 $('measurementReset').addEventListener('click',resetMeasurements);
 refreshPrimaryChoices('simmer');
+for(const name of Object.keys(window.KitchenStation.STATIONS))addChoice($('equipment'),name,name);
 for(const name of Object.keys(window.KitchenStation.STATIONS)){
  const label=element('label','custom-technique-location'),input=element('input');
  input.type='checkbox';input.id='custom-technique-location-'+$('custom-technique-stations').children.length;input.value=name;input.checked=true;input.defaultChecked=true;
@@ -2458,6 +2480,7 @@ renderCustomLibrary();
 if(!customTechniques.storageOK())showStatus('customTechniqueStatus','Some saved techniques could not be loaded. Original browser data is protected; changes remain in this visit.');
 traditionOptions($('tradition'),'','');
 $('quickTradition').addEventListener('change',showExperiment);
+$('quickFamily').addEventListener('change',showExperiment);
 $('quickMethod').addEventListener('change',showExperiment);
 for(const u of measurements.UNITS)addChoice($('measurementUnits'),u,u);
 $('quickMenu').addEventListener('change',showExperiment);
@@ -2530,7 +2553,7 @@ state=freshAttempt(formData());
 openingAttempt=state;
 renderAll();setMode('quick');followSection(location.hash);
 showStatus('formStatus','Start with a recipe or customize one. This beta is separate from the live Commissary.');
-window.KitchenBeta={getCurrent:()=>structuredClone(state),getReport:report,getSavedCount:()=>saves.length,roll:putRoll,create:createRecipe,version:'0.19',getMode:()=>document.body.dataset.mode,getSettings:()=>({...settings,training:$('skillLevel').value,skillName:$('skillName').value}),refreshStories:()=>{renderRolls();renderVerdict();},getCookbookSummary:()=>({recipes:window.KitchenCookbook.group(saves).length,attempts:saves.filter(window.KitchenCookbook.hasRolled).length,favorites:window.KitchenCookbook.group(saves).filter(x=>x.favorite).length,entries:saves.length})};
+window.KitchenBeta={getCurrent:()=>structuredClone(state),getReport:report,getSavedCount:()=>saves.length,roll:putRoll,create:createRecipe,version:'0.20',getMode:()=>document.body.dataset.mode,getSettings:()=>({...settings,training:$('skillLevel').value,skillName:$('skillName').value}),refreshStories:()=>{renderRolls();renderVerdict();},getCookbookSummary:()=>({recipes:window.KitchenCookbook.group(saves).length,attempts:saves.filter(window.KitchenCookbook.hasRolled).length,favorites:window.KitchenCookbook.group(saves).filter(x=>x.favorite).length,entries:saves.length})};
 })();
 </script>
 <script src="kitchen-description-ui.js?v=0.8"></script>
