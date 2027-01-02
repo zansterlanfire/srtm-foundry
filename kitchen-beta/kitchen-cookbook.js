@@ -33,6 +33,7 @@ function normalize(item){
   return x;
  });
  if(techniques.length)dish.techniques=techniques;else delete dish.techniques;
+ if(!Object.hasOwn(window.KitchenInvention?.traditions||{},dish.tradition))delete dish.tradition;
  if(dish.invention&&!window.KitchenInvention?.valid(dish))delete dish.invention;
  const rolls={prep:validRoll(item.rolls.prep,20),cook:validRoll(item.rolls.cook,20),serve:validRoll(item.rolls.serve,20),finish:validRoll(item.rolls.finish,6)};
  const attempts={},diceDetails={},rollSources={};

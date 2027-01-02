@@ -4,7 +4,8 @@
 'use strict';
 const {METHODS,STATIONS,profile,plan}=window.KitchenStation;
 const LIMIT=10;
-const short={simmer:'Simmer',boil:'Boil',pan:'Pan-fry',bake:'Bake',steam:'Steam',grill:'Grill',roast:'Roast',smoke:'Smoke',cold:'Cold assemble',fabricate:'Fabricate'};
+const culinary=window.KitchenCulinary.methods;
+const short={...Object.fromEntries(Object.entries(culinary).map(([id,m])=>[id,m.short])),simmer:'Simmer',boil:'Boil',pan:'Pan-fry',bake:'Bake',steam:'Steam',grill:'Grill',roast:'Roast',smoke:'Smoke',cold:'Cold assemble',fabricate:'Fabricate'};
 const key=s=>String(s||'').trim().toLowerCase();
 function clean(values){
  const valid=(Array.isArray(values)?values:[]).filter(x=>x&&typeof x==='object'&&Object.hasOwn(METHODS,x.method)&&['before','after'].includes(x.when)).slice(0,LIMIT).map(x=>({
@@ -49,7 +50,7 @@ function cue(d,x){
   fabricate:'Use the fictional fabricator to shape or transform '+thing+' with a suitable program.'
  };
  const join=before?' Reserve the result for the next technique.':target?' Bring the component back into the meal before serving.':'';
- return actions[x.method]+join;
+ return (actions[x.method]||culinary[x.method]?.cue.replace("{thing}",thing)||"Prepare "+thing+" using the chosen technique.")+join;
 }
 function prepare(d,primary){
  const before=clean(d.techniques).filter(x=>x.when==='before');
@@ -76,7 +77,7 @@ function notes(d){
   const p=target?profile({base:target}):profile(d);
   // The primary station and each extra station are checked independently.
   if(!STATIONS[x.equipment]?.includes(x.method))result.push(prefix+x.equipment+' is not normally equipped for this method. Choose another station or provide suitable equipment in the story.');
-  if((target?p==='liquid':wholeLiquid(d))&&['pan','grill','roast','smoke'].includes(x.method))result.push(prefix+'Use a reduction or work on suitable solid components rather than applying dry heat directly to a liquid.');
+  if((target?p==='liquid':wholeLiquid(d))&&['pan','grill','roast','smoke','saute','stirfry','deepfry','griddle','broil','toast','dehydrate','confit'].includes(x.method))result.push(prefix+'Use a reduction or work on suitable solid components rather than applying dry heat directly to a liquid.');
   if(x.method==='cold'&&x.when==='before'&&p==='protein')result.push(prefix+'Use already prepared, ready-to-eat protein for cold assembly.');
  }
  return result;

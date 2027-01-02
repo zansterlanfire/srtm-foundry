@@ -1,6 +1,6 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert/strict');
 const path=process.argv[2]||require('path').resolve(__dirname,'..'),key='cosmic_commissary_kitchen_pantry_v01';
-const scripts=['kitchen-station.js','kitchen-ingredients.js','kitchen-pantry.js','kitchen-techniques.js','kitchen-timing.js','kitchen-measurements.js','kitchen-cookbook.js','kitchen-invention.js','kitchen-menu.js'];
+const scripts=['kitchen-culinary.js','kitchen-station.js','kitchen-ingredients.js','kitchen-pantry.js','kitchen-techniques.js','kitchen-timing.js','kitchen-measurements.js','kitchen-cookbook.js','kitchen-invention.js','kitchen-menu.js'];
 function load(initial=[]){
  const data=new Map([[key,JSON.stringify(initial)]]);
  const ctx={console,document:{getElementById:()=>null},localStorage:{getItem:k=>data.get(k)||null,setItem:(k,v)=>data.set(k,v)},structuredClone,crypto:require('node:crypto').webcrypto};
@@ -108,3 +108,54 @@ for(const version of [1,2]){
 }
 const oldRec=structuredClone(record);delete oldRec.dish.measurements;assert.equal(b.normalize(oldRec).dish.measurements,undefined);assert.equal(b.LIMIT,250);
 console.log(JSON.stringify({ok:true,baseline:69,new:catalog.length,total:all.length,counts,featuredRuns:featured,proceduralRuns:generated,distinctRecipeSignatures:recipes.size,newIngredientsUsed:encountered.size,methods:methods.size,layeredRuns:layered,measuredIngredients:measured,oldDishes,customCollisionMigration:true,backupMerge:true,legacyCookbook:true,searchAndFilters:true},null,2));
+
+// v0.18: catalog coverage, explicit preferences, roleplay instructions and
+// compatibility for the new methods as both primary and additional techniques.
+const traditions=inv.traditions, allMethods=Object.keys(station.METHODS);
+assert.equal(allMethods.length,28);
+assert.equal(Object.keys(traditions).length,36);
+assert.equal(Object.keys(c.KitchenCulinary.methods).length,18);
+for(const region of ['Everyday','Fantasy','Sci-fi'])assert.equal(inv.stylesFor(region).length,12);
+const seenTraditions=new Set(),seenMethods=new Set();
+let directedRuns=0,sequenceRuns=0,storageRuns=0;
+for(const [tradition,[setting,label,,serving]] of Object.entries(traditions)){
+ for(const method of inv.methodsFor(setting)){
+  const d=check(menu.generate({setting,method,tradition,rand,layered:true}));
+  assert.equal(d.method,method);assert.equal(d.invention.style,tradition);assert.equal(d.tradition,tradition);
+  const plan=inv.plan(d);assert(plan.summary.includes(label));assert(plan.steps[2].includes(serving));
+  assert(!plan.steps.some(s=>/undefined|\{(?:a|b|thing)\}/.test(s)));
+  assert(!inv.discovery(d,2).includes('undefined'));
+  assert(station.STATIONS[d.equipment].includes(method));
+  assert.equal(inv.remix(d,rand).invention.style,tradition);
+  const r=b.normalize({...record,dish:d});
+  assert(r&&inv.valid(r.dish));assert.equal(r.dish.tradition,tradition);assert.equal(r.dish.method,method);
+  seenTraditions.add(tradition);seenMethods.add(method);directedRuns++;storageRuns++;
+ }
+}
+assert.equal(seenTraditions.size,36);assert.equal(seenMethods.size,28);
+for(const [id,detail] of Object.entries(c.KitchenCulinary.methods)){
+ const equipment=Object.keys(station.STATIONS).find(s=>station.STATIONS[s].includes(id));
+ assert(equipment,id+' no compatible equipment');
+ const d={name:'A draft',base:'Carrots',extras:['Onions'],method:id,equipment,servings:2,tradition:'farmhouse'};
+ assert(station.plan(d).steps[1].includes('Carrots'));assert(!station.plan(d).steps[1].includes('{thing}'));
+ assert(inv.plan(d).steps[2].includes(traditions.farmhouse[3]));
+ const sequence={...d,method:'simmer',techniques:[{method:id,when:'before',equipment,target:'Carrots'}],
+  timing:{enabled:true,prepMinutes:null,primaryMinutes:null}};
+ assert(c.KitchenTechniques.label(sequence).includes(detail.short));
+ assert(c.KitchenTechniques.combine(sequence,'Simmer the dish.').includes(detail.label));
+ assert(!c.KitchenTechniques.combine(sequence,'Simmer the dish.').includes('undefined'));
+ assert(t.plan(sequence).rows.every(r=>r.estimate>0));sequenceRuns++;
+ // A deliberately unusual featured ingredient remains present even if no
+ // role-compatible structural pattern exists for the requested technique.
+ const x=p.findByName('Black pepper');
+ const featured=menu.generate({setting:'Everyday',item:x,method:id,tradition:'market',rand});
+ assert.equal(featured.method,id);assert.equal(featured.invention.style,'market');
+ assert([featured.base,...featured.extras].includes(x.name));assert(inv.valid(featured));
+}
+const fabricated=menu.generate({method:'fabricate',rand});
+assert.equal(fabricated.method,'fabricate');assert.equal(fabricated.equipment,'Food fabricator');
+assert.equal(traditions[fabricated.invention.style][0],'Sci-fi');
+const legacy={...record,dish:{name:'Legacy stew',base:'Carrots',extras:['Vegetable broth'],method:'simmer',equipment:'Home kitchen',servings:2}};
+assert.equal(b.normalize(legacy).dish.tradition,undefined);
+assert.equal(b.normalize({...legacy,dish:{...legacy.dish,tradition:'not-a-tradition'}}).dish.tradition,undefined);
+console.log(JSON.stringify({ok:true,culinaryMethods:allMethods.length,culinaryTraditions:seenTraditions.size,directedRuns,sequenceRuns,storageRuns,featuredMethodFallbacks:18,legacyRecord:true},null,2));

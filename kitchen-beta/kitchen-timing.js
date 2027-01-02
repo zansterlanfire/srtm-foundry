@@ -9,7 +9,7 @@ function clean(v){
  if(!v||typeof v!=='object'||v.enabled!==true)return null;
  return {enabled:true,prepMinutes:validMinutes(v.prepMinutes),primaryMinutes:validMinutes(v.primaryMinutes)};
 }
-const methodMinutes={simmer:30,boil:20,pan:15,bake:45,steam:25,grill:20,roast:45,smoke:120,cold:10,fabricate:5};
+const methodMinutes={...Object.fromEntries(Object.entries(window.KitchenCulinary.methods).map(([id,m])=>[id,m.minutes])),simmer:30,boil:20,pan:15,bake:45,steam:25,grill:20,roast:45,smoke:120,cold:10,fabricate:5};
 const patternMinutes={stew:75,soup:25,porridge:20,steep:10,pasta:20,mash:25,dumpling:25,skillet:20,hash:20,flat:15,cake:15,pie:40,braid:40,tart:35,crumble:35,bun:25,roll:25,swirl:20,packet:20,steamplate:20,skewers:20,toast:15,firefruit:15,roast:60,shingles:40,smoked:120,smokeloaf:90,salad:10,parfait:10,cooler:5,trail:10,print:5,orbit:5,tiles:5};
 const round=n=>Math.max(5,Math.round(n/5)*5);
 function estimates(d){

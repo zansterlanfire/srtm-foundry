@@ -13,7 +13,9 @@ const regions={
  'Sci-fi':['Ship galley','Station commissary','Field ration heater','Food fabricator','Portable field stove']
 };
 // A tradition influences the pantry draw and what the cook does at the table.
+const culinary=window.KitchenCulinary;
 const traditions={
+ ...culinary.traditions,
  market:['Everyday','Market square','Sour Herbal Crisp Juicy','Set out a sample at the stall so passersby can try it first.'],
  mill:['Everyday','Old Mill','Savory Mild Creamy Soft','Pass the first serving to the person who brought the ingredients.'],
  coast:['Everyday','Ferry landing','Salty Sour Flaky Tender','Serve on a tray lined with a folded sailcloth napkin.'],
@@ -25,6 +27,7 @@ const traditions={
  dome:['Sci-fi','Greenhouse colony','Herbal Sweet Crunchy Juicy','Tag each portion with the name of the grower or gathering site.']
 };
 const tempo={
+ ...Object.fromEntries(Object.entries(culinary.methods).map(([id,m])=>[id,m.pace])),
  simmer:['Steep over low heat for a short spell to keep the aromas distinct.','Let a slow simmer carry the flavors together over the course of a watch.'],
  boil:['Use a lively boil in small batches for a springy bite.','Keep a gentle rolling boil and give the center time to soften.'],
  pan:['Work in quick batches over high heat for crisp edges.','Start over moderate heat and let a golden crust form before turning.'],
@@ -224,6 +227,8 @@ pattern('tiles','fabricate','Ration Tiles','Custom Ration','grain solid|veg seas
  'Print thin layers of grain around the filling, then score the tiles into snap-off squares.',
  'Stack the tiles by watch.','Emboss the ship’s call sign on the top square.');
 
+for(const [id,m] of Object.entries(culinary.methods))
+ pattern('culinary-'+id,id,m.title,m.category,m.slots,m.prep,m.cook,m.serve,m.touch);
 const allPatterns=Object.values(patterns);
 const stylesFor=setting=>Object.keys(traditions).filter(id=>traditions[id][0]===setting);
 const supplies=()=>pantry.getAll().map(profile);
@@ -265,6 +270,7 @@ function chooseIngredient(xs,parts,style,rand){
 }
 const appropriate=(p,x,i)=>{
  if(!fits(x,p.slots[i]))return false;
+ if(['ferment','pickle','dehydrate'].includes(p.method)&&i<2&&!fits(x,'veg|fruit|tang'))return false;
  if(p.method==='cold'&&['Flour','Bread dough','Oats','Suncake grain'].includes(x.name))return false;
  if(p.method==='grill'&&x.name==='Dried mushrooms')return false;
  if(p.id==='cake'&&x.name==='Bread dough')return false;
@@ -321,7 +327,7 @@ const titles={
 function titleFor(x){
  return Object.hasOwn(titles,x.name)?titles[x.name]:x.name.replace(/(^|[ -])\p{L}/gu,s=>s.toUpperCase());
 }
-const freeTitles={simmer:'Pot',boil:'Boiled Bowl',pan:'Pan Fry',bake:'Bake',steam:'Steamed Plate',grill:'Grill',
+const freeTitles={...Object.fromEntries(Object.entries(culinary.methods).map(([id,m])=>[id,m.title])),simmer:'Pot',boil:'Boiled Bowl',pan:'Pan Fry',bake:'Bake',steam:'Steamed Plate',grill:'Grill',
  roast:'Roast',smoke:'Smokehouse Plate',cold:'Cold Plate',fabricate:'Synth Plate'};
 function dishName(p,parts,featured,style,method){
  const show=parts.filter(x=>!fits(x,'wrapper|fat|broth|drink|milk|fizz|strand|binder')&&x.name!=='Broth concentrate');
@@ -387,15 +393,19 @@ function compose(d,p,parts,style,pace,wild,featured){
   accompaniment:accompaniment(p,parts,wild),title:name};
  return {...d,name,category:p?.category||d.category,invention};
 }
-function generate({setting,item,previous,rand,wild=false}){
+function generate({setting,item,previous,rand,wild=false,method:preferredMethod,tradition:preferredTradition}){
  const inventory=supplies();
- const chosen=item?.setting||setting;
- const region=Object.hasOwn(regions,chosen)?chosen:pick(Object.keys(regions),rand);
+ const selectedStyle=Object.hasOwn(traditions,preferredTradition)?preferredTradition:null;
+ const chosen=item?.setting||(Object.hasOwn(regions,setting)?setting:traditions[selectedStyle]?.[0]);
+ const validMethod=Object.hasOwn(METHODS,preferredMethod)?preferredMethod:null;
+ const availableRegions=Object.keys(regions).filter(r=>!validMethod||stations(r,validMethod).length);
+ const region=availableRegions.includes(chosen)?chosen:pick(availableRegions,rand);
+ const chosenStyle=selectedStyle&&traditions[selectedStyle][0]===region?selectedStyle:null;
  const pool=inventory.filter(x=>x.setting==='Everyday'||x.setting===region);
  const featured=item?profile(item):null;
  const anchors=featured?[featured]:pool.filter(x=>x.setting===region);
- const candidates=allPatterns.filter(p=>stations(region,p.method).length)
-  .map(p=>({p,eligible:anchors.filter(x=>p.slots.some((_,i)=>appropriate(p,x,i)))}))
+ const candidates=allPatterns.filter(p=>(!validMethod||p.method===validMethod)&&stations(region,p.method).length)
+  .map(p=>({p,eligible:(validMethod&&!featured?pool:anchors).filter(x=>p.slots.some((_,i)=>appropriate(p,x,i)))}))
   .filter(row=>row.eligible.length);
  let result,signature;
  // Retry a small, bounded number of times. A serving change, a different
@@ -403,7 +413,7 @@ function generate({setting,item,previous,rand,wild=false}){
  for(let attempt=0;attempt<24;attempt++){
   if(!candidates.length)break;
   const {p,eligible}=pick(candidates,rand);
-  const style=pick(stylesFor(region),rand);
+  const style=chosenStyle||pick(stylesFor(region),rand);
   const parts=drawParts(p,pool,pick(eligible,rand),style,wild,rand,inventory);
   if(!parts)continue;
   const method=p.method,equipment=pick(stations(region,method),rand);
@@ -420,12 +430,14 @@ function generate({setting,item,previous,rand,wild=false}){
  if(!result){
   // Even a pantry made entirely of unusual custom items can be featured.
   // A free-form technique lets the station supply the preparation cues.
-  const base=featured||pick(anchors,rand),style=pick(stylesFor(region),rand);
-  const d={base:base.name,extras:[],method:'simmer',equipment:pick(stations(region,'simmer'),rand),
+  const base=featured||pick(anchors.length?anchors:pool,rand),style=chosenStyle||pick(stylesFor(region),rand);
+  const method=validMethod||'simmer';
+  const d={base:base.name,extras:[],method,equipment:pick(stations(region,method),rand),
    category:'Comfort Food',mood:'First attempt',memory:''};
   result=compose(d,null,[base],style,rand(2)-1,false,base);
   signature=JSON.stringify([d.method,key(base.name)]);
  }
+ if(chosenStyle)result.tradition=chosenStyle;
  recent.push({name:result.name,signature});
  if(recent.length>32)recent.shift();
  return result;
@@ -453,8 +465,9 @@ function remix(d,rand){
  const fresh=choices.filter(x=>x.p.id!==d.invention?.pattern);
  const {p,parts}=choices.length?pick(fresh.length?fresh:choices,rand):{p:null,parts:items};
  const styles=stylesFor(region).filter(s=>s!==d.invention?.style);
+ const chosenStyle=Object.hasOwn(traditions,d.tradition)?d.tradition:null;
  const pace=d.invention?1-d.invention.pace:rand(2)-1;
- return compose({...d,directions:[]},p,parts,pick(styles,rand),pace,false);
+ return compose({...d,directions:[]},p,parts,chosenStyle||pick(styles,rand),pace,false);
 }
 function compatibleStation(d){
  if(STATIONS[d.equipment]?.includes(d.method))return d.equipment;
@@ -474,7 +487,12 @@ function valid(d){
  return v.parts.slice().sort().every((s,i)=>s===actual[i]);
 }
 function plan(d){
- if(!valid(d))return null;
+ if(!valid(d)){
+  if(!Object.hasOwn(traditions,d?.tradition))return null;
+  const t=traditions[d.tradition],steps=window.KitchenStation.plan(d).steps;
+  steps[2]+=' '+t[3];
+  return {summary:t[1]+' · '+t[0],description:t[3],steps};
+ }
  const v=d.invention,p=patterns[v.pattern],tradition=traditions[v.style];
  const [a,b]=v.parts;
  const twist=v.wild?v.parts.at(-1):null;
@@ -511,7 +529,7 @@ function discovery(d,roll){
    pan:'A thin layer sticks to the pan and lifts off as a crisp',smoke:'A single fold traps a second, deeper wave of smoke',
    grill:'One charred corner tastes unexpectedly sweet',roast:'A few browned fragments make a crunchy topping',
    cold:'A chilled layer sets into a delicate ripple',fabricate:'A skipped print line leaves a tiny hollow that bursts at the first bite'};
-  return 'Happy accident! '+surprises[d.method]+'. Try it again with '+accent+' next time.';
+  return 'Happy accident! '+(surprises[d.method]||'A small variation brings out an unexpected texture')+'. Try it again with '+accent+' next time.';
  }
  return 'Signature idea · '+(d.cook||'The cook')+' brings out '+accent+' in the final touch. The next guest asks for it by name.';
 }
@@ -549,5 +567,5 @@ function substitute(d,index,name){
  }
  return result;
 }
-window.KitchenInvention={generate,remix,compatibleStation,valid,plan,discovery,swaps,substitute};
+window.KitchenInvention={traditions,stylesFor,methodsFor:setting=>Object.keys(METHODS).filter(m=>!Object.hasOwn(regions,setting)||stations(setting,m).length),generate,remix,compatibleStation,valid,plan,discovery,swaps,substitute};
 })();

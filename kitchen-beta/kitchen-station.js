@@ -2,10 +2,12 @@
    Narrative prompts for TTRPG roleplay only, not food-safety recipes. */
 (function(){
 "use strict";
+const culinary=window.KitchenCulinary.methods;
 const METHODS={
  simmer:"Simmer / steep",boil:"Boil",pan:"Fry / pan-fry",bake:"Bake",
  steam:"Steam / rehydrate",grill:"Grill / open flame",roast:"Roast",
- smoke:"Smoke / slow-smoke",cold:"Cold assemble",fabricate:"Fabricator / synth-cook"
+ smoke:"Smoke / slow-smoke",cold:"Cold assemble",fabricate:"Fabricator / synth-cook",
+ ...Object.fromEntries(Object.entries(culinary).map(([id,m])=>[id,m.label]))
 };
 const STATIONS={
  "Home kitchen":["simmer","boil","pan","bake","steam","grill","roast","cold"],
@@ -18,6 +20,13 @@ const STATIONS={
  "Field ration heater":["simmer","steam","cold"],
  "Food fabricator":["fabricate","cold"]
 };
+// Specialist appliances are available in equipped kitchens, not ration heaters.
+for(const [station,available] of Object.entries(STATIONS)){
+ const groups=station==='Home kitchen'||station==='Inn or restaurant kitchen'||station==='Station commissary'||station==='Ship galley'?['pan','pot','covered','oven','special']:
+  station==='Tavern hearth'||station==='Outdoor campfire'?['pan','pot','covered']:
+  station==='Portable field stove'?['pan','pot']:[];
+ for(const [id,m] of Object.entries(culinary))if(groups.includes(m.group))available.push(id);
+}
 const PLACES={
  "Home kitchen":"in the home kitchen","Inn or restaurant kitchen":"in the restaurant kitchen",
  "Tavern hearth":"at the tavern hearth","Outdoor campfire":"beside the campfire",
@@ -72,6 +81,9 @@ function plan(d){
  const sides=Array.isArray(d.extras)&&d.extras.length?d.extras.join(", "):"available seasonings";
  const qty=Math.max(1,Math.min(20,Math.floor(Number(d.servings)||1)));
  const notes=[];
+ if(culinary[method]&&p==="liquid"&&["saute","stirfry","deepfry","griddle","broil","toast","dehydrate","confit"].includes(method))
+  notes.push("Ingredient note: work with suitable solid components rather than applying this technique directly to liquid.");
+
  if(p==="liquid"&&["pan","grill","roast","smoke"].includes(method)){
   const advice={pan:"Use a deep pan to warm or reduce a liquid rather than attempting to fry a bowl of soup.",
    grill:"Grill suitable solid ingredients separately, then add them to the liquid.",
@@ -142,7 +154,7 @@ function plan(d){
     "Layer, fold, mix, or press "+b+" together with "+sides+" "+at+" without using heat.";break;
   case "fabricate":
    action="Load "+b+" and "+sides+" into the fictional food device "+at+". Choose the texture program and inspect the result.";break;
-  default:action="Prepare "+b+" with "+sides+" "+at+" using the chosen equipment.";
+  default:action=culinary[method]?culinary[method].cue.replace("{thing}",b+" with "+sides)+" Work "+at+".":"Prepare "+b+" with "+sides+" "+at+" using the chosen equipment.";
  }
  const drink=d.category==="Drink";
  const vessel=drink?"cups or bottles":p==="liquid"?"bowls or sealed containers":
@@ -155,5 +167,5 @@ function plan(d){
  const step4=(d.cook||"The cook")+" chooses "+touch+" for "+name+". Roll the d6 to see how that final touch goes.";
  return {profile:p,label:METHODS[method]||METHODS.simmer,notes,steps:[step1,action,step3,step4]};
 }
-window.KitchenStation={version:"0.6",METHODS,STATIONS,profile,plan};
+window.KitchenStation={version:"0.18",METHODS,STATIONS,profile,plan};
 })();
